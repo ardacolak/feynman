@@ -1,0 +1,435 @@
+import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
+import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.dart';
+import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/localization/app_strings.dart';
+import 'package:ogrenme_ui_clone/paywall_screen.dart';
+import 'package:ogrenme_ui_clone/screens/account_status_screen.dart';
+import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
+import 'package:ogrenme_ui_clone/screens/delete_account_screen.dart';
+import 'package:ogrenme_ui_clone/screens/help_screen.dart';
+import 'package:ogrenme_ui_clone/screens/privacy_policy_screen.dart';
+import 'package:ogrenme_ui_clone/screens/rate_app_screen.dart';
+import 'package:ogrenme_ui_clone/screens/share_app_screen.dart';
+import 'package:ogrenme_ui_clone/screens/terms_screen.dart';
+import 'package:ogrenme_ui_clone/screens/version_screen.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ambient;
+
+  @override
+  void initState() {
+    super.initState();
+    _ambient = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _ambient.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pushScreen(Widget page) async {
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.022),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _showLogoutDialog() async {
+    final logout = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text(
+            'Logout?',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          content: const Text('You will need to sign in again.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(
+                'Logout',
+                style: TextStyle(color: Color(0xFFE25E62)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || logout != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Logged out (placeholder)')),
+    );
+  }
+
+  Widget _sectionGroup(List<Widget> rows) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE6E6EA)),
+      ),
+      child: Column(
+        children: [
+          for (int i = 0; i < rows.length; i++) ...[
+            rows[i],
+            if (i != rows.length - 1)
+              const Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF1)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _settingRow({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    String? trailingText,
+    bool showChevron = false,
+    Color titleColor = const Color(0xFF121420),
+    Color? trailingColor,
+    Color? tileColor,
+    VoidCallback? onTap,
+  }) {
+    return Material(
+      color: tileColor ?? Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            children: [
+              Icon(icon, color: iconColor, size: 27),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 26 * 0.56,
+                    color: titleColor,
+                    fontWeight: FontWeight.w600,
+                    height: 1.04,
+                  ),
+                ),
+              ),
+              if (trailingText != null)
+                Text(
+                  trailingText,
+                  style: TextStyle(
+                    fontSize: 26 * 0.56,
+                    color: trailingColor ?? const Color(0xFF10121A),
+                    fontWeight: FontWeight.w600,
+                    height: 1.04,
+                  ),
+                ),
+              if (showChevron) ...[
+                const SizedBox(width: 10),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: (trailingColor ?? const Color(0xFF838896)),
+                  size: 30,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+
+    return AnimatedBuilder(
+      animation: _ambient,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF6F6F8),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: Column(
+                children: [
+                  const SizedBox(height: 20),
+                  Container(
+                    width: 118,
+                    height: 118,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF5F5FEF), Color(0xFFBE62A8)],
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      color: Colors.white,
+                      size: 68,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Baran \u00d6ner',
+                    style: TextStyle(
+                      fontSize: 54 * 0.65,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF0E1015),
+                      height: 1.04,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'az20027742@gmail.com',
+                    style: TextStyle(
+                      fontSize: 21 * 0.75,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF727987),
+                      height: 1.08,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.calendar_month_rounded,
+                        color: Color(0xFF676F7D),
+                        size: 21,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'Joined 05 Mar 2026',
+                        style: TextStyle(
+                          fontSize: 20 * 0.75,
+                          color: Color(0xFF676F7D),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: BackToSchoolCard(
+                      h: 172,
+                      phase: _ambient.value * 6.28318,
+                      onTap: () => _pushScreen(const PaywallScreen()),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.of(context, 'settings'),
+                          style: const TextStyle(
+                            fontSize: 56 * 0.66,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF0D0F16),
+                            height: 1.02,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: Color(0xFFE3E5EB),
+                        ),
+                        const SizedBox(height: 14),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.auto_fix_high_rounded,
+                            iconColor: const Color(0xFF6B707D),
+                            title: 'Account Status',
+                            trailingText: 'Free',
+                            onTap: () => _pushScreen(const AccountStatusScreen()),
+                          ),
+                          _settingRow(
+                            icon: Icons.inventory_2_rounded,
+                            iconColor: const Color(0xFF6B707D),
+                            title: 'Version',
+                            trailingText: '2.0.1',
+                            onTap: () => _pushScreen(const VersionScreen()),
+                          ),
+                        ]),
+                        const SizedBox(height: 12),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.star_rounded,
+                            iconColor: const Color(0xFFF5BE1C),
+                            title: 'Rate Feynman AI 5 stars',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const RateAppScreen()),
+                          ),
+                          _settingRow(
+                            icon: Icons.send_rounded,
+                            iconColor: const Color(0xFF58A3FF),
+                            title: 'Share Feynman AI',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const ShareAppScreen()),
+                          ),
+                          _settingRow(
+                            icon: Icons.translate_rounded,
+                            iconColor: const Color(0xFFF29633),
+                            title: 'Change Language',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const ChangeLanguageScreen()),
+                          ),
+                        ]),
+                        const SizedBox(height: 12),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.support_rounded,
+                            iconColor: const Color(0xFFF29633),
+                            title: 'Get Help',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const HelpScreen()),
+                          ),
+                        ]),
+                        const SizedBox(height: 12),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.privacy_tip_rounded,
+                            iconColor: const Color(0xFF727887),
+                            title: 'Privacy Policy',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const PrivacyPolicyScreen()),
+                          ),
+                          _settingRow(
+                            icon: Icons.menu_book_rounded,
+                            iconColor: const Color(0xFF727887),
+                            title: 'Terms of Service',
+                            showChevron: true,
+                            onTap: () => _pushScreen(const TermsScreen()),
+                          ),
+                        ]),
+                        const SizedBox(height: 12),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.logout_rounded,
+                            iconColor: const Color(0xFFEE8083),
+                            title: 'Logout',
+                            showChevron: true,
+                            titleColor: const Color(0xFFE46E73),
+                            trailingColor: const Color(0xFFF0A8AB),
+                            tileColor: const Color(0xFFFFF7F7),
+                            onTap: _showLogoutDialog,
+                          ),
+                        ]),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Super Danger Zone',
+                          style: TextStyle(
+                            fontSize: 19 * 0.75,
+                            color: Color(0xFFD84E56),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _sectionGroup([
+                          _settingRow(
+                            icon: Icons.warning_amber_rounded,
+                            iconColor: const Color(0xFFEF7E84),
+                            title: 'Delete Account',
+                            showChevron: true,
+                            titleColor: const Color(0xFFE1656D),
+                            trailingColor: const Color(0xFFF0A0A6),
+                            tileColor: const Color(0xFFFFF3F4),
+                            onTap: () => _pushScreen(const DeleteAccountScreen()),
+                          ),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          bottomNavigationBar: ThemedBottomDockNav(
+            safeBottom: mq.padding.bottom,
+            introT: 1,
+            initialIndex: 3,
+            onTabSelected: (index) {
+              if (index == 0) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              } else if (index == 1) {
+                Navigator.of(context).pushReplacement(
+                  PageRouteBuilder(
+                    transitionDuration: const Duration(milliseconds: 300),
+                    reverseTransitionDuration: const Duration(milliseconds: 220),
+                    pageBuilder: (_, __, ___) => const LibraryScreen(),
+                    transitionsBuilder: (_, animation, __, child) {
+                      final curved = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                        reverseCurve: Curves.easeInCubic,
+                      );
+                      return FadeTransition(
+                        opacity: curved,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.022),
+                            end: Offset.zero,
+                          ).animate(curved),
+                          child: child,
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }
+            },
+          ),
+        );
+      },
+    );
+  }
+}
