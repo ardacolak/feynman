@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 
 class GenerateResultScreen extends StatelessWidget {
@@ -72,18 +73,22 @@ class GenerateResultScreen extends StatelessWidget {
             const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                key: const Key('resultCreateNotesButton'),
-                onPressed: () async {
-                  await ProgressTracker.addStudyMinutes(
-                    1,
-                    source: 'result_create_notes',
-                  );
-                  if (!context.mounted) return;
-                  _showSnack(context, 'Create Notes started');
-                },
-                child: const Text('Create Notes'),
-              ),
+                child: ElevatedButton(
+                  key: const Key('resultCreateNotesButton'),
+                  onPressed: () async {
+                    await ProgressTracker.addStudyMinutes(
+                      1,
+                      source: 'result_create_notes',
+                    );
+                    if (!context.mounted) return;
+                    addGeneratedLibraryWork(title: topic);
+                    Navigator.of(context).pushAndRemoveUntil(
+                      _buildRoute(const LibraryScreen()),
+                      (route) => route.isFirst,
+                    );
+                  },
+                  child: const Text('Create Notes'),
+                ),
             ),
             const SizedBox(height: 10),
             SizedBox(
@@ -120,6 +125,31 @@ class GenerateResultScreen extends StatelessWidget {
   void _showSnack(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
+    );
+  }
+
+  Route<dynamic> _buildRoute(Widget page) {
+    return PageRouteBuilder(
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, __, ___) => page,
+      transitionsBuilder: (_, animation, __, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.025),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

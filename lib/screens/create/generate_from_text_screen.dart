@@ -1,0 +1,439 @@
+﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+
+class GenerateFromTextScreen extends StatefulWidget {
+  const GenerateFromTextScreen({super.key});
+
+  @override
+  State<GenerateFromTextScreen> createState() => _GenerateFromTextScreenState();
+}
+
+class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
+  static const int _minLength = 20;
+  static const List<String> _languages = [
+    'Auto detect',
+    'English',
+    'Türkçe',
+    'Español',
+    'Deutsch',
+    'Français',
+    'Italiano',
+    'Português',
+    'العربية',
+    'Русский',
+    '日本語',
+    '中文',
+  ];
+
+  final TextEditingController _textController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  String _selectedLanguage = _languages.first;
+  bool _isGenerating = false;
+
+  bool isValidInput(String value) => value.trim().length >= _minLength;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController.addListener(() {
+      if (!mounted) return;
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final clipboardText = data?.text?.trim() ?? '';
+    if (!mounted) return;
+
+    if (clipboardText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Clipboard is empty')),
+      );
+      return;
+    }
+
+    _textController.text = clipboardText;
+    _textController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _textController.text.length),
+    );
+  }
+
+  String _buildTopicSeed(String enteredText) {
+    final text = enteredText.trim();
+    if (text.isEmpty) return 'Generated Topic from Text';
+
+    final firstSentence = text.split(RegExp(r'[.!?]\s+')).first.trim();
+    final sentenceWords = firstSentence
+        .split(RegExp(r'\s+'))
+        .map((word) => word.replaceAll(RegExp(r'^[^\w]+|[^\w]+$'), ''))
+        .where((word) => word.isNotEmpty)
+        .toList();
+
+    if (sentenceWords.length >= 4) {
+      return sentenceWords.take(6).join(' ');
+    }
+
+    final allWords = text
+        .split(RegExp(r'\s+'))
+        .map((word) => word.replaceAll(RegExp(r'^[^\w]+|[^\w]+$'), ''))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    if (allWords.length >= 4) return allWords.take(6).join(' ');
+
+    return 'Generated Topic from Text';
+  }
+
+  Future<void> _generateTopic() async {
+    final enteredText = _textController.text.trim();
+    if (!isValidInput(enteredText) || _isGenerating) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _isGenerating = true);
+
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      await ProgressTracker.addStudyMinutes(3, source: 'custom_text_generate');
+      if (!mounted) return;
+
+      final topicSeed = _buildTopicSeed(enteredText);
+      setState(() => _isGenerating = false);
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => GenerateResultScreen(
+            source: 'Custom text - $_selectedLanguage',
+            seedText: '$topicSeed. $enteredText',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted && _isGenerating) {
+        setState(() => _isGenerating = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    double rs(double base, {double min = 12, double max = 22}) {
+      final scale = (w / 390).clamp(0.92, 1.02);
+      return (base * scale).clamp(min, max).toDouble();
+    }
+
+    final trimmed = _textController.text.trim();
+    final isInputValid = isValidInput(trimmed);
+    final canGenerate = isInputValid && !_isGenerating;
+    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF2F2F7),
+        appBar: AppBar(
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          backgroundColor: const Color(0xFFF2F2F7),
+          centerTitle: true,
+          leading: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+          title: Text(
+            'Generate from Text',
+            style: TextStyle(
+              fontSize: rs(19, min: 18, max: 20),
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF3A3A3F),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1, thickness: 1, color: Color(0xFFD9D9DE)),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.text_snippet_outlined,
+                            size: 19,
+                            color: Color(0xFF23242A),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Enter your text',
+                              style: TextStyle(
+                                fontSize: rs(17, min: 16, max: 18),
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF22242B),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        height: 280,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFC9CCD4),
+                            width: 1.8,
+                          ),
+                        ),
+                        child: TextField(
+                          key: const Key('generateFromTextInput'),
+                          controller: _textController,
+                          focusNode: _focusNode,
+                          expands: true,
+                          maxLines: null,
+                          textAlignVertical: TextAlignVertical.top,
+                          decoration: InputDecoration(
+                            hintText: 'Type or paste your text here...',
+                            hintStyle: TextStyle(
+                              color: Color(0xFF656A77),
+                              fontWeight: FontWeight.w500,
+                              fontSize: rs(15, min: 14, max: 16),
+                            ),
+                            border: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(
+                              color: const Color(0xFF2A2D36),
+                              width: 1.8,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x70000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 0,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: InkWell(
+                            key: const Key('generateFromTextPasteButton'),
+                            borderRadius: BorderRadius.circular(11),
+                            onTap: _pasteFromClipboard,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.content_paste_rounded,
+                                    size: 16,
+                                    color: Color(0xFF3C3F46),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Paste text',
+                                    style: TextStyle(
+                                      fontSize: rs(15, min: 14, max: 16),
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4C4F57),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (trimmed.isNotEmpty && !isInputValid) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Please enter at least $_minLength characters (${trimmed.length}/$_minLength)',
+                          style: TextStyle(
+                            fontSize: rs(13, min: 12, max: 14),
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF7A7F8C),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.translate_rounded,
+                            size: 19,
+                            color: Color(0xFF23242A),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Topic generate language',
+                              style: TextStyle(
+                                fontSize: rs(17, min: 16, max: 18),
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF22242B),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF2B2E37),
+                            width: 2,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x70000000),
+                              offset: Offset(0, 7),
+                              blurRadius: 0,
+                              spreadRadius: -3,
+                            ),
+                          ],
+                        ),
+                        child: DropdownButtonFormField<String>(
+                          key: const Key('generateFromTextLanguageDropdown'),
+                          initialValue: _selectedLanguage,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.language_rounded,
+                              color: Color(0xFF7A7EA4),
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontSize: rs(16, min: 15, max: 17),
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF20242C),
+                          ),
+                          dropdownColor: Colors.white,
+                          icon: const Icon(Icons.expand_more_rounded),
+                          items: _languages
+                              .map(
+                                (language) => DropdownMenuItem<String>(
+                                  value: language,
+                                  child: Text(language),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            if (value == null) return;
+                            setState(() => _selectedLanguage = value);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 200),
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedPadding(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                padding: EdgeInsets.only(bottom: keyboardInset > 0 ? 8 : 0),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF2F2F7),
+                    border: Border(top: BorderSide(color: Color(0xFFD8DADF))),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton.icon(
+                        key: const Key('generateFromTextButton'),
+                        onPressed: canGenerate ? _generateTopic : null,
+                        icon: _isGenerating
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.auto_awesome_outlined, size: 20),
+                        label: Text(
+                          _isGenerating ? 'Generating...' : 'Generate Topic',
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          elevation: canGenerate ? 3 : 0,
+                          shadowColor: const Color(0x4A000000),
+                          backgroundColor: const Color(0xFF3A3D44),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFFA9AAAD),
+                          disabledForegroundColor: const Color(0xFFE4E5E7),
+                          side: BorderSide(
+                            color: canGenerate
+                                ? const Color(0xFF2E3138)
+                                : const Color(0xFF8B8C91),
+                            width: 1.6,
+                          ),
+                          textStyle: TextStyle(
+                            fontSize: rs(17, min: 16, max: 18),
+                            fontWeight: FontWeight.w800,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

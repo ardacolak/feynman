@@ -32,8 +32,14 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  firebase_auth: ^6.0.1
+  firebase_core: ^4.1.0
   flutter_local_notifications: ^19.4.2
-  intl: ^0.19.0
+  google_sign_in: ^7.1.1
+  intl: ^0.20.2
+  file_picker: ^10.3.2
+  audioplayers: ^6.5.1
+  url_launcher: ^6.3.2
   shared_preferences: ^2.3.2
   timezone: ^0.10.1
 

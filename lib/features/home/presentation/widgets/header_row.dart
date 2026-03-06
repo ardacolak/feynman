@@ -4,7 +4,12 @@ import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 class HeaderRow extends StatelessWidget {
   final VoidCallback? onLanguageTap;
-  const HeaderRow({super.key, this.onLanguageTap});
+  final String displayName;
+  const HeaderRow({
+    super.key,
+    this.onLanguageTap,
+    this.displayName = 'Baran \u00d6ner',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +36,7 @@ class HeaderRow extends StatelessWidget {
         const SizedBox(width: 11),
         Expanded(
           child: Text(
-            AppStrings.of(context, 'hi_name',
-                args: {'name': 'Baran \u00d6ner'}),
+            AppStrings.of(context, 'hi_name', args: {'name': displayName}),
             style: const TextStyle(
                 color: Color(0xFF23252B),
                 fontSize: 23.5,

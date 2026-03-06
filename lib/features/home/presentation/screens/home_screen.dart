@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:ogrenme_ui_clone/auth/auth_service.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/header_row.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.dart';
@@ -7,6 +9,7 @@ import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/paywall_screen.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
+import 'package:ogrenme_ui_clone/screens/feynman/feynman_explore_screen.dart';
 import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
 
@@ -18,6 +21,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  final AuthService _authService = AuthService.instance;
   late final AnimationController intro;
   late final AnimationController ambient;
   late final AnimationController plusIn;
@@ -168,6 +172,33 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     showCreateSheet(context);
   }
 
+  void _openFeynmanExplore() {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (_, __, ___) => const FeynmanExploreScreen(),
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.024),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -235,7 +266,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       b: .22,
                       dy: 10,
                       ss: .985,
-                      child: HeaderRow(onLanguageTap: _openChangeLanguage)),
+                      child: StreamBuilder<User?>(
+                        stream: _authService.authStateChanges(),
+                        initialData: _authService.currentUser,
+                        builder: (context, snapshot) {
+                          final user = snapshot.data;
+                          final userName = user?.displayName?.trim();
+                          final userEmail = user?.email?.trim();
+                          final emailFallback =
+                              (userEmail != null && userEmail.contains('@'))
+                                  ? userEmail.split('@').first
+                                  : null;
+                          final displayName =
+                              (userName != null && userName.isNotEmpty)
+                                  ? userName
+                                  : user != null
+                                      ? ((emailFallback != null &&
+                                              emailFallback.isNotEmpty)
+                                          ? emailFallback
+                                          : 'User')
+                                      : 'Baran \u00d6ner';
+                          return HeaderRow(
+                            onLanguageTap: _openChangeLanguage,
+                            displayName: displayName,
+                          );
+                        },
+                      )),
                 ),
                 const SizedBox(height: 16),
                 Expanded(
@@ -267,10 +323,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           dy: 16,
                           ss: .972,
                           c: Curves.easeOutExpo,
-                          child: FeynmanCard(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _openFeynmanExplore,
+                            child: FeynmanCard(
                               h: 166 * s,
                               phase: p + .9,
-                              introT: st(.26, .9, c: Curves.easeOutBack)),
+                              introT: st(.26, .9, c: Curves.easeOutBack),
+                              onTap: _openFeynmanExplore,
+                            ),
+                          ),
                         ),
                         SizedBox(height: 14 * s),
                         entry(
@@ -283,7 +345,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             key: const Key('createNotesCard'),
                             behavior: HitTestBehavior.opaque,
                             onTap: _openCreateSheet,
-                            child: NotesCard(h: 160 * s, phase: p + 1.8),
+                            child: NotesCard(
+                              h: 160 * s,
+                              phase: p + 1.8,
+                              onActionTap: _openCreateSheet,
+                            ),
                           ),
                         ),
                         const Spacer(),

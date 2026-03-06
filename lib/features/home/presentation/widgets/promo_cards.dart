@@ -156,47 +156,49 @@ class BackToSchoolCard extends StatelessWidget {
               top: 10,
               bottom: 8,
               width: left,
-              child:
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(AppStrings.of(context, 'back_to_school'),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 25.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.4,
-                        height: 1)),
-                const SizedBox(height: 7),
-                Text(AppStrings.of(context, 'sale_50_off'),
-                    style: TextStyle(
-                        color: Colors.white.withOpacity(.95),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600)),
-                const Spacer(),
-                CuteButton(
-                  w: math.min(236, left - 4),
-                  h: 54,
-                  onTap: onTap,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text.rich(TextSpan(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(AppStrings.of(context, 'back_to_school'),
                         style: const TextStyle(
-                            color: Color(0xFF35383D),
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700),
-                        children: [
-                          TextSpan(
-                              text: '${AppStrings.of(context, 'get_now')} '),
-                          const TextSpan(
-                              text: '50% off',
-                              style: TextStyle(
-                                  color: Color(0xFFE6464D),
-                                  fontWeight: FontWeight.w800))
-                        ])),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.card_giftcard_rounded,
-                        size: 20, color: Color(0xFFE6464D)),
+                            color: Colors.white,
+                            fontSize: 25.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.4,
+                            height: 1)),
+                    const SizedBox(height: 7),
+                    Text(AppStrings.of(context, 'sale_50_off'),
+                        style: TextStyle(
+                            color: Colors.white.withOpacity(.95),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    CuteButton(
+                      w: math.min(236, left - 4),
+                      h: 54,
+                      onTap: onTap,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text.rich(TextSpan(
+                            style: const TextStyle(
+                                color: Color(0xFF35383D),
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700),
+                            children: [
+                              TextSpan(
+                                  text:
+                                      '${AppStrings.of(context, 'get_now')} '),
+                              const TextSpan(
+                                  text: '50% off',
+                                  style: TextStyle(
+                                      color: Color(0xFFE6464D),
+                                      fontWeight: FontWeight.w800))
+                            ])),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.card_giftcard_rounded,
+                            size: 20, color: Color(0xFFE6464D)),
+                      ]),
+                    ),
                   ]),
-                ),
-              ]),
             ),
             Positioned(
                 right: -8,
@@ -217,8 +219,13 @@ class FeynmanCard extends StatelessWidget {
   final double h;
   final double phase;
   final double introT;
+  final VoidCallback? onTap;
   const FeynmanCard(
-      {super.key, required this.h, required this.phase, required this.introT});
+      {super.key,
+      required this.h,
+      required this.phase,
+      required this.introT,
+      this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +269,7 @@ class FeynmanCard extends StatelessWidget {
               CuteButton(
                 w: math.min(172, left - 6),
                 h: 72,
+                onTap: onTap,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(AppStrings.of(context, 'start_learning'),
                       style: const TextStyle(
@@ -298,7 +306,13 @@ class FeynmanCard extends StatelessWidget {
 class NotesCard extends StatelessWidget {
   final double h;
   final double phase;
-  const NotesCard({super.key, required this.h, required this.phase});
+  final VoidCallback? onActionTap;
+  const NotesCard({
+    super.key,
+    required this.h,
+    required this.phase,
+    this.onActionTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -337,6 +351,7 @@ class NotesCard extends StatelessWidget {
               CuteButton(
                 w: math.min(196, left - 4),
                 h: 48,
+                onTap: onActionTap,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(AppStrings.of(context, 'create_notes'),
                       style: const TextStyle(
@@ -888,7 +903,3 @@ class NotebookArt extends StatelessWidget {
           color: const Color(0x66FFFFFF),
           borderRadius: BorderRadius.circular(6)));
 }
-
-
-
-

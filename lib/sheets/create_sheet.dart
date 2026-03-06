@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/custom_text_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/pdf_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_from_pdf_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_from_text_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/upload_audio_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
@@ -73,7 +73,7 @@ class _CreateSheet extends StatelessWidget {
         iconBg: Color(0xFFDDF3E9),
         icon: Icons.picture_as_pdf_rounded,
         iconColor: Color(0xFFDF4A43),
-        destination: PdfScreen(),
+        destination: GenerateFromPdfScreen(),
       ),
       _CreateOption(
         key: Key('optionCustom'),
@@ -83,7 +83,7 @@ class _CreateSheet extends StatelessWidget {
         iconBg: Color(0xFFDDF3DE),
         icon: Icons.text_fields_rounded,
         iconColor: Color(0xFF4D9D53),
-        destination: CustomTextScreen(),
+        destination: GenerateFromTextScreen(),
       ),
     ];
 

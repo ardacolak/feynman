@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ogrenme_ui_clone/app/theme/app_theme.dart';
-import 'package:ogrenme_ui_clone/features/home/presentation/screens/home_screen.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:ogrenme_ui_clone/screens/auth/welcome_login_screen.dart';
 
 class CloneApp extends StatefulWidget {
   const CloneApp({super.key});
@@ -42,7 +42,7 @@ class _CloneAppState extends State<CloneApp> {
             );
           },
           theme: AppTheme.light,
-          home: const HomeScreen(),
+          home: const AppStartGate(),
         );
       },
     );
