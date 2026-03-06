@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/localization/app_strings.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 
 enum WorkThumbnailType { book, emoji }
 
@@ -53,7 +54,7 @@ class LibraryScreen extends StatelessWidget {
               const _SearchBar(),
               const SizedBox(height: 18),
               for (int i = 0; i < _works.length; i++) ...[
-                _WorkCard(work: _works[i]),
+                _WorkCard(work: _works[i], itemKey: Key('libraryItem$i')),
                 if (i != _works.length - 1) const SizedBox(height: 16),
               ],
               const Spacer(),
@@ -69,6 +70,31 @@ class LibraryScreen extends StatelessWidget {
           if (index == 0) {
             Navigator.of(context).pop();
           } else if (index == 3) {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: const Duration(milliseconds: 300),
+                reverseTransitionDuration: const Duration(milliseconds: 220),
+                pageBuilder: (_, __, ___) => const ProgressScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return FadeTransition(
+                    opacity: curved,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.022),
+                        end: Offset.zero,
+                      ).animate(curved),
+                      child: child,
+                    ),
+                  );
+                },
+              ),
+            );
+          } else if (index == 4) {
             Navigator.of(context).pushReplacement(
               PageRouteBuilder(
                 transitionDuration: const Duration(milliseconds: 300),
@@ -148,6 +174,7 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: const Key('librarySearch'),
       height: 62,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
@@ -178,7 +205,8 @@ class _SearchBar extends StatelessWidget {
 
 class _WorkCard extends StatelessWidget {
   final LibraryWork work;
-  const _WorkCard({required this.work});
+  final Key? itemKey;
+  const _WorkCard({required this.work, this.itemKey});
 
   String _formatDate(DateTime date) {
     const months = [
@@ -205,6 +233,7 @@ class _WorkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      key: itemKey,
       height: 114,
       child: Stack(
         children: [

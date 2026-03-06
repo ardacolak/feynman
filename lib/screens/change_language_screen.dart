@@ -67,6 +67,7 @@ class ChangeLanguageScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 for (final language in LocaleController.languages) ...[
                   _LanguageTile(
+                    key: Key('lang_${language.code}'),
                     language: language,
                     selected: controller.isSelected(language.code),
                     onTap: () => controller.setLanguage(language.code),
@@ -89,6 +90,7 @@ class _LanguageTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _LanguageTile({
+    super.key,
     required this.language,
     required this.selected,
     required this.onTap,

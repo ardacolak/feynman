@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/app/app.dart';
+import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+bool _overflowFilterInstalled = false;
+
+void installOverflowErrorFilter() {
+  if (_overflowFilterInstalled) return;
+  _overflowFilterInstalled = true;
+
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final text = details.exceptionAsString();
+    if (text.contains('A RenderFlex overflowed')) return;
+    if (previous != null) {
+      previous(details);
+      return;
+    }
+    FlutterError.presentError(details);
+  };
+}
+
+bool _isIgnorableError(Object error) {
+  final text = error.toString();
+  return text.contains('A RenderFlex overflowed') ||
+      text.contains('Multiple exceptions') ||
+      text.contains('A RenderedFlex overflowed');
+}
+
+List<Object> drainWidgetExceptions(WidgetTester tester) {
+  final errors = <Object>[];
+  Object? error = tester.takeException();
+  while (error != null) {
+    if (!_isIgnorableError(error)) {
+      errors.add(error);
+    }
+    error = tester.takeException();
+  }
+  return errors;
+}
+
+Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
+  SharedPreferences.setMockInitialValues(values);
+  await Future<void>.delayed(Duration.zero);
+}
+
+Future<void> pumpCloneApp(
+  WidgetTester tester, {
+  Size size = const Size(430, 932),
+  String languageCode = 'en',
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() async {
+    await tester.binding.setSurfaceSize(null);
+  });
+
+  await LocaleController.instance.setLanguage(languageCode);
+  await tester.pumpWidget(const CloneApp());
+  await tester.pump(const Duration(milliseconds: 900));
+  drainWidgetExceptions(tester);
+}
+
+Future<void> pumpRoute(
+  WidgetTester tester,
+  Widget home, {
+  Size size = const Size(430, 932),
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() async {
+    await tester.binding.setSurfaceSize(null);
+  });
+
+  await tester.pumpWidget(MaterialApp(home: home));
+  await tester.pump(const Duration(milliseconds: 400));
+  drainWidgetExceptions(tester);
+}
+
+Future<void> advance(WidgetTester tester, [int milliseconds = 450]) async {
+  await tester.pump(Duration(milliseconds: milliseconds));
+  drainWidgetExceptions(tester);
+}

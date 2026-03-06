@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/custom_text_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/pdf_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/upload_audio_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
+
+import '../support/test_utils.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  installOverflowErrorFilter();
+
+  group('Create flows content', () {
+    testWidgets('Record Audio toggles and timer advances', (tester) async {
+      await pumpRoute(tester, const RecordAudioScreen());
+
+      expect(find.byKey(const Key('recordAudioToggle')), findsOneWidget);
+      expect(find.text('00:00'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('recordAudioToggle')));
+      await advance(tester, 80);
+      expect(find.text('Recording...'), findsOneWidget);
+
+      await advance(tester, 1100);
+      expect(find.text('00:01'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('recordGenerateButton')));
+      await advance(tester, 500);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('Record Audio timer stops after screen disposed',
+        (tester) async {
+      await pumpRoute(tester, const RecordAudioScreen());
+      await tester.tap(find.byKey(const Key('recordAudioToggle')));
+      await advance(tester, 1100);
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      await advance(tester, 2000);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('Upload Audio selects file and generate action is stable',
+        (tester) async {
+      await pumpRoute(tester, const UploadAudioScreen());
+
+      await tester.tap(find.byKey(const Key('uploadAudioSelect')));
+      await advance(tester, 250);
+      expect(find.text('lecture_audio_01.mp3'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('uploadGenerateButton')));
+      await advance(tester, 500);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('Capture Text or Image supports paste and generate action',
+        (tester) async {
+      await pumpRoute(tester, const CaptureTextImageScreen());
+
+      await tester.tap(find.byKey(const Key('pasteTextButton')));
+      await advance(tester, 220);
+      expect(find.textContaining('sample captured text'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('captureGenerateButton')));
+      await advance(tester, 500);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('YouTube validates invalid URL and handles valid URL',
+        (tester) async {
+      await pumpRoute(tester, const YouTubeScreen());
+
+      await tester.enterText(
+        find.byKey(const Key('youtubeUrlField')),
+        'https://example.com/video',
+      );
+      await tester.tap(find.byKey(const Key('youtubeGenerateButton')));
+      await advance(tester, 240);
+      expect(find.text('Please enter a valid YouTube URL'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('youtubeUrlField')),
+        'https://www.youtube.com/watch?v=abc123',
+      );
+      await tester.tap(find.byKey(const Key('youtubeGenerateButton')));
+      await advance(tester, 120);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await advance(tester, 700);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('PDF select and generate action is stable', (tester) async {
+      await pumpRoute(tester, const PdfScreen());
+
+      await tester.tap(find.byKey(const Key('pdfSelectButton')));
+      await advance(tester, 250);
+      expect(find.text('biology_notes.pdf'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('pdfGenerateButton')));
+      await advance(tester, 500);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('Custom text enforces minimum and generate action is stable',
+        (tester) async {
+      await pumpRoute(tester, const CustomTextScreen());
+
+      final generateFinder = find.byKey(const Key('customGenerateButton'));
+      final initialButton = tester.widget<ElevatedButton>(generateFinder);
+      expect(initialButton.onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const Key('customTextField')),
+        'too short text',
+      );
+      await advance(tester, 160);
+      final shortButton = tester.widget<ElevatedButton>(generateFinder);
+      expect(shortButton.onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const Key('customTextField')),
+        'This is a long enough custom text for generation.',
+      );
+      await advance(tester, 220);
+      final validButton = tester.widget<ElevatedButton>(generateFinder);
+      expect(validButton.onPressed, isNotNull);
+
+      await tester.tap(generateFinder);
+      await advance(tester, 500);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('Result screen action buttons behave correctly',
+        (tester) async {
+      await pumpRoute(
+        tester,
+        const GenerateResultScreen(
+          source: 'Unit Test',
+          seedText: 'biology chapter one',
+        ),
+      );
+      expect(find.byKey(const Key('resultCreateNotesButton')), findsOneWidget);
+      expect(find.byKey(const Key('resultCreateQuizButton')), findsOneWidget);
+      expect(find.byKey(const Key('resultBackHomeButton')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('resultCreateNotesButton')));
+      await advance(tester, 220);
+      expect(drainWidgetExceptions(tester), isEmpty);
+
+      await tester.tap(find.byKey(const Key('resultCreateQuizButton')));
+      await advance(tester, 220);
+      expect(drainWidgetExceptions(tester), isEmpty);
+
+      await tester.tap(find.byKey(const Key('resultBackHomeButton')));
+      await advance(tester, 300);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+  });
+}

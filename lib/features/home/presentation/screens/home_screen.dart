@@ -7,6 +7,8 @@ import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/paywall_screen.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
+import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -106,6 +108,35 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     setState(() => _navKey = UniqueKey());
   }
 
+  Future<void> _openProgress() async {
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (_, __, ___) => const ProgressScreen(),
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.025),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _navKey = UniqueKey());
+  }
+
   Future<void> _openChangeLanguage() async {
     await Navigator.of(context).push(
       PageRouteBuilder(
@@ -131,6 +162,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         },
       ),
     );
+  }
+
+  void _openCreateSheet() {
+    showCreateSheet(context);
   }
 
   @override
@@ -215,6 +250,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ss: .972,
                           c: Curves.easeOutExpo,
                           child: GestureDetector(
+                            key: const Key('backToSchoolCard'),
                             behavior: HitTestBehavior.opaque,
                             onTap: _openPaywall,
                             child: BackToSchoolCard(
@@ -243,7 +279,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           dy: 16,
                           ss: .972,
                           c: Curves.easeOutExpo,
-                          child: NotesCard(h: 160 * s, phase: p + 1.8),
+                          child: GestureDetector(
+                            key: const Key('createNotesCard'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _openCreateSheet,
+                            child: NotesCard(h: 160 * s, phase: p + 1.8),
+                          ),
                         ),
                         const Spacer(),
                       ],
@@ -258,10 +299,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             safeBottom: mq.padding.bottom,
             introT: Curves.easeOutBack.transform(plusIn.value),
             initialIndex: 0,
+            onPlusTap: _openCreateSheet,
             onTabSelected: (index) {
               if (index == 1) {
                 _openLibrary();
               } else if (index == 3) {
+                _openProgress();
+              } else if (index == 4) {
                 _openProfile();
               }
             },

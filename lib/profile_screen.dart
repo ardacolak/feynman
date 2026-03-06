@@ -4,15 +4,19 @@ import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.
 import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/localization/app_strings.dart';
 import 'package:ogrenme_ui_clone/paywall_screen.dart';
+import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/account_status_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
 import 'package:ogrenme_ui_clone/screens/delete_account_screen.dart';
 import 'package:ogrenme_ui_clone/screens/help_screen.dart';
 import 'package:ogrenme_ui_clone/screens/privacy_policy_screen.dart';
 import 'package:ogrenme_ui_clone/screens/rate_app_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/goals_streak_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 import 'package:ogrenme_ui_clone/screens/share_app_screen.dart';
 import 'package:ogrenme_ui_clone/screens/terms_screen.dart';
 import 'package:ogrenme_ui_clone/screens/version_screen.dart';
+import 'package:ogrenme_ui_clone/widgets/streak_summary_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -24,6 +28,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ambient;
+  ProgressSnapshot? _progressSnapshot;
 
   @override
   void initState() {
@@ -32,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       vsync: this,
       duration: const Duration(milliseconds: 4200),
     )..repeat(reverse: true);
+    _loadProgress();
   }
 
   @override
@@ -102,6 +108,24 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
+  Future<void> _loadProgress() async {
+    final snapshot = await ProgressTracker.load();
+    if (!mounted) return;
+    setState(() => _progressSnapshot = snapshot);
+  }
+
+  Future<void> _openGoalsStreak() async {
+    await _pushScreen(const GoalsStreakScreen());
+    if (!mounted) return;
+    _loadProgress();
+  }
+
+  Future<void> _openProgress() async {
+    await _pushScreen(const ProgressScreen());
+    if (!mounted) return;
+    _loadProgress();
+  }
+
   Widget _sectionGroup(List<Widget> rows) {
     return Container(
       decoration: BoxDecoration(
@@ -122,6 +146,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _settingRow({
+    Key? rowKey,
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -133,6 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     VoidCallback? onTap,
   }) {
     return Material(
+      key: rowKey,
       color: tileColor ?? Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
@@ -262,6 +288,16 @@ class _ProfileScreenState extends State<ProfileScreen>
                       onTap: () => _pushScreen(const PaywallScreen()),
                     ),
                   ),
+                  if (_progressSnapshot != null) ...[
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: StreakSummaryCard(
+                        snapshot: _progressSnapshot!,
+                        onTap: _openGoalsStreak,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -286,23 +322,43 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 14),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('accountStatusRow'),
                             icon: Icons.auto_fix_high_rounded,
                             iconColor: const Color(0xFF6B707D),
                             title: 'Account Status',
                             trailingText: 'Free',
-                            onTap: () => _pushScreen(const AccountStatusScreen()),
+                            onTap: () =>
+                                _pushScreen(const AccountStatusScreen()),
                           ),
                           _settingRow(
+                            rowKey: const Key('versionRow'),
                             icon: Icons.inventory_2_rounded,
                             iconColor: const Color(0xFF6B707D),
                             title: 'Version',
                             trailingText: '2.0.1',
                             onTap: () => _pushScreen(const VersionScreen()),
                           ),
+                          _settingRow(
+                            rowKey: const Key('goalsStreakRow'),
+                            icon: Icons.local_fire_department_rounded,
+                            iconColor: const Color(0xFFFF8D4D),
+                            title: 'Goals & Streak',
+                            showChevron: true,
+                            onTap: _openGoalsStreak,
+                          ),
+                          _settingRow(
+                            rowKey: const Key('progressRow'),
+                            icon: Icons.bar_chart_rounded,
+                            iconColor: const Color(0xFF5E76F2),
+                            title: 'Progress',
+                            showChevron: true,
+                            onTap: _openProgress,
+                          ),
                         ]),
                         const SizedBox(height: 12),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('rateRow'),
                             icon: Icons.star_rounded,
                             iconColor: const Color(0xFFF5BE1C),
                             title: 'Rate Feynman AI 5 stars',
@@ -310,6 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             onTap: () => _pushScreen(const RateAppScreen()),
                           ),
                           _settingRow(
+                            rowKey: const Key('shareRow'),
                             icon: Icons.send_rounded,
                             iconColor: const Color(0xFF58A3FF),
                             title: 'Share Feynman AI',
@@ -317,16 +374,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                             onTap: () => _pushScreen(const ShareAppScreen()),
                           ),
                           _settingRow(
+                            rowKey: const Key('changeLanguageRow'),
                             icon: Icons.translate_rounded,
                             iconColor: const Color(0xFFF29633),
                             title: 'Change Language',
                             showChevron: true,
-                            onTap: () => _pushScreen(const ChangeLanguageScreen()),
+                            onTap: () =>
+                                _pushScreen(const ChangeLanguageScreen()),
                           ),
                         ]),
                         const SizedBox(height: 12),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('helpRow'),
                             icon: Icons.support_rounded,
                             iconColor: const Color(0xFFF29633),
                             title: 'Get Help',
@@ -337,13 +397,16 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 12),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('privacyRow'),
                             icon: Icons.privacy_tip_rounded,
                             iconColor: const Color(0xFF727887),
                             title: 'Privacy Policy',
                             showChevron: true,
-                            onTap: () => _pushScreen(const PrivacyPolicyScreen()),
+                            onTap: () =>
+                                _pushScreen(const PrivacyPolicyScreen()),
                           ),
                           _settingRow(
+                            rowKey: const Key('termsRow'),
                             icon: Icons.menu_book_rounded,
                             iconColor: const Color(0xFF727887),
                             title: 'Terms of Service',
@@ -354,6 +417,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 12),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('logoutRow'),
                             icon: Icons.logout_rounded,
                             iconColor: const Color(0xFFEE8083),
                             title: 'Logout',
@@ -376,6 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         const SizedBox(height: 10),
                         _sectionGroup([
                           _settingRow(
+                            rowKey: const Key('deleteAccountRow'),
                             icon: Icons.warning_amber_rounded,
                             iconColor: const Color(0xFFEF7E84),
                             title: 'Delete Account',
@@ -383,7 +448,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                             titleColor: const Color(0xFFE1656D),
                             trailingColor: const Color(0xFFF0A0A6),
                             tileColor: const Color(0xFFFFF3F4),
-                            onTap: () => _pushScreen(const DeleteAccountScreen()),
+                            onTap: () =>
+                                _pushScreen(const DeleteAccountScreen()),
                           ),
                         ]),
                       ],
@@ -396,7 +462,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           bottomNavigationBar: ThemedBottomDockNav(
             safeBottom: mq.padding.bottom,
             introT: 1,
-            initialIndex: 3,
+            initialIndex: 4,
             onTabSelected: (index) {
               if (index == 0) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
@@ -404,8 +470,35 @@ class _ProfileScreenState extends State<ProfileScreen>
                 Navigator.of(context).pushReplacement(
                   PageRouteBuilder(
                     transitionDuration: const Duration(milliseconds: 300),
-                    reverseTransitionDuration: const Duration(milliseconds: 220),
+                    reverseTransitionDuration:
+                        const Duration(milliseconds: 220),
                     pageBuilder: (_, __, ___) => const LibraryScreen(),
+                    transitionsBuilder: (_, animation, __, child) {
+                      final curved = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                        reverseCurve: Curves.easeInCubic,
+                      );
+                      return FadeTransition(
+                        opacity: curved,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.022),
+                            end: Offset.zero,
+                          ).animate(curved),
+                          child: child,
+                        ),
+                      );
+                    },
+                  ),
+                );
+              } else if (index == 3) {
+                Navigator.of(context).pushReplacement(
+                  PageRouteBuilder(
+                    transitionDuration: const Duration(milliseconds: 300),
+                    reverseTransitionDuration:
+                        const Duration(milliseconds: 220),
+                    pageBuilder: (_, __, ___) => const ProgressScreen(),
                     transitionsBuilder: (_, animation, __, child) {
                       final curved = CurvedAnimation(
                         parent: animation,

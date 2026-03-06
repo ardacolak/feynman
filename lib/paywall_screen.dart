@@ -101,6 +101,7 @@ class _PaywallScreenState extends State<PaywallScreen>
                       width: 44,
                       height: 44,
                       child: IconButton(
+                        key: const Key('paywallClose'),
                         padding: EdgeInsets.zero,
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(Icons.close_rounded,
@@ -109,10 +110,12 @@ class _PaywallScreenState extends State<PaywallScreen>
                     ),
                     const Spacer(),
                     InkWell(
+                      key: const Key('paywallRestore'),
                       borderRadius: BorderRadius.circular(20),
                       onTap: () {},
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 8),
                         child: Row(
                           children: [
                             const Icon(Icons.restart_alt_rounded,
@@ -170,14 +173,18 @@ class _PaywallScreenState extends State<PaywallScreen>
                       children: [
                         for (int i = 0; i < _plans.length; i++) ...[
                           _PlanOptionTile(
+                            key: _planKey(_plans[i].type),
                             plan: _plans[i],
                             selected: _selected == _plans[i].type,
-                            onTap: () => setState(() => _selected = _plans[i].type),
+                            onTap: () =>
+                                setState(() => _selected = _plans[i].type),
                           ),
-                          if (i != _plans.length - 1) const SizedBox(height: 10),
+                          if (i != _plans.length - 1)
+                            const SizedBox(height: 10),
                         ],
                         const SizedBox(height: 14),
                         Container(
+                          key: const Key('paywallCTA'),
                           height: 62,
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -233,6 +240,17 @@ class _PaywallScreenState extends State<PaywallScreen>
       ),
     );
   }
+
+  Key _planKey(_PlanType type) {
+    switch (type) {
+      case _PlanType.weekly:
+        return const Key('planWeekly');
+      case _PlanType.yearly:
+        return const Key('planYearly');
+      case _PlanType.monthly:
+        return const Key('planMonthly');
+    }
+  }
 }
 
 class _PlanOptionTile extends StatelessWidget {
@@ -241,6 +259,7 @@ class _PlanOptionTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _PlanOptionTile({
+    super.key,
     required this.plan,
     required this.selected,
     required this.onTap,
@@ -457,8 +476,8 @@ class _PaywallIllustration extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFF5A69C7),
                         borderRadius: BorderRadius.circular(8),
-                        border:
-                            Border.all(color: const Color(0xFF2F2F4F), width: 2),
+                        border: Border.all(
+                            color: const Color(0xFF2F2F4F), width: 2),
                       ),
                     ),
                   ),
@@ -585,10 +604,10 @@ class _Eye extends StatelessWidget {
       width: 20,
       height: 10,
       decoration: BoxDecoration(
-        border: const Border(top: BorderSide(color: Color(0xFF4A1C17), width: 3)),
+        border:
+            const Border(top: BorderSide(color: Color(0xFF4A1C17), width: 3)),
         borderRadius: BorderRadius.circular(16),
       ),
     );
   }
 }
-

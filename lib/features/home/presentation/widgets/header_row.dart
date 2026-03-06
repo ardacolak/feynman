@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/localization/app_strings.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
@@ -31,7 +31,8 @@ class HeaderRow extends StatelessWidget {
         const SizedBox(width: 11),
         Expanded(
           child: Text(
-            AppStrings.of(context, 'hi_name', args: {'name': 'Baran \u00d6ner'}),
+            AppStrings.of(context, 'hi_name',
+                args: {'name': 'Baran \u00d6ner'}),
             style: const TextStyle(
                 color: Color(0xFF23252B),
                 fontSize: 23.5,
@@ -41,6 +42,7 @@ class HeaderRow extends StatelessWidget {
           ),
         ),
         GestureDetector(
+          key: const Key('languagePill'),
           behavior: HitTestBehavior.opaque,
           onTap: onLanguageTap,
           child: Container(
@@ -130,4 +132,3 @@ class MiniFlagIS extends StatelessWidget {
         ),
       );
 }
-

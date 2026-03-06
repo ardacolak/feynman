@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class ThemedBottomDockNav extends StatefulWidget {
@@ -6,12 +6,14 @@ class ThemedBottomDockNav extends StatefulWidget {
   final double introT;
   final int initialIndex;
   final ValueChanged<int>? onTabSelected;
+  final VoidCallback? onPlusTap;
   const ThemedBottomDockNav(
       {super.key,
       required this.safeBottom,
       required this.introT,
       this.initialIndex = 0,
-      this.onTabSelected});
+      this.onTabSelected,
+      this.onPlusTap});
 
   @override
   State<ThemedBottomDockNav> createState() => _ThemedBottomDockNavState();
@@ -27,7 +29,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
   @override
   void initState() {
     super.initState();
-    activeIndex = widget.initialIndex.clamp(0, 3);
+    activeIndex = widget.initialIndex.clamp(0, 4);
     tapPulse = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 360))
       ..addListener(() => setState(() {}));
@@ -61,8 +63,8 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
     final totalHeight = bottomInset + dockHeight + 6;
     final screenW = MediaQuery.of(context).size.width;
     final navWidth = screenW - (navPad * 2);
-    final plusCenterX = navPad + (navWidth * 0.625);
-    final notchCenterX = plusCenterX - 8;
+    final plusCenterX = navPad + (navWidth * 0.5);
+    final notchCenterX = plusCenterX;
 
     return SizedBox(
       height: totalHeight,
@@ -139,6 +141,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                   children: [
                     Expanded(
                       child: _DockTabItem(
+                        tapKey: const Key('homeTab'),
                         icon: Icons.home_rounded,
                         label: 'Home',
                         active: activeIndex == 0,
@@ -150,6 +153,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                     ),
                     Expanded(
                       child: _DockTabItem(
+                        tapKey: const Key('libraryTab'),
                         icon: Icons.library_books_outlined,
                         label: 'Library',
                         active: activeIndex == 1,
@@ -162,12 +166,25 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                     const Expanded(child: SizedBox()),
                     Expanded(
                       child: _DockTabItem(
-                        icon: Icons.person_outline_rounded,
-                        label: 'Profile',
+                        tapKey: const Key('progressTab'),
+                        icon: Icons.bar_chart_rounded,
+                        label: 'Progress',
                         active: activeIndex == 3,
                         onTap: () {
                           setState(() => activeIndex = 3);
                           widget.onTabSelected?.call(3);
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: _DockTabItem(
+                        tapKey: const Key('profileTab'),
+                        icon: Icons.person_outline_rounded,
+                        label: 'Profile',
+                        active: activeIndex == 4,
+                        onTap: () {
+                          setState(() => activeIndex = 4);
+                          widget.onTabSelected?.call(4);
                         },
                       ),
                     ),
@@ -178,12 +195,14 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                 left: plusCenterX - (plusSize / 2),
                 bottom: plusBottom,
                 child: GestureDetector(
+                  key: const Key('plusButton'),
                   onTapDown: (_) => setState(() => plusPressed = true),
                   onTapUp: (_) {
                     setState(() => plusPressed = false);
                     tapPulse
                       ..reset()
                       ..forward();
+                    widget.onPlusTap?.call();
                   },
                   onTapCancel: () => setState(() => plusPressed = false),
                   child: Transform.scale(
@@ -309,12 +328,14 @@ class _DockNotchClipper extends CustomClipper<Path> {
 }
 
 class _DockTabItem extends StatefulWidget {
+  final Key? tapKey;
   final IconData icon;
   final String label;
   final bool active;
   final VoidCallback onTap;
   const _DockTabItem(
-      {required this.icon,
+      {this.tapKey,
+      required this.icon,
       required this.label,
       required this.active,
       required this.onTap});
@@ -330,6 +351,7 @@ class _DockTabItemState extends State<_DockTabItem> {
   Widget build(BuildContext context) {
     final c = widget.active ? const Color(0xFF1F2532) : const Color(0xFF707684);
     return GestureDetector(
+      key: widget.tapKey,
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
       onTapDown: (_) => setState(() => pressed = true),
