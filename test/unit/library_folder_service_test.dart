@@ -1,0 +1,66 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/screens/library/library_folder_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/test_utils.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('LibraryFolderService', () {
+    test('migrates legacy folder names into structured folder records', () async {
+      await prepareTestPrefs(
+        values: <String, Object>{
+          'library_custom_folders_v1': <String>[
+            'Math',
+            'Physics',
+            'All Notes',
+            'math',
+          ],
+        },
+      );
+
+      final folders = await LibraryFolderService.loadCustomFolders();
+
+      expect(folders.map((folder) => folder.name), orderedEquals(<String>[
+        'Math',
+        'Physics',
+      ]));
+      expect(folders.map((folder) => folder.id), orderedEquals(<String>[
+        LibraryFolderService.legacyFolderId('Math'),
+        LibraryFolderService.legacyFolderId('Physics'),
+      ]));
+
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('library_custom_folders_v2');
+      expect(raw, isNotNull);
+      expect(jsonDecode(raw!), isA<List<dynamic>>());
+    });
+
+    test('rename keeps the same stable folder id', () async {
+      await prepareTestPrefs();
+      final createdAt = DateTime.utc(2026, 3, 1, 12);
+      await LibraryFolderService.saveCustomFolders(<PersistedLibraryFolder>[
+        PersistedLibraryFolder(
+          id: 'folder_math',
+          name: 'Math',
+          createdAt: createdAt,
+        ),
+      ]);
+
+      final renamed = await LibraryFolderService.renameFolder(
+        id: 'folder_math',
+        toName: 'Physics',
+      );
+      final folders = await LibraryFolderService.loadCustomFolders();
+
+      expect(renamed, isTrue);
+      expect(folders, hasLength(1));
+      expect(folders.single.id, 'folder_math');
+      expect(folders.single.name, 'Physics');
+      expect(folders.single.createdAt, createdAt);
+    });
+  });
+}

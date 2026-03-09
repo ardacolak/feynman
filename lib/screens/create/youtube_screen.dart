@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/create/generation_language.dart';
+import 'package:ogrenme_ui_clone/create/generation_language_options.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/create/generation_service.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_gate.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class YouTubeScreen extends StatelessWidget {
@@ -21,6 +27,7 @@ class YouTubeTopicScreen extends StatefulWidget {
 }
 
 class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
+  // ignore: unused_field
   static const List<String> _languages = [
     'Auto detect',
     'English',
@@ -38,21 +45,16 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
   ];
 
   final TextEditingController _urlController = TextEditingController();
-  String _selectedLanguage = _languages.first;
+  String _selectedLanguageCode = generationLanguageOptions.first;
   bool _isLoading = false;
-  GeneratedTopic? _generatedTopic;
   String? _errorMessage;
-
-  bool get _hasValidUrl => _extractVideoId(_urlController.text.trim()) != null;
 
   @override
   void initState() {
     super.initState();
     _urlController.addListener(() {
       if (!mounted) return;
-      setState(() {
-        _errorMessage = null;
-      });
+      setState(() => _errorMessage = null);
     });
   }
 
@@ -91,8 +93,8 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
               uri.pathSegments.first == 'embed')) {
         if (uri.pathSegments.length > 1) id = uri.pathSegments[1];
       }
-    } else if (isShortDomain) {
-      if (uri.pathSegments.isNotEmpty) id = uri.pathSegments.first;
+    } else if (isShortDomain && uri.pathSegments.isNotEmpty) {
+      id = uri.pathSegments.first;
     }
 
     if (id == null || id.isEmpty) return null;
@@ -105,7 +107,7 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
     final url = _urlController.text.trim();
     final id = _extractVideoId(url);
     if (id == null) {
-      _setError('Please enter a valid YouTube link');
+      _setError(context.l10n.validYoutubeUrlError);
       return;
     }
 
@@ -131,9 +133,14 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
     final url = _urlController.text.trim();
     final id = _extractVideoId(url);
     if (id == null) {
-      _setError('Please enter a valid YouTube link');
+      _setError(context.l10n.validYoutubeUrlError);
       return;
     }
+    final allowed = await ensureGenerationAccess(
+      context,
+      GenerationInputType.youtube,
+    );
+    if (!allowed || !mounted) return;
 
     setState(() {
       _isLoading = true;
@@ -141,153 +148,39 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
     });
 
     try {
-      final generated = await _simulateBackend(
-        videoUrl: url,
-        videoId: id,
-        language: _selectedLanguage,
+      final result = await GenerationService.instance.generate(
+        GenerationRequest(
+          inputType: GenerationInputType.youtube,
+          sourceLabel: context.l10n.youtubeVideo,
+          outputLanguage: _selectedLanguageCode,
+          url: url,
+          videoId: id,
+        ),
       );
-      await ProgressTracker.addStudyMinutes(3,
-          source: 'youtube_generate_topic');
+      await ProgressTracker.addStudyMinutes(
+        3,
+        source: 'youtube_generate_topic',
+      );
       if (!mounted) return;
-      setState(() => _generatedTopic = generated);
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => GenerateResultScreen(result: result),
+        ),
+      );
     } on TranscriptUnavailableException {
-      _setError('Transcript not available for this video.');
+      _setError(context.l10n.transcriptUnavailableForVideo);
+    } on GenerationFailureException catch (error) {
+      _setError(error.message);
     } catch (_) {
-      _setError('Video analysis failed. Please try again.');
+      _setError(context.l10n.videoAnalysisFailed);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  Future<GeneratedTopic> _simulateBackend({
-    required String videoUrl,
-    required String videoId,
-    required String language,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-
-    final lower = videoId.toLowerCase();
-    if (lower.contains('notranscript')) throw TranscriptUnavailableException();
-    if (lower.contains('fail')) throw Exception('analysis_failed');
-
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    final normalizedLang =
-        language == 'Auto detect' ? 'Auto-detected' : language;
-    final topic = GeneratedTopic.fromVideoId(videoId, normalizedLang);
-    return topic.copyWith(
-      summary: '${topic.summary} Source: $videoUrl. Language: $normalizedLang.',
-    );
-  }
-
   void _setError(String message) {
     if (!mounted) return;
     setState(() => _errorMessage = message);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _saveAsNote() async {
-    final generated = _generatedTopic;
-    if (generated == null) return;
-    addGeneratedLibraryWork(title: generated.title);
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LibraryScreen()),
-    );
-  }
-
-  Future<void> _editNote() async {
-    final generated = _generatedTopic;
-    if (generated == null) return;
-    final titleController = TextEditingController(text: generated.title);
-    final summaryController = TextEditingController(text: generated.summary);
-
-    final updated = await showModalBottomSheet<GeneratedTopic>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Padding(
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFFF6F7FB),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 52,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD2D6DF),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Edit Note',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: titleController,
-                  decoration: InputDecoration(
-                    labelText: 'Topic title',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: summaryController,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: 'Summary',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop(
-                        generated.copyWith(
-                          title: titleController.text.trim(),
-                          summary: summaryController.text.trim(),
-                        ),
-                      );
-                    },
-                    child: const Text('Apply'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-
-    titleController.dispose();
-    summaryController.dispose();
-    if (updated != null && mounted) setState(() => _generatedTopic = updated);
-  }
-
-  void _generateFlashcards() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Flashcards generated (preview).')),
-    );
-  }
-
-  void _cancel() {
-    Navigator.of(context).pop();
   }
 
   @override
@@ -301,10 +194,10 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text(
-          'Generate from YouTube',
-          style: TextStyle(
-            fontSize: 33,
+        title: Text(
+          context.l10n.youtubeVideo,
+          style: const TextStyle(
+            fontSize: 24,
             fontWeight: FontWeight.w800,
             color: Color(0xFF2A2E36),
           ),
@@ -319,6 +212,24 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      context.l10n.generateFromYoutube,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF1F2430),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.l10n.youtubeDescription,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.4,
+                        color: Color(0xFF5C6272),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
                     YouTubeUrlInput(
                       controller: _urlController,
                       onChanged: (_) => setState(() {}),
@@ -326,11 +237,11 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
                     ),
                     const SizedBox(height: 16),
                     LanguageSelector(
-                      selectedLanguage: _selectedLanguage,
-                      options: _languages,
+                      selectedLanguage: _selectedLanguageCode,
+                      options: generationLanguageOptions,
                       onChanged: (value) {
                         if (value == null) return;
-                        setState(() => _selectedLanguage = value);
+                        setState(() => _selectedLanguageCode = value);
                       },
                     ),
                     if (_errorMessage != null) ...[
@@ -352,34 +263,6 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
                         ),
                       ),
                     ],
-                    if (_isLoading) ...[
-                      const SizedBox(height: 12),
-                      const _LoadingCard(message: 'Analyzing video...'),
-                    ],
-                    const SizedBox(height: 14),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 260),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, animation) {
-                        return FadeTransition(opacity: animation, child: child);
-                      },
-                      child: _generatedTopic == null
-                          ? const SizedBox.shrink()
-                          : Column(
-                              key: ValueKey(_generatedTopic!.title),
-                              children: [
-                                TopicResultCard(topic: _generatedTopic!),
-                                const SizedBox(height: 10),
-                                _ResultActions(
-                                  onSave: _saveAsNote,
-                                  onEdit: _editNote,
-                                  onFlashcards: _generateFlashcards,
-                                  onCancel: _cancel,
-                                ),
-                              ],
-                            ),
-                    ),
                   ],
                 ),
               ),
@@ -397,15 +280,15 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _openYoutube,
                       icon: const Icon(Icons.smart_display_rounded),
-                      label: const Text(
-                        'Open YouTube App',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      label: Text(
+                        context.l10n.openYoutubeApp,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   GenerateTopicButton(
-                    enabled: _hasValidUrl && !_isLoading,
+                    enabled: !_isLoading,
                     loading: _isLoading,
                     onTap: _generateTopic,
                   ),
@@ -436,13 +319,13 @@ class YouTubeUrlInput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.smart_display_rounded, color: Color(0xFFFF5C4D)),
-            SizedBox(width: 8),
+            const Icon(Icons.smart_display_rounded, color: Color(0xFFFF5C4D)),
+            const SizedBox(width: 8),
             Text(
-              'Enter YouTube URL',
-              style: TextStyle(
+              context.l10n.enterYoutubeUrl,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF1F2430),
@@ -499,7 +382,7 @@ class PasteLinkButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.content_paste_go_rounded, size: 16),
-      label: const Text('Paste link'),
+      label: Text(context.l10n.pasteLink),
       style: OutlinedButton.styleFrom(
         side: const BorderSide(color: Color(0xFF1F2430), width: 1.6),
         backgroundColor: Colors.white,
@@ -525,13 +408,13 @@ class LanguageSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.translate_rounded, size: 20, color: Color(0xFF222733)),
-            SizedBox(width: 8),
+            const Icon(Icons.translate_rounded, size: 20, color: Color(0xFF222733)),
+            const SizedBox(width: 8),
             Text(
-              'Topic generate language',
-              style: TextStyle(
+              context.l10n.topicGenerateLanguage,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF1F2430),
@@ -556,7 +439,7 @@ class LanguageSelector extends StatelessWidget {
           ),
           child: DropdownButtonFormField<String>(
             key: const Key('youtubeLanguageDropdown'),
-            initialValue: selectedLanguage,
+            value: selectedLanguage,
             isExpanded: true,
             decoration: const InputDecoration(
               border: InputBorder.none,
@@ -564,7 +447,12 @@ class LanguageSelector extends StatelessWidget {
               prefixIcon: Icon(Icons.auto_awesome_mosaic_rounded),
             ),
             items: options
-                .map((lang) => DropdownMenuItem(value: lang, child: Text(lang)))
+                .map(
+                  (lang) => DropdownMenuItem(
+                    value: lang,
+                    child: Text(generationLanguageDropdownLabel(context, lang)),
+                  ),
+                )
                 .toList(),
             onChanged: onChanged,
           ),
@@ -604,7 +492,11 @@ class GenerateTopicButton extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.auto_awesome_rounded, size: 18),
-          label: Text(loading ? 'Analyzing video...' : 'Generate Topic'),
+          label: Text(
+            loading
+                ? context.l10n.analyzingVideo
+                : context.l10n.generateTopic,
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF9498A3),
             foregroundColor: Colors.white,
@@ -618,228 +510,6 @@ class GenerateTopicButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class TopicResultCard extends StatelessWidget {
-  final GeneratedTopic topic;
-
-  const TopicResultCard({super.key, required this.topic});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDDE2EC)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A141A2A),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Topic',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6A7182),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            topic.title,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1E2433),
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Summary',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6A7182),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            topic.summary,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.35,
-              color: Color(0xFF2D3446),
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Key points',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6A7182),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          for (final p in topic.keyPoints)
-            Text(
-              '- $p',
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.35,
-                color: Color(0xFF2D3446),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ResultActions extends StatelessWidget {
-  final VoidCallback onSave;
-  final VoidCallback onEdit;
-  final VoidCallback onFlashcards;
-  final VoidCallback onCancel;
-
-  const _ResultActions({
-    required this.onSave,
-    required this.onEdit,
-    required this.onFlashcards,
-    required this.onCancel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        _button(context, 'Save as Note', onSave, filled: true),
-        _button(context, 'Edit Note', onEdit),
-        _button(context, 'Generate Flashcards', onFlashcards),
-        _button(context, 'Cancel', onCancel),
-      ],
-    );
-  }
-
-  Widget _button(
-    BuildContext context,
-    String text,
-    VoidCallback onTap, {
-    bool filled = false,
-  }) {
-    final width = (MediaQuery.of(context).size.width - 14 * 2 - 10 - 12) / 2;
-    return SizedBox(
-      width: width,
-      child: filled
-          ? ElevatedButton(
-              onPressed: onTap,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(46),
-              ),
-              child: Text(text, textAlign: TextAlign.center),
-            )
-          : OutlinedButton(
-              onPressed: onTap,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(46),
-              ),
-              child: Text(text, textAlign: TextAlign.center),
-            ),
-    );
-  }
-}
-
-class _LoadingCard extends StatelessWidget {
-  final String message;
-  const _LoadingCard({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEAF1FF),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD2DEFA)),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            message,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF2D3854),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class TranscriptUnavailableException implements Exception {}
-
-class GeneratedTopic {
-  final String title;
-  final String summary;
-  final List<String> keyPoints;
-
-  const GeneratedTopic({
-    required this.title,
-    required this.summary,
-    required this.keyPoints,
-  });
-
-  GeneratedTopic copyWith({
-    String? title,
-    String? summary,
-    List<String>? keyPoints,
-  }) {
-    return GeneratedTopic(
-      title: title ?? this.title,
-      summary: summary ?? this.summary,
-      keyPoints: keyPoints ?? this.keyPoints,
-    );
-  }
-
-  factory GeneratedTopic.fromVideoId(String id, String language) {
-    final base = id.replaceAll(RegExp(r'[_-]+'), ' ').trim();
-    final titleSeed = base.isEmpty ? 'Introduction to Neural Networks' : base;
-    final title = titleSeed
-        .split(' ')
-        .where((e) => e.isNotEmpty)
-        .map((e) => '${e[0].toUpperCase()}${e.substring(1).toLowerCase()}')
-        .join(' ');
-    return GeneratedTopic(
-      title: title,
-      summary:
-          'This video explains $title with a structured overview in $language output.',
-      keyPoints: const [
-        'Input layer',
-        'Hidden layers',
-        'Activation functions',
-        'Model training',
-      ],
     );
   }
 }

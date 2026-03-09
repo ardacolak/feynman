@@ -2,11 +2,35 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url "https://maven.ceon.pl/artifactory/plugins-snapshots"
+        }
     }
 }
 
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { stream ->
+        localProperties.load(stream)
+    }
+}
+
+def appCompileSdk = (localProperties.getProperty("flutter.compileSdkVersion") ?: "35").toInteger()
+def appTargetSdk = (localProperties.getProperty("flutter.targetSdkVersion") ?: "35").toInteger()
+def appMinSdk = (localProperties.getProperty("flutter.minSdkVersion") ?: "21").toInteger()
+def appNdkVersion = localProperties.getProperty("flutter.ndkVersion") ?: "29.0.13113456"
+
 rootProject.buildDir = "../build"
 subprojects {
+    if (project.name != "app") {
+        project.ext.flutter = [
+            compileSdkVersion: appCompileSdk,
+            minSdkVersion    : appMinSdk,
+            targetSdkVersion : appTargetSdk,
+            ndkVersion       : appNdkVersion
+        ]
+    }
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 subprojects {

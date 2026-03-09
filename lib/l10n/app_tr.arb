@@ -1,0 +1,910 @@
+{
+  "@@locale": "tr",
+  "back": "Geri",
+  "cancel": "İptal",
+  "close": "Kapat",
+  "restore": "Geri Yükle",
+  "undo": "Geri Al",
+  "save": "Kaydet",
+  "start": "Başlat",
+  "pause": "Duraklat",
+  "review": "Gözden Geçir",
+  "today": "Bugün",
+  "overdue": "Gecikmiş",
+  "free": "Ücretsiz",
+  "premium": "Premium",
+  "connected": "Bağlı",
+  "englishOnlyNotice": "Bu hukuki metin şu anda yalnızca İngilizce olarak sunuluyor.",
+  "openInBrowser": "Tarayıcıda aç",
+  "hiName": "Merhaba, {name}!",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guestUser": "Misafir Kullanıcı",
+  "backToSchool": "Okula dönüş",
+  "sale50Off": "%50 indirim",
+  "getNow": "Hemen Al",
+  "startLearning": "Öğrenmeye\nBaşla",
+  "createNotes": "Not Oluştur",
+  "createNotesDescription": "Daha hızlı öğrenmek için notlar, testler, bilgi kartları ve daha fazlasını oluştur.",
+  "createQuiz": "Quiz Oluştur",
+  "createQuizStarted": "Quiz oluşturma başlatıldı",
+  "backToHome": "Ana Sayfaya Dön",
+  "myLibrary": "Kütüphanem",
+  "allNotes": "Tüm Notlar",
+  "settings": "Ayarlar",
+  "changeLanguage": "Dili Değiştir",
+  "changeLanguageHelper": "Uygulamada kullanılan dili değiştir",
+  "homeTab": "Ana Sayfa",
+  "libraryTab": "Kütüphane",
+  "progressTab": "İlerleme",
+  "profileTab": "Profil",
+  "welcomeTo": "Hoş geldin",
+  "appTaglineTitle": "\"Feynman Tekniği\"",
+  "appTaglineSubtitle": "\"Her şeyi 5 yaşındaymışım gibi anlat\"",
+  "signInWithGoogle": "Google ile giriş yap",
+  "skipForNow": "Şimdilik geç",
+  "accountSecure": "Hesabın güvende",
+  "byContinuingAgree": "Devam ederek şunları kabul etmiş olursun:",
+  "andWord": "ve",
+  "googleSignInCancelled": "Google ile giriş iptal edildi.",
+  "googleSignInFailed": "Google ile giriş başarısız oldu: {error}",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "googleSignOutFailed": "Çıkış yapılamadı. Lütfen tekrar dene.",
+  "connecting": "Bağlanıyor...",
+  "syncYourProfileHint": "Profilini senkronize etmek için Google ile giriş yap",
+  "logoutQuestion": "Çıkış yapılsın mı?",
+  "logoutPrompt": "Tekrar giriş yapman gerekecek.",
+  "logout": "Çıkış Yap",
+  "joinDateUnavailable": "Katılım tarihi yok",
+  "joinedOn": "Katıldı: {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "firebaseConfigHint": "Firebase henüz yapılandırılmadı. android/app klasörüne google-services.json ekleyin.",
+  "accountStatus": "Hesap Durumu",
+  "version": "Sürüm",
+  "goalsAndStreak": "Hedefler ve Seri",
+  "rateFeynmanAi": "Feynman AI'ı 5 yıldızla değerlendir",
+  "shareFeynmanAi": "Feynman AI'ı paylaş",
+  "getHelp": "Yardım Al",
+  "privacyPolicy": "Gizlilik Politikası",
+  "termsOfService": "Hizmet Şartları",
+  "superDangerZone": "Süper Tehlikeli Bölge",
+  "deleteAccount": "Hesabı Sil",
+  "searchNotesHint": "Notlarda, özetlerde veya kaynaklarda ara...",
+  "deletedNoteSnackbar": "\"{title}\" silindi",
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "noMatchesFound": "Eşleşme bulunamadı",
+  "noNotesYet": "Henüz not yok",
+  "differentKeywordForQuery": "\"{query}\" için farklı bir anahtar kelime dene.",
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "createNotesFromPlusHint": "Burada görmek için + düğmesinden not oluştur.",
+  "note": "Not",
+  "backToLibrary": "Kütüphaneye Dön",
+  "notePreviewPlaceholder": "Bu alan not önizlemesi için ayrıldı. Sonraki adımda bunu oluşturduğun içerik modeliyle bağlayabilirsin.",
+  "progressTitle": "İlerleme",
+  "last7Days": "Son 7 gün",
+  "streakLabel": "Seri",
+  "studyTimeLabel": "Çalışma Süresi",
+  "notesCreatedLabel": "Oluşturulan Not",
+  "avgQuizScoreLabel": "Ortalama Quiz Puanı",
+  "metricTime": "Süre",
+  "metricNotes": "Notlar",
+  "metricQuizzes": "Quizler",
+  "metricFlashcards": "Bilgi Kartları",
+  "metricStudyTimeLegend": "Çalışma süresi",
+  "metricNotesLegend": "Oluşturulan notlar",
+  "metricQuizzesLegend": "Tamamlanan quizler",
+  "metricFlashcardsLegend": "Gözden geçirilen kartlar",
+  "totalMetric": "Toplam: {total} {unit}",
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyActivity": "Haftalık Aktivite",
+  "less": "Az",
+  "more": "Çok",
+  "topics": "Konular",
+  "topicsEmpty": "Öne çıkan konular, not oluşturup birkaç tekrar tamamladıktan sonra görünür.",
+  "todaysReview": "Bugünkü tekrar",
+  "allCaughtUpToday": "Bugünlük her şey tamam. Harika iş!",
+  "insights": "İçgörüler",
+  "insightsEmpty": "Not oluşturup quiz çözüp kartları gözden geçirdikçe içgörüler güncellenecek.",
+  "dayStreak": "günlük seri",
+  "openStreakDetails": "Seri ayrıntılarını aç",
+  "quickAddMinutes": "Hızlı Dakika Ekle",
+  "todaySection": "Bugün",
+  "weeklyGoal": "Haftalık Hedef",
+  "activeDays": "Aktif günler",
+  "weeklyTarget": "Haftalık hedef",
+  "weeklyGoalCompletedMessage": "Haftalık hedef tamamlandı. Aktif günlerini sürdürmeye devam et.",
+  "weeklyGoalRemainingDaysMessage": "Hedefine ulaşmak için bu hafta {count, plural, one {# gün daha çalış.} other {# gün daha çalış.}}",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSettings": "Hedef Ayarları",
+  "dailyGoal": "Günlük Hedef",
+  "weeklyGoalSetting": "Haftalık Hedef",
+  "saveGoals": "Hedefleri Kaydet",
+  "badges": "Rozetler",
+  "reminder": "Hatırlatıcı",
+  "reminderTime": "Hatırlatma Saati: {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "keepYourStreakAlive": "Serini korumak için bugünkü hedefini tamamla.",
+  "startStudySession": "Çalışma Oturumu Başlat",
+  "addMinutes": "Dakika Ekle",
+  "bestStreak": "En iyi seri",
+  "focusSession": "Odak Oturumu",
+  "stopAndSave": "Durdur ve Kaydet",
+  "streakExtendedHours": "Serini uzattın. Gün içinde {count, plural, one {# saat} other {# saat}} kaldı. Harika iş!",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "Bugün {count, plural, one {# saat} other {# saat}} kaldı.",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "Serini korumak için bugün {count} dk daha çalış.",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "Devam etmek için {count} dk daha çalış.",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "{count, plural, one {# günlük} other {# günlük}} serini korumak için bugün başla.",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStartNewMessage": "Yeni bir seri başlatmak için bugünkü hedefini tamamla.",
+  "todayMinutesGoal": "{today} / {goal} dk",
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressToday": "Bugün {today} / {goal} dk",
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "restoringPurchases": "Satın alımlar geri yükleniyor",
+  "processingPurchase": "Satın alma işleniyor",
+  "loadingOffers": "Teklifler yükleniyor",
+  "premiumActiveLabel": "Premium Aktif",
+  "previewPremium": "Premium Önizleme",
+  "startPremium": "Premium'u Başlat",
+  "selectedOfferPreference": "Seçilen teklif tercihi: {label}",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "billingIntegrationStatus": "Faturalandırma entegrasyonu: {label}",
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "subscriptionStatusTitle": "Abonelik durumu",
+  "activeProductLabel": "Aktif ürün: {id}",
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "paywallIssueLabel": "Ödeme duvarı sorunu: {issue}",
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "billingPreviewModeMessage": "Adapty önizleme modu aktif. Bu ekranı canlı mağaza satın alımlarına geçirmek için ADAPTY_PUBLIC_SDK_KEY ekleyin.",
+  "billingLoadingMessage": "Adapty bağlı. Bu yerleşim için mağaza ürünleri yükleniyor.",
+  "billingErrorMessage": "Adapty bağlı ancak ödeme duvarı yerleşimi yüklenemedi. Panel yapılandırması düzeltilene kadar bu ekranı önizleme modunda tutun.",
+  "billingReadyMessage": "Adapty bağlı. Fiyatlar, satın alma akışı ve geri yükleme artık mevcut yerleşimdeki mağaza ürünlerini kullanıyor.",
+  "weeklyPlanTitle": "Haftalık",
+  "weeklyPlanSubtitle": "Yoğun sınav dönemleri için esnek erişim",
+  "yearlyPlanTitle": "Yıllık",
+  "yearlyPlanSubtitle": "Düzenli günlük çalışma için en iyi değer",
+  "monthlyPlanTitle": "Aylık",
+  "monthlyPlanSubtitle": "Daha kısa çalışma döngüleri için dengeli seçenek",
+  "previewOnly": "Sadece önizleme",
+  "bestOffer": "EN İYİ TEKLİF",
+  "popular": "POPÜLER",
+  "purchasesRestored": "Satın alımlar başarıyla geri yüklendi.",
+  "noActivePurchasesToRestore": "Geri yüklenecek etkin bir satın alım bulunamadı.",
+  "purchaseCancelled": "Satın alma iptal edildi.",
+  "purchasePending": "Satın alma onay bekliyor.",
+  "premiumAccessUpdated": "Premium erişim başarıyla güncellendi.",
+  "purchaseFailed": "Satın alma başarısız oldu: {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "restoreFailed": "Geri yükleme başarısız oldu: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "adaptyNotConfigured": "Adapty yapılandırılmadı",
+  "adaptyConnectedPaywallUnavailable": "Adapty bağlı, ödeme duvarı kullanılamıyor",
+  "syncingStoreProducts": "Mağaza ürünleri eşitleniyor",
+  "adaptyConnected": "Adapty bağlı",
+  "adaptyConnectedNoProducts": "Adapty bağlı, ürün yüklenmedi",
+  "pricingNotOpenedYet": "Fiyatlandırma henüz açılmadı",
+  "lastCheckoutVisitLabel": "Son ödeme ekranı ziyareti: {value}",
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noRestoreRequestYet": "Henüz geri yükleme isteği gönderilmedi",
+  "lastRestoreRequestLabel": "Son geri yükleme isteği: {value}",
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noPremiumEntitlement": "Etkin premium hakkı yok",
+  "premiumActiveUntilLabel": "Premium şu tarihe kadar aktif: {date}",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premium aktif. Tüm içerik üretim modlarının kilidi açık.",
+  "freePlanGenerationSummary": "Ücretsiz plan günde {limit} metin/görsel üretimi içerir. Ses, YouTube ve PDF üretimi Premium gerektirir.",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "Bu hesap için sınırsız not üretimi kullanılabilir.",
+  "generationPremiumTitle": "{label} Premium özelliğidir",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} Premium planla kullanılabilir. PDF, YouTube ve sesli not üretimini açmak için yükseltme yap.",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "Günlük ücretsiz limit doldu",
+  "dailyFreeLimitReachedMessage": "Ücretsiz plan günde 2 metin/görsel not üretimi içerir. Sınırsız devam etmek için yükseltme yap.",
+  "generationAvailableTitle": "Üretim kullanılabilir",
+  "generationAvailableMessage": "Ücretsiz planda bugün için {count} metin/görsel üretim hakkı kaldı.",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "Ücretsiz plan: bugün {limit} hakkın {remaining} tanesi kaldı.",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "Not/Oyun/Öğrenme Oluştur",
+  "premiumBadge": "PREMIUM",
+  "recordAudio": "Ses Kaydet",
+  "recordAudioSubtitle": "Herhangi bir ses kaydından not oluştur",
+  "uploadAudio": "Ses Yükle",
+  "uploadAudioSubtitle": "Konu oluşturmak için bir ses dosyası yükle",
+  "captureTextOrImage": "Metin veya Görsel Yakala",
+  "captureTextOrImageSubtitle": "Konu oluşturmak için istediğini yakala",
+  "youtubeVideo": "YouTube Videosu",
+  "youtubeSubtitle": "Konu oluşturmak için bir YouTube video bağlantısı gir",
+  "pdfBookOrDocument": "PDF kitap veya belge",
+  "pdfSubtitle": "Konu oluşturmak için bir PDF belge yükle",
+  "customText": "Özel metin",
+  "customTextSubtitle": "Konu oluşturmak için özel metin gir",
+  "topicGenerateLanguage": "Konu üretim dili",
+  "autoDetectLanguage": "Otomatik algıla",
+  "generateTopic": "Konu Oluştur",
+  "generating": "Oluşturuluyor...",
+  "generatingNotes": "Notlar oluşturuluyor...",
+  "generatedTopic": "Oluşturulan Konu",
+  "keyPoints": "Ana noktalar",
+  "sourceMetadata": "Kaynak meta verileri",
+  "sourceReferences": "Kaynak referansları",
+  "clipboardEmpty": "Pano boş",
+  "pasteText": "Metni yapıştır",
+  "enterYourText": "Metnini gir",
+  "typeOrPasteTextHere": "Metnini buraya yaz veya yapıştır...",
+  "atLeastCharactersError": "Lütfen en az {min} karakter gir ({current}/{min})",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "PDF yüklemek için dokun",
+  "supportedPdfFormats": "(Desteklenen format: pdf, en fazla 30MB)",
+  "changeFile": "Dosyayı değiştir",
+  "validPdfFileError": "Lütfen geçerli bir PDF dosyası seç",
+  "pdfTooLargeError": "PDF en fazla 30MB olabilir",
+  "pressToUploadAudio": "Ses yüklemek için dokun",
+  "uploading": "Yükleniyor...",
+  "supportedAudioFormats": "(Desteklenen formatlar: mp3, wav, m4a, ogg, flac)",
+  "audioUploaded": "Ses yüklendi",
+  "preview": "Önizle",
+  "durationLabel": "Süre: {value}",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "transcriptionTitle": "Transkripsiyon",
+  "uploadAudioStatusIdle": "Notlara dönüştürmek için bir ses dosyası yükle.",
+  "audioSelectedReady": "Ses dosyası seçildi. Transkripsiyon için hazır.",
+  "widgetTestAudioSelected": "Widget test ses dosyası seçildi.",
+  "audioUploadFailed": "Ses yükleme başarısız oldu. Lütfen tekrar dene.",
+  "downloadingSpeechModel": "Cihaz içi konuşma modeli indiriliyor...",
+  "transcribingAudioOnDevice": "Ses bu cihazda çözümleniyor...",
+  "transcriptionReady": "Transkripsiyon hazır.",
+  "transcribingAudio": "Ses çözümleniyor...",
+  "generateFromYoutube": "YouTube'dan oluştur",
+  "youtubeDescription": "Bir ders, eğitim veya kısa video bağlantısı yapıştır ve nota hazır bir özet oluştur.",
+  "enterYoutubeUrl": "YouTube URL gir",
+  "pasteLink": "Bağlantıyı yapıştır",
+  "openYoutubeApp": "YouTube Uygulamasını Aç",
+  "validYoutubeUrlError": "Lütfen geçerli bir YouTube URL'si gir",
+  "transcriptUnavailableForVideo": "Bu video için transkript mevcut değil.",
+  "videoAnalysisFailed": "Video analizi başarısız oldu. Lütfen tekrar dene.",
+  "analyzingVideo": "Video analiz ediliyor...",
+  "relativeJustNow": "az önce",
+  "relativeMinutesAgo": "{count} dk önce",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count} sa önce",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeOneDayAgo": "1 gün önce",
+  "relativeDaysAgo": "{count} gün önce",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "Son güncelleme: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "daysShortUnit": "g",
+  "minutesShortUnit": "dk",
+  "notesUnit": "not",
+  "quizzesUnit": "quiz",
+  "cardsUnit": "kart",
+  "dayCountLabel": "{count} gün",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count} dk",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count} karakter",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Şimdi değil",
+  "viewPremium": "Premium'u Gör",
+  "recordTapMicToStart": "Kaydı başlatmak için mikrofona dokun",
+  "speechRecognitionUnavailableDevice": "Konuşma tanıma bu cihazda kullanılamıyor.",
+  "microphoneAccessInitFailed": "Mikrofon erişimi başlatılamadı.",
+  "speechRecognitionUnavailable": "Konuşma tanıma kullanılamıyor.",
+  "listening": "Dinleniyor...",
+  "transcriptReadyToGenerate": "Transkript oluşturmaya hazır.",
+  "couldNotStartSpeechRecognition": "Konuşma tanıma başlatılamadı.",
+  "recording": "Kaydediliyor...",
+  "recordingStoppedNoSpeech": "Kayıt durdu. Henüz konuşma algılanmadı.",
+  "recordSpeechFirst": "Önce biraz konuşma kaydet ki bunu notlara dönüştürebilelim.",
+  "noteGenerationFailed": "Not oluşturma başarısız oldu. Lütfen tekrar dene.",
+  "liveTranscriptPlaceholder": "Sen konuşurken canlı transkript burada görünecek.",
+  "generateNote": "Not Oluştur",
+  "widgetTestFallbackImageCaptured": "Widget test yedek görseli yakalandı.",
+  "widgetTestImageCaptured": "Widget test görseli yakalandı",
+  "imageCapturedNoOcr": "Görsel yakalandı. OCR henüz metin algılayamadı.",
+  "imageCapturedExtracted": "Görsel yakalandı ve metin başarıyla çıkarıldı.",
+  "noTextDetectedManualEntry": "Metin algılanmadı. Metni elle yazabilir veya yapıştırabilirsin.",
+  "textExtractedFromImage": "Metin görselden çıkarıldı.",
+  "imageCaptureFailed": "Görsel yakalama veya OCR başarısız oldu. Lütfen tekrar dene.",
+  "sampleTextPasted": "Örnek metin yapıştırıldı",
+  "captureOrEnterTextFirst": "Önce bir görsel yakala veya metin gir",
+  "scanning": "Taranıyor...",
+  "captureImage": "Görsel Yakala",
+  "capturedImage": "Yakalanan görsel",
+  "pasteOrTypeTextHere": "Metni buraya yapıştır veya yaz...",
+  "pdfSelected": "PDF seçildi",
+  "choosePdfFirst": "Lütfen önce bir PDF seç",
+  "choosePdf": "PDF Seç",
+  "noPdfSelected": "PDF seçilmedi",
+  "estimatedPages": "Tahmini sayfa: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "Sağlam",
+  "masteryOnTrack": "Yolunda",
+  "masteryInProgress": "İlerliyor",
+  "masteryNeedsFocus": "Odaklanman gerek",
+  "topicOverdueCardsSlowingRetention": "{count} geciken {count, plural, one {kart} other {kart}} kalıcılığı yavaşlatıyor.",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "Son bir haftada ivme {points} puan arttı.",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "Hakimiyet bu hafta {points} puan düştü.",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "Bugün {count} {count, plural, one {kart} other {kart}} zamanı geldi. Seriyi sürdür.",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "Quiz ortalaması %{quiz}, hatırlama oranı %{recall}.",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "Son denemelerde quiz ortalaması %{score}.",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "Hatırlama oranı %{recall}, hakimiyet %{mastery}.",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "Yeni konu. İlk tekrar döngüsünü oluştur.",
+  "insightStartHere": "Buradan başla",
+  "insightCreateFirstNote": "İlk notunu oluştur",
+  "insightUnlockAfterFirstSession": "İçgörüler ilk çalışma oturumundan sonra açılır.",
+  "insightBestDay": "En iyi gün",
+  "insightPeakTime": "En verimli zaman",
+  "insightStrongestTopic": "En güçlü konu",
+  "insightFocusNext": "Sıradaki odak",
+  "insightBestDayAverage": "{day} günü çalıştığında ortalama {minutes} dk geçiriyorsun.",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "En tutarlı şekilde {day} günü çalışıyorsun.",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "En güçlü zaman aralığında {minutes} dk kaydedildi.",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "Çalışma hareketlerinin çoğu bu zaman aralığında gerçekleşiyor.",
+  "insightStrongestTopicNoOverdue": "%{mastery} hakimiyet ve geciken kart yok.",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "%{mastery} hakimiyet var ama {count} geciken {count, plural, one {kart kaldı} other {kart kaldı}}.",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "Düzeni koru",
+  "insightNoUrgentReviewPressure": "Şu anda acil tekrar baskısı yok.",
+  "insightFocusOverdueBlocking": "{count} geciken {count, plural, one {kart} other {kart}} kalıcılığı engelliyor.",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "{count} {count, plural, one {kartın} other {kartın}} zamanı geldi ve hakimiyet %{mastery}.",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowMorning": "Sabah",
+  "timeWindowAfternoon": "Öğleden sonra",
+  "timeWindowEvening": "Akşam",
+  "timeWindowLateNight": "Gece geç saatler",
+  "badgeUnlocked": "Açıldı",
+  "badgeDaysToUnlock": "Açmak için {count} {count, plural, one {gün} other {gün}} kaldı",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "Açmak için {count} {count, plural, one {hafta} other {hafta}} kaldı",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "3 Günlük Alev",
+  "badgeRuleStreak3": "3 günlük seri yap",
+  "badgeTitleStreak7": "7 Günlük Alev",
+  "badgeRuleStreak7": "7 günlük seri yap",
+  "badgeTitleStreak14": "14 Günlük Alev",
+  "badgeRuleStreak14": "14 günlük seri yap",
+  "badgeTitleStreak30": "30 Günlük Alev",
+  "badgeRuleStreak30": "30 günlük seri yap",
+  "badgeTitleStreak60": "60 Günlük Alev",
+  "badgeRuleStreak60": "60 günlük seri yap",
+  "badgeTitleStreak100": "100 Günlük Alev",
+  "badgeRuleStreak100": "100 günlük seri yap",
+  "badgeTitleWeekly1": "Haftalık Kazanan",
+  "badgeRuleWeekly1": "Haftalık hedefine bir kez ulaş",
+  "badgeTitleWeekly4": "Aylık İvme",
+  "badgeRuleWeekly4": "4 hafta boyunca haftalık hedefine ulaş",
+  "badgeTitleDaily7": "Günlük 7",
+  "badgeRuleDaily7": "Günlük hedefe 7 kez ulaş",
+  "badgeTitleDaily30": "Günlük 30",
+  "badgeRuleDaily30": "Günlük hedefe 30 kez ulaş",
+  "storeProductManagedByAdapty": "Mağaza ürünü Adapty yerleşimi tarafından yönetiliyor",
+  "adaptyConfigurePurchasesMessage": "Adapty yapılandırılmadı. Satın almayı açmak için ADAPTY_PUBLIC_SDK_KEY ekleyin.",
+  "offerUnavailableMessage": "Bu teklif mevcut uygulama için Adapty içinde kullanılamıyor.",
+  "adaptyConfigureRestoreMessage": "Adapty yapılandırılmadı. Geri yüklemeyi açmak için ADAPTY_PUBLIC_SDK_KEY ekleyin.",
+  "oneTimePurchase": "Tek seferlik satın alma",
+  "renewsEvery": "Her {period} yenilenir",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "freeTrialLabel": "Ücretsiz deneme: {periods} {period}",
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "freeTrialAvailable": "Ücretsiz deneme mevcut",
+  "introOfferFrom": "Başlangıç teklifi {price} itibarıyla",
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "introOfferAvailable": "Başlangıç teklifi mevcut",
+  "specialOfferAvailable": "Özel teklif mevcut",
+  "periodDay": "gün",
+  "periodWeek": "hafta",
+  "periodMonth": "ay",
+  "periodYear": "yıl",
+  "periodOther": "dönem",
+  "currentPlan": "Mevcut Plan",
+  "billingStatus": "Faturalandırma Durumu",
+  "selectedOffer": "Seçili teklif",
+  "checkout": "Ödeme",
+  "storeSync": "Mağaza senkronu",
+  "product": "Ürün",
+  "profileId": "Profil Kimliği",
+  "customerId": "Müşteri Kimliği",
+  "currentProductValue": "Mevcut Ürün Değeri",
+  "accountBenefitGeneration": "Metin, PDF, görsel, ses ve YouTube kaynaklarından not oluştur",
+  "accountBenefitReview": "Bilgi kartları, quizler ve aralıklı tekrar kuyruğuyla çalış",
+  "accountBenefitProgress": "Çalışma etkinliğini, serileri ve konu ilerlemesini takip et",
+  "accountBenefitOrganize": "Notları klasörlerde düzenle ve sonra düzenlemeye devam et",
+  "openPremiumPlans": "Premium Planları Aç",
+  "restorePurchasesCta": "Satın Alımları Geri Yükle",
+  "faqCreateNoteQuestion": "Yeni bir not nasıl oluştururum?",
+  "faqCreateNoteAnswer": "+ düğmesini kullan ve Not Oluştur seçeneğini seç.",
+  "faqRestoreQuestion": "Satın alımlarımı nasıl geri yüklerim?",
+  "faqRestoreAnswer": "Planını senkronize etmek için Hesap Durumu'nu aç ve Satın Alımları Geri Yükle'ye dokun.",
+  "faqChangeLanguageQuestion": "Uygulama dilini değiştirebilir miyim?",
+  "faqChangeLanguageAnswer": "Evet. Profil > Ayarlar > Dili Değiştir yoluna gidip kaydet.",
+  "faqContactSupportQuestion": "Destek ekibine nasıl ulaşırım?",
+  "faqContactSupportAnswer": "Bize e-posta göndermek için aşağıdaki Destekle İletişime Geç kartını kullan.",
+  "contactSupport": "Destekle İletişime Geç",
+  "sendEmail": "E-posta Gönder",
+  "reportBug": "Hata bildir",
+  "bugDescriptionHint": "Ne olduğunu anlat...",
+  "bugReportDraftOpened": "Hata raporu taslağı açıldı",
+  "submit": "Gönder",
+  "shareAppDescription": "Notlar, quizler ve yapay zeka destekli öğrenme araçlarıyla daha hızlı öğren.",
+  "linkCopied": "Bağlantı kopyalandı",
+  "copyLink": "Bağlantıyı Kopyala",
+  "share": "Paylaş",
+  "rateExperienceQuestion": "Deneyimin nasıldı?",
+  "rateExperienceHelper": "Puanın bizi geliştirmemize ve daha fazla öğrenciye ulaşmamıza yardımcı olur.",
+  "tapToRate": "Puan vermek için dokun",
+  "ratingSelected": "{rating} / 5 seçildi",
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "rateOnStore": "Mağazada Puanla",
+  "sendFeedback": "Geri bildirim gönder",
+  "feedbackSubject": "Feynman AI Geri Bildirim ({rating})",
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "feedbackBody": "Feynman AI hakkında geri bildirim paylaşmak istiyorum.",
+  "cannotBeUndone": "Bu işlem geri alınamaz",
+  "deleteAccountWarning": "Notların, ilerlemen ve hesap verilerin kalıcı olarak silinecek.",
+  "delete": "Sil",
+  "deletionRequestDraftOpened": "Hesap silme isteği e-posta taslağı açıldı",
+  "dangerZone": "Tehlikeli Bölge",
+  "deletingRemovesTitle": "Hesabını silmek kalıcı olarak şunları kaldırır:",
+  "dangerItemNotes": "Tüm notlar ve oluşturulan içerikler",
+  "dangerItemProgress": "Öğrenme geçmişi ve ilerleme",
+  "dangerItemSubscription": "Abonelik ve profil tercihleri",
+  "typeDeleteToContinue": "Devam etmek için DELETE yaz",
+  "appVersion": "Uygulama Sürümü",
+  "buildNumber": "Yapı Numarası",
+  "releaseChannel": "Yayın Kanalı",
+  "stable": "Kararlı",
+  "changelogPreview": "Değişiklik Özeti",
+  "changelogLineOne": "Yeni profil ayarları deneyimi",
+  "changelogLineTwo": "Geliştirilmiş paywall geçişleri",
+  "changelogLineThree": "Performans düzeltmeleri ve görsel iyileştirmeler",
+  "noUpdatesAvailable": "Güncelleme yok",
+  "checkForUpdates": "Güncellemeleri Kontrol Et"
+  ,"premiumFeatureTitle": "{feature} Premium \u00f6zelli\u011fidir",
+  "@premiumFeatureTitle": {
+    "placeholders": {
+      "feature": {}
+    }
+  },
+  "premiumFeatureMessage": "{feature} yaln\u0131zca Premium planda kullan\u0131labilir. K\u00fct\u00fcphane ak\u0131\u015f\u0131nda kilidini a\u00e7mak i\u00e7in y\u00fckselt.",
+  "@premiumFeatureMessage": {
+    "placeholders": {
+      "feature": {}
+    }
+  },
+  "askAiFeatureLabel": "Yapay Zekaya Sor",
+  "translateFeatureLabel": "\u00c7evir",
+  "folderCountTitle": "Klas\u00f6rler ({count})",
+  "@folderCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderNotesCount": "{count, plural, one {# not} other {# not}}",
+  "@folderNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createFolderCta": "Klas\u00f6r Olu\u015ftur",
+  "folderNameLabel": "Klas\u00f6r Ad\u0131",
+  "enterFolderName": "Klas\u00f6r ad\u0131 gir",
+  "folderNameRequired": "Klas\u00f6r ad\u0131 gerekli",
+  "folderNameTooLong": "Klas\u00f6r ad\u0131 25 karakter veya daha k\u0131sa olmal\u0131",
+  "folderNameReserved": "T\u00fcm Notlar ayr\u0131lm\u0131\u015f bir add\u0131r",
+  "folderNameExists": "Bu klas\u00f6r ad\u0131 zaten var",
+  "renameFolderTitle": "Klas\u00f6r\u00fc Yeniden Adland\u0131r",
+  "deleteFolderTitle": "Klas\u00f6r\u00fc Sil",
+  "deleteFolderMessage": "\"{name}\" klas\u00f6r\u00fc silinsin mi? \u0130\u00e7indeki notlar T\u00fcm Notlar'a ta\u015f\u0131nacak.",
+  "@deleteFolderMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "memoryPracticeSection": "Haf\u0131za Prati\u011fi",
+  "flashcardsFeature": "Bilgi Kartlar\u0131",
+  "quizFeature": "Quiz",
+  "visualSection": "G\u00f6rsel",
+  "mindMapFeature": "Zihin Haritas\u0131",
+  "transcriptFeature": "Transkript",
+  "actionsSection": "\u0130\u015flemler",
+  "editNotesAction": "Notlar\u0131 d\u00fczenle",
+  "moveToFolderAction": "Klas\u00f6re ta\u015f\u0131",
+  "deleteNoteMessage": "\"{title}\" silinsin mi?",
+  "@deleteNoteMessage": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "addToFolderLabel": "Ekle ({folder})",
+  "@addToFolderLabel": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "smartNotesSectionTitle": "Ak\u0131ll\u0131 Notlar",
+  "keyPointsSectionTitle": "Ana Noktalar",
+  "noteKeyPointsEmptyState": "Ana \u00e7\u0131kar\u0131mlar\u0131 g\u00f6rmek i\u00e7in daha zengin bir not olu\u015ftur ya da bunu d\u00fczenle.",
+  "noteBodySectionTitle": "Not G\u00f6vdesi",
+  "noteBodyEmptyState": "Bu notta hen\u00fcz d\u00fczenlenebilir i\u00e7erik yok.",
+  "sourceMetadataSectionTitle": "Kaynak Meta Verileri",
+  "sourceReferencesSectionTitle": "Kaynak Referanslar\u0131",
+  "transcriptPreviewSectionTitle": "Transkript \u00d6nizlemesi",
+  "feynmanModeLabel": "Feynman",
+  "askAiPromptHint": "Bu not hakk\u0131nda sor...",
+  "sendPromptLabel": "G\u00f6nder",
+  "noteSummaryEmptyState": "Bu not i\u00e7in hen\u00fcz \u00f6zet olu\u015fturulmam\u0131\u015f.",
+  "translationLanguageLabel": "\u00c7eviri dili",
+  "translationGeneratingLabel": "\u00c7eviri olu\u015fturuluyor...",
+  "translationGeneratePreviewLabel": "\u00d6nizleme Olu\u015ftur",
+  "translationPreviewTitle": "\u00c7eviri \u00d6nizlemesi",
+  "saveTranslatedCopyLabel": "\u00c7evrilmi\u015f kopyay\u0131 kaydet",
+  "savingTranslatedCopyLabel": "Kopya kaydediliyor...",
+  "translatedCopySourceLabel": "YZ \u00c7evirisi",
+  "translationSourceNoteMetadataLabel": "\u00c7eviri kaynak notu",
+  "translationTargetLanguageMetadataLabel": "Hedef dil",
+  "translationSavedSnackbar": "\"{title}\" k\u00fct\u00fcphanene kaydedildi",
+  "@translationSavedSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  }
+}

@@ -1,0 +1,910 @@
+{
+  "@@locale": "en",
+  "back": "Back",
+  "cancel": "Cancel",
+  "close": "Close",
+  "restore": "Restore",
+  "undo": "Undo",
+  "save": "Save",
+  "start": "Start",
+  "pause": "Pause",
+  "review": "Review",
+  "today": "Today",
+  "overdue": "Overdue",
+  "free": "Free",
+  "premium": "Premium",
+  "connected": "Connected",
+  "englishOnlyNotice": "This legal text is currently available only in English.",
+  "openInBrowser": "Open in browser",
+  "hiName": "Hi, {name}!",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guestUser": "Guest User",
+  "backToSchool": "Back to school",
+  "sale50Off": "Sale 50% off",
+  "getNow": "Get Now",
+  "startLearning": "Start\nLearning",
+  "createNotes": "Create Notes",
+  "createNotesDescription": "Create notes, quizzes, flashcards and more to help you learn faster.",
+  "createQuiz": "Create Quiz",
+  "createQuizStarted": "Create Quiz started",
+  "backToHome": "Back to Home",
+  "myLibrary": "My Library",
+  "allNotes": "All Notes",
+  "settings": "Settings",
+  "changeLanguage": "Change Language",
+  "changeLanguageHelper": "Change the language used in the app",
+  "homeTab": "Home",
+  "libraryTab": "Library",
+  "progressTab": "Progress",
+  "profileTab": "Profile",
+  "welcomeTo": "Welcome to",
+  "appTaglineTitle": "\"The Feynman Technique\"",
+  "appTaglineSubtitle": "\"Explain anything like I''m 5\"",
+  "signInWithGoogle": "Sign in with Google",
+  "skipForNow": "Skip for now",
+  "accountSecure": "Your account is secure",
+  "byContinuingAgree": "By continuing, you agree to our",
+  "andWord": "and",
+  "googleSignInCancelled": "Google sign-in was cancelled.",
+  "googleSignInFailed": "Google sign-in failed: {error}",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "googleSignOutFailed": "Sign out failed. Please try again.",
+  "connecting": "Connecting...",
+  "syncYourProfileHint": "Sign in with Google to sync your profile",
+  "logoutQuestion": "Logout?",
+  "logoutPrompt": "You will need to sign in again.",
+  "logout": "Logout",
+  "joinDateUnavailable": "Join date unavailable",
+  "joinedOn": "Joined {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "firebaseConfigHint": "Firebase is not configured yet. Add google-services.json to android/app.",
+  "accountStatus": "Account Status",
+  "version": "Version",
+  "goalsAndStreak": "Goals & Streak",
+  "rateFeynmanAi": "Rate Feynman AI 5 stars",
+  "shareFeynmanAi": "Share Feynman AI",
+  "getHelp": "Get Help",
+  "privacyPolicy": "Privacy Policy",
+  "termsOfService": "Terms of Service",
+  "superDangerZone": "Super Danger Zone",
+  "deleteAccount": "Delete Account",
+  "searchNotesHint": "Search notes, summaries, or sources...",
+  "deletedNoteSnackbar": "\"{title}\" deleted",
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "noMatchesFound": "No matches found",
+  "noNotesYet": "No notes yet",
+  "differentKeywordForQuery": "Try a different keyword for \"{query}\".",
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "createNotesFromPlusHint": "Create notes from the + button to see them here.",
+  "note": "Note",
+  "backToLibrary": "Back to Library",
+  "notePreviewPlaceholder": "This is your note preview area. You can connect this screen to your generated content model next.",
+  "progressTitle": "Progress",
+  "last7Days": "Last 7 days",
+  "streakLabel": "Streak",
+  "studyTimeLabel": "Study Time",
+  "notesCreatedLabel": "Notes Created",
+  "avgQuizScoreLabel": "Avg Quiz Score",
+  "metricTime": "Time",
+  "metricNotes": "Notes",
+  "metricQuizzes": "Quizzes",
+  "metricFlashcards": "Flashcards",
+  "metricStudyTimeLegend": "Study time",
+  "metricNotesLegend": "Notes created",
+  "metricQuizzesLegend": "Quizzes completed",
+  "metricFlashcardsLegend": "Flashcards reviewed",
+  "totalMetric": "Total: {total} {unit}",
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyActivity": "Weekly Activity",
+  "less": "Less",
+  "more": "More",
+  "topics": "Topics",
+  "topicsEmpty": "Top topics appear after you create notes and complete a few reviews.",
+  "todaysReview": "Today''s review",
+  "allCaughtUpToday": "All caught up for today. Great job!",
+  "insights": "Insights",
+  "insightsEmpty": "Insights will update once you create notes, take quizzes, and review cards.",
+  "dayStreak": "day streak",
+  "openStreakDetails": "Open streak details",
+  "quickAddMinutes": "Quick Add Minutes",
+  "todaySection": "Today",
+  "weeklyGoal": "Weekly Goal",
+  "activeDays": "Active days",
+  "weeklyTarget": "Weekly target",
+  "weeklyGoalCompletedMessage": "Weekly goal completed. Keep stacking active days.",
+  "weeklyGoalRemainingDaysMessage": "Study {count, plural, one {# more day this week to hit your target.} other {# more days this week to hit your target.}}",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSettings": "Goals Settings",
+  "dailyGoal": "Daily Goal",
+  "weeklyGoalSetting": "Weekly Goal",
+  "saveGoals": "Save Goals",
+  "badges": "Badges",
+  "reminder": "Reminder",
+  "reminderTime": "Reminder Time: {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "keepYourStreakAlive": "Complete today''s goal to keep your streak alive.",
+  "startStudySession": "Start Study Session",
+  "addMinutes": "Add Minutes",
+  "bestStreak": "Best streak",
+  "focusSession": "Focus Session",
+  "stopAndSave": "Stop & Save",
+  "streakExtendedHours": "You extended your streak with {count, plural, one {# hour} other {# hours}} left in the day. Nice work!",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "{count, plural, one {# hour} other {# hours}} left today.",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "Study {count} min more today to keep your streak alive.",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "{count} min more to keep it going.",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "Start today to protect your {count, plural, one {# day} other {# days}} streak.",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStartNewMessage": "Complete your goal today to start a new streak.",
+  "todayMinutesGoal": "{today} / {goal} min",
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressToday": "{today} / {goal} min today",
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "restoringPurchases": "Restoring Purchases",
+  "processingPurchase": "Processing Purchase",
+  "loadingOffers": "Loading Offers",
+  "premiumActiveLabel": "Premium Active",
+  "previewPremium": "Preview Premium",
+  "startPremium": "Start Premium",
+  "selectedOfferPreference": "Selected offer preference: {label}",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "billingIntegrationStatus": "Billing integration: {label}",
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "subscriptionStatusTitle": "Subscription status",
+  "activeProductLabel": "Active product: {id}",
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "paywallIssueLabel": "Paywall issue: {issue}",
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "billingPreviewModeMessage": "Adapty preview mode is active. Add ADAPTY_PUBLIC_SDK_KEY to switch this screen to live store purchases.",
+  "billingLoadingMessage": "Adapty is connected. Store products are loading for this placement.",
+  "billingErrorMessage": "Adapty is connected but the paywall placement could not load. Keep this screen in preview until the dashboard configuration is fixed.",
+  "billingReadyMessage": "Adapty is connected. Prices, purchase flow, and restore now use store products from the current placement.",
+  "weeklyPlanTitle": "Weekly",
+  "weeklyPlanSubtitle": "Flexible access for active exam periods",
+  "yearlyPlanTitle": "Yearly",
+  "yearlyPlanSubtitle": "Best value for consistent daily study",
+  "monthlyPlanTitle": "Monthly",
+  "monthlyPlanSubtitle": "Balanced option for shorter study cycles",
+  "previewOnly": "Preview only",
+  "bestOffer": "BEST OFFER",
+  "popular": "POPULAR",
+  "purchasesRestored": "Purchases restored successfully.",
+  "noActivePurchasesToRestore": "No active purchases were found to restore.",
+  "purchaseCancelled": "Purchase was cancelled.",
+  "purchasePending": "Purchase is pending confirmation.",
+  "premiumAccessUpdated": "Premium access updated successfully.",
+  "purchaseFailed": "Purchase failed: {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "restoreFailed": "Restore failed: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "adaptyNotConfigured": "Adapty not configured",
+  "adaptyConnectedPaywallUnavailable": "Adapty connected, paywall unavailable",
+  "syncingStoreProducts": "Syncing store products",
+  "adaptyConnected": "Adapty connected",
+  "adaptyConnectedNoProducts": "Adapty connected, no products loaded",
+  "pricingNotOpenedYet": "Pricing has not been opened yet",
+  "lastCheckoutVisitLabel": "Last checkout visit: {value}",
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noRestoreRequestYet": "No restore request sent yet",
+  "lastRestoreRequestLabel": "Last restore request: {value}",
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noPremiumEntitlement": "No active premium entitlement",
+  "premiumActiveUntilLabel": "Premium active until {date}",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premium active. All generation modes are unlocked.",
+  "freePlanGenerationSummary": "Free plan includes {limit} text/image generations per day. Audio, YouTube, and PDF generation require Premium.",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "Unlimited note generation is available for this account.",
+  "generationPremiumTitle": "{label} is Premium",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} is available on Premium. Upgrade to unlock PDF, YouTube, and audio note generation.",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "Daily free limit reached",
+  "dailyFreeLimitReachedMessage": "Free plan includes 2 text/image note generations per day. Upgrade to continue without limits.",
+  "generationAvailableTitle": "Generation available",
+  "generationAvailableMessage": "Free plan has {count} text/image generations remaining today.",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "Free plan: {remaining} of {limit} text/image generations left today.",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "Create Note/Game/Learning",
+  "premiumBadge": "PREMIUM",
+  "recordAudio": "Record Audio",
+  "recordAudioSubtitle": "Generate a note from any audio recording",
+  "uploadAudio": "Upload Audio",
+  "uploadAudioSubtitle": "Upload an audio file to generate a topic",
+  "captureTextOrImage": "Capture Text or Image",
+  "captureTextOrImageSubtitle": "Capture anything to generate a topic",
+  "youtubeVideo": "YouTube Video",
+  "youtubeSubtitle": "Enter a YouTube video link to generate a topic",
+  "pdfBookOrDocument": "PDF book or document",
+  "pdfSubtitle": "Upload a PDF document to generate a topic",
+  "customText": "Custom text",
+  "customTextSubtitle": "Enter custom text to generate a topic",
+  "topicGenerateLanguage": "Topic generate language",
+  "autoDetectLanguage": "Auto detect",
+  "generateTopic": "Generate Topic",
+  "generating": "Generating...",
+  "generatingNotes": "Generating notes...",
+  "generatedTopic": "Generated Topic",
+  "keyPoints": "Key points",
+  "sourceMetadata": "Source metadata",
+  "sourceReferences": "Source references",
+  "clipboardEmpty": "Clipboard is empty",
+  "pasteText": "Paste text",
+  "enterYourText": "Enter your text",
+  "typeOrPasteTextHere": "Type or paste your text here...",
+  "atLeastCharactersError": "Please enter at least {min} characters ({current}/{min})",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "Press to upload PDF",
+  "supportedPdfFormats": "(Supported formats: pdf max size 30MB)",
+  "changeFile": "Change file",
+  "validPdfFileError": "Please select a valid PDF file",
+  "pdfTooLargeError": "PDF must be 30MB or smaller",
+  "pressToUploadAudio": "Press to upload audio",
+  "uploading": "Uploading...",
+  "supportedAudioFormats": "(Supported formats: mp3, wav, m4a, ogg, flac)",
+  "audioUploaded": "Audio uploaded",
+  "preview": "Preview",
+  "durationLabel": "Duration: {value}",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "transcriptionTitle": "Transcription",
+  "uploadAudioStatusIdle": "Upload an audio file to transcribe it into notes.",
+  "audioSelectedReady": "Audio file selected. Ready for transcription.",
+  "widgetTestAudioSelected": "Widget test audio selected.",
+  "audioUploadFailed": "Audio upload failed. Please try again.",
+  "downloadingSpeechModel": "Downloading on-device speech model...",
+  "transcribingAudioOnDevice": "Transcribing audio on this device...",
+  "transcriptionReady": "Transcription ready.",
+  "transcribingAudio": "Transcribing audio...",
+  "generateFromYoutube": "Generate from YouTube",
+  "youtubeDescription": "Paste a lecture, tutorial, or short video URL and generate a note-ready summary.",
+  "enterYoutubeUrl": "Enter YouTube URL",
+  "pasteLink": "Paste link",
+  "openYoutubeApp": "Open YouTube App",
+  "validYoutubeUrlError": "Please enter a valid YouTube URL",
+  "transcriptUnavailableForVideo": "Transcript not available for this video.",
+  "videoAnalysisFailed": "Video analysis failed. Please try again.",
+  "analyzingVideo": "Analyzing video...",
+  "relativeJustNow": "just now",
+  "relativeMinutesAgo": "{count} min ago",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count} h ago",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeOneDayAgo": "1 day ago",
+  "relativeDaysAgo": "{count} days ago",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "Last updated: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "daysShortUnit": "d",
+  "minutesShortUnit": "m",
+  "notesUnit": "notes",
+  "quizzesUnit": "quizzes",
+  "cardsUnit": "cards",
+  "dayCountLabel": "{count} days",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count} min",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count} characters",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "viewPremium": "View Premium",
+  "recordTapMicToStart": "Tap the mic to start recording",
+  "speechRecognitionUnavailableDevice": "Speech recognition is unavailable on this device.",
+  "microphoneAccessInitFailed": "Microphone access could not be initialized.",
+  "speechRecognitionUnavailable": "Speech recognition is unavailable.",
+  "listening": "Listening...",
+  "transcriptReadyToGenerate": "Transcript ready to generate.",
+  "couldNotStartSpeechRecognition": "Could not start speech recognition.",
+  "recording": "Recording...",
+  "recordingStoppedNoSpeech": "Recording stopped. No speech detected yet.",
+  "recordSpeechFirst": "Record some speech first so we can transcribe it.",
+  "noteGenerationFailed": "Note generation failed. Please try again.",
+  "liveTranscriptPlaceholder": "Live transcript will appear here while you speak.",
+  "generateNote": "Generate Note",
+  "widgetTestFallbackImageCaptured": "Widget test fallback image captured.",
+  "widgetTestImageCaptured": "Widget test image captured",
+  "imageCapturedNoOcr": "Image captured. OCR could not detect text yet.",
+  "imageCapturedExtracted": "Image captured and text extracted successfully.",
+  "noTextDetectedManualEntry": "No text detected. You can type or paste text manually.",
+  "textExtractedFromImage": "Text extracted from image.",
+  "imageCaptureFailed": "Image capture or OCR failed. Please try again.",
+  "sampleTextPasted": "Sample text pasted",
+  "captureOrEnterTextFirst": "Capture an image or enter text first",
+  "scanning": "Scanning...",
+  "captureImage": "Capture Image",
+  "capturedImage": "Captured image",
+  "pasteOrTypeTextHere": "Paste or type text here...",
+  "pdfSelected": "PDF selected",
+  "choosePdfFirst": "Please choose a PDF first",
+  "choosePdf": "Choose PDF",
+  "noPdfSelected": "No PDF selected",
+  "estimatedPages": "Estimated pages: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "Locked in",
+  "masteryOnTrack": "On track",
+  "masteryInProgress": "In progress",
+  "masteryNeedsFocus": "Needs focus",
+  "topicOverdueCardsSlowingRetention": "{count} overdue {count, plural, one {card is} other {cards are}} slowing retention.",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "Momentum is up {points} pts over the last week.",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "Mastery slipped {points} pts this week.",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "{count} {count, plural, one {card is} other {cards are}} due today. Keep the streak moving.",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "Quiz avg {quiz}% and recall {recall}%.",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "Quiz avg {score}% across recent attempts.",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "Recall rate {recall}% with {mastery}% mastery.",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "New topic. Build the first review cycle.",
+  "insightStartHere": "Start here",
+  "insightCreateFirstNote": "Create your first note",
+  "insightUnlockAfterFirstSession": "Insights unlock after the first study session.",
+  "insightBestDay": "Best day",
+  "insightPeakTime": "Peak time",
+  "insightStrongestTopic": "Strongest topic",
+  "insightFocusNext": "Focus next",
+  "insightBestDayAverage": "Average {minutes} min when you study on {day}.",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "You show up most consistently on {day}.",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "{minutes} min logged in your strongest window.",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "Most of your study actions happen in this window.",
+  "insightStrongestTopicNoOverdue": "{mastery}% mastery with no overdue cards.",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "{mastery}% mastery, but {count} overdue {count, plural, one {card remains} other {cards remain}}.",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "Stay consistent",
+  "insightNoUrgentReviewPressure": "No urgent review pressure right now.",
+  "insightFocusOverdueBlocking": "{count} overdue {count, plural, one {card is} other {cards are}} blocking retention.",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "{count} {count, plural, one {card is} other {cards are}} due and mastery is {mastery}%.",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowMorning": "Morning",
+  "timeWindowAfternoon": "Afternoon",
+  "timeWindowEvening": "Evening",
+  "timeWindowLateNight": "Late night",
+  "badgeUnlocked": "Unlocked",
+  "badgeDaysToUnlock": "{count} {count, plural, one {day} other {days}} to unlock",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "{count} {count, plural, one {week} other {weeks}} to unlock",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "3-Day Flame",
+  "badgeRuleStreak3": "Reach a 3 day streak",
+  "badgeTitleStreak7": "7-Day Flame",
+  "badgeRuleStreak7": "Reach a 7 day streak",
+  "badgeTitleStreak14": "14-Day Flame",
+  "badgeRuleStreak14": "Reach a 14 day streak",
+  "badgeTitleStreak30": "30-Day Flame",
+  "badgeRuleStreak30": "Reach a 30 day streak",
+  "badgeTitleStreak60": "60-Day Flame",
+  "badgeRuleStreak60": "Reach a 60 day streak",
+  "badgeTitleStreak100": "100-Day Flame",
+  "badgeRuleStreak100": "Reach a 100 day streak",
+  "badgeTitleWeekly1": "Weekly Winner",
+  "badgeRuleWeekly1": "Hit your weekly goal once",
+  "badgeTitleWeekly4": "Month Momentum",
+  "badgeRuleWeekly4": "Hit your weekly goal for 4 weeks",
+  "badgeTitleDaily7": "Daily 7",
+  "badgeRuleDaily7": "Hit daily goal 7 times",
+  "badgeTitleDaily30": "Daily 30",
+  "badgeRuleDaily30": "Hit daily goal 30 times",
+  "storeProductManagedByAdapty": "Store product managed by Adapty placement",
+  "adaptyConfigurePurchasesMessage": "Adapty is not configured. Pass ADAPTY_PUBLIC_SDK_KEY to enable purchases.",
+  "offerUnavailableMessage": "This offer is not available in Adapty for the current app.",
+  "adaptyConfigureRestoreMessage": "Adapty is not configured. Pass ADAPTY_PUBLIC_SDK_KEY to enable restore.",
+  "oneTimePurchase": "One-time purchase",
+  "renewsEvery": "Renews every {period}",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "freeTrialLabel": "Free trial: {periods} {period}",
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "freeTrialAvailable": "Free trial available",
+  "introOfferFrom": "Intro offer from {price}",
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "introOfferAvailable": "Intro offer available",
+  "specialOfferAvailable": "Special offer available",
+  "periodDay": "day",
+  "periodWeek": "week",
+  "periodMonth": "month",
+  "periodYear": "year",
+  "periodOther": "period",
+  "currentPlan": "Current Plan",
+  "billingStatus": "Billing Status",
+  "selectedOffer": "Selected offer",
+  "checkout": "Checkout",
+  "storeSync": "Store sync",
+  "product": "Product",
+  "profileId": "Profile ID",
+  "customerId": "Customer ID",
+  "currentProductValue": "Current Product Value",
+  "accountBenefitGeneration": "Generate notes from text, PDF, image, audio, and YouTube sources",
+  "accountBenefitReview": "Review with flashcards, quizzes, and a spaced repetition queue",
+  "accountBenefitProgress": "Track study activity, streaks, and topic progress",
+  "accountBenefitOrganize": "Organize notes into folders and edit them later",
+  "openPremiumPlans": "Open Premium Plans",
+  "restorePurchasesCta": "Restore Purchases",
+  "faqCreateNoteQuestion": "How do I create a new note?",
+  "faqCreateNoteAnswer": "Use the + button in the bottom dock and choose Create Notes.",
+  "faqRestoreQuestion": "How can I restore purchases?",
+  "faqRestoreAnswer": "Open Account Status and tap Restore Purchases to sync your plan.",
+  "faqChangeLanguageQuestion": "Can I change app language?",
+  "faqChangeLanguageAnswer": "Yes. Go to Profile > Settings > Change Language and save.",
+  "faqContactSupportQuestion": "How do I contact support?",
+  "faqContactSupportAnswer": "Use the Contact Support card below to send us an email.",
+  "contactSupport": "Contact Support",
+  "sendEmail": "Send Email",
+  "reportBug": "Report a bug",
+  "bugDescriptionHint": "Describe what happened...",
+  "bugReportDraftOpened": "Bug report draft opened",
+  "submit": "Submit",
+  "shareAppDescription": "Learn faster with notes, quizzes, and AI powered learning tools.",
+  "linkCopied": "Link copied",
+  "copyLink": "Copy Link",
+  "share": "Share",
+  "rateExperienceQuestion": "How was your experience?",
+  "rateExperienceHelper": "Your rating helps us improve and reach more students.",
+  "tapToRate": "Tap to rate",
+  "ratingSelected": "{rating} / 5 selected",
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "rateOnStore": "Rate on Store",
+  "sendFeedback": "Send feedback",
+  "feedbackSubject": "Feynman AI Feedback ({rating})",
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "feedbackBody": "I would like to share feedback about Feynman AI.",
+  "cannotBeUndone": "This cannot be undone",
+  "deleteAccountWarning": "Your notes, progress, and account data will be permanently removed.",
+  "delete": "Delete",
+  "deletionRequestDraftOpened": "Deletion request email draft opened",
+  "dangerZone": "Danger Zone",
+  "deletingRemovesTitle": "Deleting your account will permanently remove:",
+  "dangerItemNotes": "All notes and created content",
+  "dangerItemProgress": "Learning history and progress",
+  "dangerItemSubscription": "Subscription and profile preferences",
+  "typeDeleteToContinue": "Type DELETE to continue",
+  "appVersion": "App Version",
+  "buildNumber": "Build Number",
+  "releaseChannel": "Release Channel",
+  "stable": "Stable",
+  "changelogPreview": "Changelog Preview",
+  "changelogLineOne": "New profile settings experience",
+  "changelogLineTwo": "Improved paywall transitions",
+  "changelogLineThree": "Performance fixes and visual polish",
+  "noUpdatesAvailable": "No updates available",
+  "checkForUpdates": "Check for updates",
+  "premiumFeatureTitle": "{feature} is Premium",
+  "@premiumFeatureTitle": {
+    "placeholders": {
+      "feature": {}
+    }
+  },
+  "premiumFeatureMessage": "{feature} is available on Premium. Upgrade to unlock it in your library workflow.",
+  "@premiumFeatureMessage": {
+    "placeholders": {
+      "feature": {}
+    }
+  },
+  "askAiFeatureLabel": "Ask AI",
+  "translateFeatureLabel": "Translate",
+  "folderCountTitle": "Folders ({count})",
+  "@folderCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderNotesCount": "{count, plural, one {# note} other {# notes}}",
+  "@folderNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createFolderCta": "Create Folder",
+  "folderNameLabel": "Folder Name",
+  "enterFolderName": "Enter folder name",
+  "folderNameRequired": "Folder name is required",
+  "folderNameTooLong": "Folder name must be 25 characters or less",
+  "folderNameReserved": "All Notes is reserved",
+  "folderNameExists": "Folder name already exists",
+  "renameFolderTitle": "Rename Folder",
+  "deleteFolderTitle": "Delete Folder",
+  "deleteFolderMessage": "Delete \"{name}\" folder? Notes inside will move to All Notes.",
+  "@deleteFolderMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "memoryPracticeSection": "Memory Practice",
+  "flashcardsFeature": "Flashcards",
+  "quizFeature": "Quiz",
+  "visualSection": "Visual",
+  "mindMapFeature": "Mind Map",
+  "transcriptFeature": "Transcript",
+  "actionsSection": "Actions",
+  "editNotesAction": "Edit notes",
+  "moveToFolderAction": "Move to folder",
+  "deleteNoteMessage": "Delete \"{title}\"?",
+  "@deleteNoteMessage": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "addToFolderLabel": "Add to ({folder})",
+  "@addToFolderLabel": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "smartNotesSectionTitle": "Smart Notes",
+  "keyPointsSectionTitle": "Key Points",
+  "noteKeyPointsEmptyState": "Create a richer note or edit this one to highlight the main takeaways.",
+  "noteBodySectionTitle": "Note Body",
+  "noteBodyEmptyState": "This note does not have editable content yet.",
+  "sourceMetadataSectionTitle": "Source Metadata",
+  "sourceReferencesSectionTitle": "Source References",
+  "transcriptPreviewSectionTitle": "Transcript Preview",
+  "feynmanModeLabel": "Feynman",
+  "askAiPromptHint": "Ask about this note...",
+  "sendPromptLabel": "Send",
+  "noteSummaryEmptyState": "No summary generated for this note yet.",
+  "translationLanguageLabel": "Translation language",
+  "translationGeneratingLabel": "Generating translation...",
+  "translationGeneratePreviewLabel": "Generate Preview",
+  "translationPreviewTitle": "Translation Preview",
+  "saveTranslatedCopyLabel": "Save translated copy",
+  "savingTranslatedCopyLabel": "Saving copy...",
+  "translatedCopySourceLabel": "AI Translation",
+  "translationSourceNoteMetadataLabel": "Translated from note",
+  "translationTargetLanguageMetadataLabel": "Target language",
+  "translationSavedSnackbar": "\"{title}\" saved to your library",
+  "@translationSavedSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  }
+}

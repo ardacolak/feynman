@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/create/generation_service.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_gate.dart';
 
 class PdfScreen extends StatefulWidget {
   const PdfScreen({super.key});
@@ -19,26 +23,36 @@ class _PdfScreenState extends State<PdfScreen> {
       _pages = 24;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('PDF selected')),
+      SnackBar(content: Text(context.l10n.pdfSelected)),
     );
   }
 
   Future<void> _generate() async {
     if (_fileName == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please choose a PDF first')),
+        SnackBar(content: Text(context.l10n.choosePdfFirst)),
       );
       return;
     }
+    final allowed = await ensureGenerationAccess(
+      context,
+      GenerationInputType.pdf,
+    );
+    if (!allowed || !mounted) return;
 
+    final result = await GenerationService.instance.generate(
+      GenerationRequest(
+        inputType: GenerationInputType.pdf,
+        sourceLabel: context.l10n.pdfBookOrDocument,
+        fileName: _fileName,
+        pageCount: _pages,
+      ),
+    );
     await ProgressTracker.addStudyMinutes(3, source: 'pdf_generate');
     if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GenerateResultScreen(
-          source: 'PDF book or document',
-          seedText: '$_fileName, $_pages pages',
-        ),
+        builder: (_) => GenerateResultScreen(result: result),
       ),
     );
   }
@@ -46,7 +60,7 @@ class _PdfScreenState extends State<PdfScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('PDF book or document')),
+      appBar: AppBar(title: Text(context.l10n.pdfBookOrDocument)),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -64,13 +78,13 @@ class _PdfScreenState extends State<PdfScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFFCFEEDB)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.picture_as_pdf_rounded, size: 30),
-                    SizedBox(width: 12),
+                    const Icon(Icons.picture_as_pdf_rounded, size: 30),
+                    const SizedBox(width: 12),
                     Text(
-                      'Choose PDF',
-                      style: TextStyle(
+                      context.l10n.choosePdf,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -81,7 +95,7 @@ class _PdfScreenState extends State<PdfScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              _fileName ?? 'No PDF selected',
+              _fileName ?? context.l10n.noPdfSelected,
               style: const TextStyle(
                 color: Color(0xFF667085),
                 fontSize: 14,
@@ -91,7 +105,7 @@ class _PdfScreenState extends State<PdfScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Estimated pages: $_pages',
+                  context.l10n.estimatedPages(_pages!),
                   style: const TextStyle(
                     color: Color(0xFF667085),
                     fontSize: 13,
@@ -104,7 +118,7 @@ class _PdfScreenState extends State<PdfScreen> {
               child: ElevatedButton(
                 key: const Key('pdfGenerateButton'),
                 onPressed: _generate,
-                child: const Text('Generate Topic'),
+                child: Text(context.l10n.generateTopic),
               ),
             ),
           ],

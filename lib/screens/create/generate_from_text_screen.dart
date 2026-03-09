@@ -1,7 +1,14 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ogrenme_ui_clone/create/generation_language.dart';
+import 'package:ogrenme_ui_clone/create/generation_language_options.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/create/generation_service.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_gate.dart';
 
 class GenerateFromTextScreen extends StatefulWidget {
   const GenerateFromTextScreen({super.key});
@@ -12,6 +19,7 @@ class GenerateFromTextScreen extends StatefulWidget {
 
 class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
   static const int _minLength = 20;
+  // ignore: unused_field
   static const List<String> _languages = [
     'Auto detect',
     'English',
@@ -29,7 +37,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
 
   final TextEditingController _textController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
-  String _selectedLanguage = _languages.first;
+  String _selectedLanguageCode = generationLanguageOptions.first;
   bool _isGenerating = false;
 
   bool isValidInput(String value) => value.trim().length >= _minLength;
@@ -57,7 +65,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
 
     if (clipboardText.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clipboard is empty')),
+        SnackBar(content: Text(context.l10n.clipboardEmpty)),
       );
       return;
     }
@@ -68,51 +76,37 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
     );
   }
 
-  String _buildTopicSeed(String enteredText) {
-    final text = enteredText.trim();
-    if (text.isEmpty) return 'Generated Topic from Text';
-
-    final firstSentence = text.split(RegExp(r'[.!?]\s+')).first.trim();
-    final sentenceWords = firstSentence
-        .split(RegExp(r'\s+'))
-        .map((word) => word.replaceAll(RegExp(r'^[^\w]+|[^\w]+$'), ''))
-        .where((word) => word.isNotEmpty)
-        .toList();
-
-    if (sentenceWords.length >= 4) {
-      return sentenceWords.take(6).join(' ');
-    }
-
-    final allWords = text
-        .split(RegExp(r'\s+'))
-        .map((word) => word.replaceAll(RegExp(r'^[^\w]+|[^\w]+$'), ''))
-        .where((word) => word.isNotEmpty)
-        .toList();
-    if (allWords.length >= 4) return allWords.take(6).join(' ');
-
-    return 'Generated Topic from Text';
-  }
-
   Future<void> _generateTopic() async {
     final enteredText = _textController.text.trim();
     if (!isValidInput(enteredText) || _isGenerating) return;
+    final allowed = await ensureGenerationAccess(
+      context,
+      GenerationInputType.text,
+    );
+    if (!allowed || !mounted) return;
 
     FocusScope.of(context).unfocus();
     setState(() => _isGenerating = true);
 
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
+      final result = await GenerationService.instance.generate(
+        GenerationRequest(
+          inputType: GenerationInputType.text,
+          sourceLabel: context.l10n.customText,
+          outputLanguage: _selectedLanguageCode,
+          text: enteredText,
+        ),
+      );
+      await GenerationAccessService.instance.recordSuccessfulGeneration(
+        GenerationInputType.text,
+      );
       await ProgressTracker.addStudyMinutes(3, source: 'custom_text_generate');
       if (!mounted) return;
 
-      final topicSeed = _buildTopicSeed(enteredText);
       setState(() => _isGenerating = false);
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => GenerateResultScreen(
-            source: 'Custom text - $_selectedLanguage',
-            seedText: '$topicSeed. $enteredText',
-          ),
+          builder: (_) => GenerateResultScreen(result: result),
         ),
       );
     } finally {
@@ -149,11 +143,11 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           title: Text(
-            'Generate from Text',
+            context.l10n.customText,
             style: TextStyle(
               fontSize: rs(19, min: 18, max: 20),
               fontWeight: FontWeight.w800,
-              color: Color(0xFF3A3A3F),
+              color: const Color(0xFF3A3A3F),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -185,7 +179,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Enter your text',
+                              context.l10n.enterYourText,
                               style: TextStyle(
                                 fontSize: rs(17, min: 16, max: 18),
                                 fontWeight: FontWeight.w700,
@@ -216,9 +210,9 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                           maxLines: null,
                           textAlignVertical: TextAlignVertical.top,
                           decoration: InputDecoration(
-                            hintText: 'Type or paste your text here...',
+                            hintText: context.l10n.typeOrPasteTextHere,
                             hintStyle: TextStyle(
-                              color: Color(0xFF656A77),
+                              color: const Color(0xFF656A77),
                               fontWeight: FontWeight.w500,
                               fontSize: rs(15, min: 14, max: 16),
                             ),
@@ -253,7 +247,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                             borderRadius: BorderRadius.circular(11),
                             onTap: _pasteFromClipboard,
                             child: Padding(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 8,
                               ),
@@ -267,11 +261,11 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Paste text',
+                                    context.l10n.pasteText,
                                     style: TextStyle(
                                       fontSize: rs(15, min: 14, max: 16),
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF4C4F57),
+                                      color: const Color(0xFF4C4F57),
                                     ),
                                   ),
                                 ],
@@ -283,11 +277,14 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                       if (trimmed.isNotEmpty && !isInputValid) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Please enter at least $_minLength characters (${trimmed.length}/$_minLength)',
+                          context.l10n.atLeastCharactersError(
+                            _minLength,
+                            trimmed.length,
+                          ),
                           style: TextStyle(
                             fontSize: rs(13, min: 12, max: 14),
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF7A7F8C),
+                            color: const Color(0xFF7A7F8C),
                           ),
                         ),
                       ],
@@ -302,7 +299,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Topic generate language',
+                              context.l10n.topicGenerateLanguage,
                               style: TextStyle(
                                 fontSize: rs(17, min: 16, max: 18),
                                 fontWeight: FontWeight.w700,
@@ -334,7 +331,7 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                         ),
                         child: DropdownButtonFormField<String>(
                           key: const Key('generateFromTextLanguageDropdown'),
-                          initialValue: _selectedLanguage,
+                          value: _selectedLanguageCode,
                           isExpanded: true,
                           decoration: const InputDecoration(
                             border: InputBorder.none,
@@ -350,21 +347,26 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                           style: TextStyle(
                             fontSize: rs(16, min: 15, max: 17),
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF20242C),
+                            color: const Color(0xFF20242C),
                           ),
                           dropdownColor: Colors.white,
                           icon: const Icon(Icons.expand_more_rounded),
-                          items: _languages
+                          items: generationLanguageOptions
                               .map(
                                 (language) => DropdownMenuItem<String>(
                                   value: language,
-                                  child: Text(language),
+                                  child: Text(
+                                    generationLanguageDropdownLabel(
+                                      context,
+                                      language,
+                                    ),
+                                  ),
                                 ),
                               )
                               .toList(),
                           onChanged: (value) {
                             if (value == null) return;
-                            setState(() => _selectedLanguage = value);
+                            setState(() => _selectedLanguageCode = value);
                           },
                         ),
                       ),
@@ -402,7 +404,9 @@ class _GenerateFromTextScreenState extends State<GenerateFromTextScreen> {
                               )
                             : const Icon(Icons.auto_awesome_outlined, size: 20),
                         label: Text(
-                          _isGenerating ? 'Generating...' : 'Generate Topic',
+                          _isGenerating
+                              ? context.l10n.generating
+                              : context.l10n.generateTopic,
                         ),
                         style: ElevatedButton.styleFrom(
                           elevation: canGenerate ? 3 : 0,

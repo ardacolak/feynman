@@ -3,15 +3,17 @@ import 'package:ogrenme_ui_clone/analytics/analytics_controller.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 import 'package:ogrenme_ui_clone/screens/progress/review_session_screen.dart';
-import 'package:ogrenme_ui_clone/screens/progress/widgets/activity_heatmap.dart';
 import 'package:ogrenme_ui_clone/screens/progress/widgets/kpi_card.dart';
 import 'package:ogrenme_ui_clone/screens/progress/widgets/mini_line_chart.dart';
 import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
 
 class ProgressScreen extends StatefulWidget {
-  const ProgressScreen({super.key});
+  final AnalyticsController? controller;
+
+  const ProgressScreen({super.key, this.controller});
 
   @override
   State<ProgressScreen> createState() => _ProgressScreenState();
@@ -19,20 +21,26 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen> {
   late final AnalyticsController _controller;
+  late final bool _ownsController;
   ProgressMetric _metric = ProgressMetric.time;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnalyticsController()..addListener(_onControllerUpdated);
-    _controller.load();
+    _controller = widget.controller ?? AnalyticsController();
+    _ownsController = widget.controller == null;
+    _controller.addListener(_onControllerUpdated);
+    if (!_controller.isLoading && !_controller.isLoaded) {
+      _controller.load();
+    }
   }
 
   @override
   void dispose() {
-    _controller
-      ..removeListener(_onControllerUpdated)
-      ..dispose();
+    _controller.removeListener(_onControllerUpdated);
+    if (_ownsController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -42,7 +50,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Future<void> _openReviewSession(ReviewItem item) async {
-    final rating = await Navigator.of(context).push<ReviewRating>(
+    final outcome = await Navigator.of(context).push<ReviewSessionOutcome>(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 280),
         reverseTransitionDuration: const Duration(milliseconds: 220),
@@ -67,8 +75,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
       ),
     );
 
-    if (rating == null) return;
-    _controller.completeReview(item.id, rating);
+    if (outcome == null) return;
+    await _controller.completeReview(
+      item.id,
+      outcome.rating,
+      durationSeconds: outcome.durationSeconds,
+    );
   }
 
   void _openLibrary() {
@@ -115,7 +127,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F6F8),
       appBar: AppBar(
-        title: const Text('Progress'),
+        title: Text(context.l10n.progressTitle),
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
       ),
@@ -134,19 +146,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 _buildSection(
                   index: 2,
-                  child: _heatmapSection(),
-                ),
-                _buildSection(
-                  index: 3,
                   child: _topicsSection(),
                 ),
                 _buildSection(
-                  index: 4,
+                  index: 3,
                   child: _todayReviewSection(),
-                ),
-                _buildSection(
-                  index: 5,
-                  child: _insightsSection(),
                 ),
               ],
             ),
@@ -202,28 +206,28 @@ class _ProgressScreenState extends State<ProgressScreen> {
         scrollDirection: Axis.horizontal,
         children: [
           ProgressKpiCard(
-            label: 'Streak',
-            value: '$streak d',
+            label: context.l10n.streakLabel,
+            value: context.l10n.dayCountLabel(streak),
             icon: Icons.local_fire_department_rounded,
             tint: const Color(0xFFFFF0E9),
           ),
           const SizedBox(width: 10),
           ProgressKpiCard(
-            label: 'Study Time',
-            value: '${study}m',
+            label: context.l10n.studyTimeLabel,
+            value: context.l10n.minuteCountLabel(study),
             icon: Icons.schedule_rounded,
             tint: const Color(0xFFEFF2FF),
           ),
           const SizedBox(width: 10),
           ProgressKpiCard(
-            label: 'Notes Created',
+            label: context.l10n.notesCreatedLabel,
             value: '$notes',
             icon: Icons.description_rounded,
             tint: const Color(0xFFF1EEFF),
           ),
           const SizedBox(width: 10),
           ProgressKpiCard(
-            label: 'Avg Quiz Score',
+            label: context.l10n.avgQuizScoreLabel,
             value: '$score%',
             icon: Icons.quiz_rounded,
             tint: const Color(0xFFEAF8EF),
@@ -241,9 +245,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Last 7 days',
-            style: TextStyle(
+          Text(
+            context.l10n.last7Days,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: Color(0xFF151B2A),
@@ -254,10 +258,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _metricChip(ProgressMetric.time, 'Time'),
-              _metricChip(ProgressMetric.notes, 'Notes'),
-              _metricChip(ProgressMetric.quizzes, 'Quizzes'),
-              _metricChip(ProgressMetric.flashcards, 'Flashcards'),
+              _metricChip(ProgressMetric.time, context.l10n.metricTime),
+              _metricChip(ProgressMetric.notes, context.l10n.metricNotes),
+              _metricChip(ProgressMetric.quizzes, context.l10n.metricQuizzes),
+              _metricChip(
+                ProgressMetric.flashcards,
+                context.l10n.metricFlashcards,
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -283,7 +290,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                _metricLabel(_metric),
+                _metricLabel(context, _metric),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF384056),
@@ -291,7 +298,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               const Spacer(),
               Text(
-                'Total: $total ${_metricUnit(_metric)}',
+                context.l10n.totalMetric(total, _metricUnit(context, _metric)),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF5C6375),
@@ -327,91 +334,56 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
-  Widget _heatmapSection() {
-    final intensities = _controller.heatmapIntensity(days: 28);
-
-    return _card(
-      child: Column(
-        key: const Key('progressHeatmap'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Weekly Activity',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF151B2A),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ActivityHeatmap(intensities: intensities),
-          const SizedBox(height: 10),
-          const Row(
-            children: [
-              Text(
-                'Less',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF6A7284),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(width: 8),
-              _LegendSwatch(color: Color(0xFFF1F3F7)),
-              SizedBox(width: 4),
-              _LegendSwatch(color: Color(0xFFDFF2E7)),
-              SizedBox(width: 4),
-              _LegendSwatch(color: Color(0xFFC5E9D5)),
-              SizedBox(width: 4),
-              _LegendSwatch(color: Color(0xFF95D8B6)),
-              SizedBox(width: 4),
-              _LegendSwatch(color: Color(0xFF63C292)),
-              SizedBox(width: 8),
-              Text(
-                'More',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF6A7284),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _topicsSection() {
     return _card(
       child: Column(
         key: const Key('progressTopics'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Topics',
-            style: TextStyle(
+          Text(
+            context.l10n.topics,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: Color(0xFF151B2A),
             ),
           ),
           const SizedBox(height: 10),
-          for (int i = 0; i < _controller.topics.length; i++) ...[
-            _topicRow(_controller.topics[i]),
-            if (i != _controller.topics.length - 1) const SizedBox(height: 12),
-          ],
+          if (_controller.topics.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F6FA),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                context.l10n.topicsEmpty,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF5A6276),
+                ),
+              ),
+            )
+          else
+            for (int i = 0; i < _controller.topics.length; i++) ...[
+              _topicRow(_controller.topics[i]),
+              if (i != _controller.topics.length - 1)
+                const SizedBox(height: 12),
+            ],
         ],
       ),
     );
   }
 
   Widget _topicRow(TopicStat topic) {
-    final statusText = topic.improving ? 'Improving' : 'Needs review';
-    final statusBg =
-        topic.improving ? const Color(0xFFEAF8EF) : const Color(0xFFFFF1F1);
-    final statusTextColor =
-        topic.improving ? const Color(0xFF2E915E) : const Color(0xFFC05C67);
+    final statusBg = _topicBadgeBackground(topic);
+    final statusTextColor = _topicBadgeForeground(topic);
+    final progressColor = topic.improving
+        ? const Color(0xFF63C292)
+        : topic.progressPercent >= 60
+            ? const Color(0xFF6C84E8)
+            : const Color(0xFFED9AA2);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,7 +407,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                statusText,
+                topic.masteryLabel,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -453,6 +425,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
           ],
         ),
+        if (topic.detail.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            topic.detail,
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: Color(0xFF667085),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(999),
@@ -460,11 +444,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             minHeight: 10,
             value: topic.progressPercent / 100,
             backgroundColor: const Color(0xFFEDEFF4),
-            valueColor: AlwaysStoppedAnimation<Color>(
-              topic.improving
-                  ? const Color(0xFF63C292)
-                  : const Color(0xFFED9AA2),
-            ),
+            valueColor: AlwaysStoppedAnimation<Color>(progressColor),
           ),
         ),
       ],
@@ -479,9 +459,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
         key: const Key('progressTodayReview'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Today\'s review',
-            style: TextStyle(
+          Text(
+            context.l10n.todaysReview,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: Color(0xFF151B2A),
@@ -496,9 +476,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 color: const Color(0xFFEAF8EF),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'All caught up for today. Great job!',
-                style: TextStyle(
+              child: Text(
+                context.l10n.allCaughtUpToday,
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF2A7E55),
                 ),
@@ -539,7 +519,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  overdue ? 'Overdue' : 'Today',
+                  overdue ? context.l10n.overdue : context.l10n.today,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -561,99 +541,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
-            child: const Text(
-              'Review',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _insightsSection() {
-    final stats = _controller.lastDays(7);
-    String bestDay = 'Wed';
-
-    if (stats.isNotEmpty) {
-      DailyStat best = stats.first;
-      for (final day in stats) {
-        if (day.studyMinutes > best.studyMinutes) {
-          best = day;
-        }
-      }
-      const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      bestDay = dayLabels[(best.date.weekday - 1).clamp(0, 6)];
-    }
-
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Insights',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF151B2A),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _insightPill(
-                  icon: Icons.workspace_premium_rounded,
-                  label: 'Best day',
-                  value: bestDay,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _insightPill(
-                  icon: Icons.wb_twilight_rounded,
-                  label: 'Productive time',
-                  value: 'Evening',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _insightPill({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8F0FF),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: const Color(0xFF5C4D9D)),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF6C6F7C),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF34384A),
-              fontWeight: FontWeight.w800,
+            child: Text(
+              context.l10n.review,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -681,47 +571,43 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
-  String _metricLabel(ProgressMetric metric) {
+  String _metricLabel(BuildContext context, ProgressMetric metric) {
     switch (metric) {
       case ProgressMetric.time:
-        return 'Study time';
+        return context.l10n.metricStudyTimeLegend;
       case ProgressMetric.notes:
-        return 'Notes created';
+        return context.l10n.metricNotesLegend;
       case ProgressMetric.quizzes:
-        return 'Quizzes completed';
+        return context.l10n.metricQuizzesLegend;
       case ProgressMetric.flashcards:
-        return 'Flashcards reviewed';
+        return context.l10n.metricFlashcardsLegend;
     }
   }
 
-  String _metricUnit(ProgressMetric metric) {
+  String _metricUnit(BuildContext context, ProgressMetric metric) {
     switch (metric) {
       case ProgressMetric.time:
-        return 'min';
+        return context.l10n.minutesShortUnit;
       case ProgressMetric.notes:
-        return 'notes';
+        return context.l10n.notesUnit;
       case ProgressMetric.quizzes:
-        return 'quizzes';
+        return context.l10n.quizzesUnit;
       case ProgressMetric.flashcards:
-        return 'cards';
+        return context.l10n.cardsUnit;
     }
   }
-}
 
-class _LegendSwatch extends StatelessWidget {
-  final Color color;
+  Color _topicBadgeBackground(TopicStat topic) {
+    if (topic.progressPercent >= 80) return const Color(0xFFE8F6EE);
+    if (topic.progressPercent >= 60) return const Color(0xFFEAF0FF);
+    if (topic.progressPercent >= 45) return const Color(0xFFFFF6E8);
+    return const Color(0xFFFFF1F1);
+  }
 
-  const _LegendSwatch({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 12,
-      height: 12,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(3),
-      ),
-    );
+  Color _topicBadgeForeground(TopicStat topic) {
+    if (topic.progressPercent >= 80) return const Color(0xFF287952);
+    if (topic.progressPercent >= 60) return const Color(0xFF4662BC);
+    if (topic.progressPercent >= 45) return const Color(0xFFAA7A1E);
+    return const Color(0xFFC05C67);
   }
 }

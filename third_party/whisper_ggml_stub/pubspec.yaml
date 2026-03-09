@@ -1,0 +1,11 @@
+name: whisper_ggml
+description: Local lightweight stub for whisper_ggml to satisfy build in environments where native ffmpeg artifacts are unavailable.
+version: 1.3.0
+
+environment:
+  sdk: ^3.5.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+

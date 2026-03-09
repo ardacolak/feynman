@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import '../screens/create/voice_upload_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_from_pdf_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_from_text_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/upload_audio_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
 
 Future<void> showCreateSheet(BuildContext context) async {
+  await GenerationAccessService.instance.ensureInitialized();
+  if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -24,66 +28,70 @@ class _CreateSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const options = <_CreateOption>[
+    final options = <_CreateOption>[
       _CreateOption(
-        key: Key('optionRecord'),
-        title: 'Record Audio',
-        subtitle: 'Generate a note from any audio recording',
-        background: Color(0xFFCFD1DC),
-        iconBg: Color(0xFFF6F6F8),
+        key: const Key('optionRecord'),
+        title: context.l10n.recordAudio,
+        subtitle: context.l10n.recordAudioSubtitle,
+        background: const Color(0xFFCFD1DC),
+        iconBg: const Color(0xFFF6F6F8),
         icon: Icons.mic_rounded,
-        iconColor: Color(0xFFEF6D62),
-        destination: RecordAudioScreen(),
+        iconColor: const Color(0xFFEF6D62),
+        destination: const RecordAudioScreen(),
+        premiumOnly: true,
       ),
       _CreateOption(
-        key: Key('optionUpload'),
-        title: 'Upload Audio',
-        subtitle: 'Upload an audio file to generate a topic',
-        background: Color(0xFFA7D3FA),
-        iconBg: Color(0xFFD8EAFF),
+        key: const Key('optionUpload'),
+        title: context.l10n.uploadAudio,
+        subtitle: context.l10n.uploadAudioSubtitle,
+        background: const Color(0xFFA7D3FA),
+        iconBg: const Color(0xFFD8EAFF),
         icon: Icons.graphic_eq_rounded,
-        iconColor: Color(0xFF4C74F8),
-        destination: UploadAudioScreen(),
+        iconColor: const Color(0xFF4C74F8),
+        destination: const UploadAudioScreen(),
+        premiumOnly: true,
       ),
       _CreateOption(
-        key: Key('optionCapture'),
-        title: 'Capture Text or Image',
-        subtitle: 'Capture anything to generate a topic',
-        background: Color(0xFFC7AEF3),
-        iconBg: Color(0xFFDCCBF9),
+        key: const Key('optionCapture'),
+        title: context.l10n.captureTextOrImage,
+        subtitle: context.l10n.captureTextOrImageSubtitle,
+        background: const Color(0xFFC7AEF3),
+        iconBg: const Color(0xFFDCCBF9),
         icon: Icons.add_photo_alternate_outlined,
-        iconColor: Color(0xFF7A63D8),
-        destination: CaptureTextImageScreen(),
+        iconColor: const Color(0xFF7A63D8),
+        destination: const CaptureTextImageScreen(),
       ),
       _CreateOption(
-        key: Key('optionYoutube'),
-        title: 'YouTube Video',
-        subtitle: 'Enter a youtube video link to generate a topic',
-        background: Color(0xFFF4B9C8),
-        iconBg: Color(0xFFFBE2E8),
+        key: const Key('optionYoutube'),
+        title: context.l10n.youtubeVideo,
+        subtitle: context.l10n.youtubeSubtitle,
+        background: const Color(0xFFF4B9C8),
+        iconBg: const Color(0xFFFBE2E8),
         icon: Icons.smart_display_rounded,
-        iconColor: Color(0xFFD62828),
-        destination: YouTubeScreen(),
+        iconColor: const Color(0xFFD62828),
+        destination: const YouTubeScreen(),
+        premiumOnly: true,
       ),
       _CreateOption(
-        key: Key('optionPdf'),
-        title: 'PDF book or document',
-        subtitle: 'Upload a pdf document to generate a topic',
-        background: Color(0xFFA7DEC7),
-        iconBg: Color(0xFFDDF3E9),
+        key: const Key('optionPdf'),
+        title: context.l10n.pdfBookOrDocument,
+        subtitle: context.l10n.pdfSubtitle,
+        background: const Color(0xFFA7DEC7),
+        iconBg: const Color(0xFFDDF3E9),
         icon: Icons.picture_as_pdf_rounded,
-        iconColor: Color(0xFFDF4A43),
-        destination: GenerateFromPdfScreen(),
+        iconColor: const Color(0xFFDF4A43),
+        destination: const GenerateFromPdfScreen(),
+        premiumOnly: true,
       ),
       _CreateOption(
-        key: Key('optionCustom'),
-        title: 'Custom text',
-        subtitle: 'Enter custom text to generate a topic',
-        background: Color(0xFFABE0AB),
-        iconBg: Color(0xFFDDF3DE),
+        key: const Key('optionCustom'),
+        title: context.l10n.customText,
+        subtitle: context.l10n.customTextSubtitle,
+        background: const Color(0xFFABE0AB),
+        iconBg: const Color(0xFFDDF3DE),
         icon: Icons.text_fields_rounded,
-        iconColor: Color(0xFF4D9D53),
-        destination: GenerateFromTextScreen(),
+        iconColor: const Color(0xFF4D9D53),
+        destination: const GenerateFromTextScreen(),
       ),
     ];
 
@@ -91,75 +99,126 @@ class _CreateSheet extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Container(
-        key: const Key('createSheet'),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 58,
-              height: 6,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD2D6DE),
-                borderRadius: BorderRadius.circular(6),
-              ),
+      child: AnimatedBuilder(
+        animation: GenerationAccessService.instance,
+        builder: (context, _) {
+          final snapshot = GenerationAccessService.instance.snapshot;
+          return Container(
+            key: const Key('createSheet'),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 8, 6),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 31,
-                    color: Color(0xFF232323),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 58,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD2D6DE),
+                    borderRadius: BorderRadius.circular(6),
                   ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Create Note/Game/Learning',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        height: 1.05,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 8, 6),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final compact = constraints.maxWidth < 360;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: compact ? 28 : 31,
+                                color: const Color(0xFF232323),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  context.l10n.createSheetTitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: compact ? 28 : 34,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.05,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                key: const Key('createSheetClose'),
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: compact ? 30 : 34,
+                                  color: const Color(0xFF333333),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: snapshot.hasPremium
+                                  ? const Color(0xFFEAF8F1)
+                                  : const Color(0xFFF7F3FF),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: snapshot.hasPremium
+                                    ? const Color(0xFFBFE4CD)
+                                    : const Color(0xFFE0D0FF),
+                              ),
+                            ),
+                            child: Text(
+                              snapshot.hasPremium
+                                  ? context.l10n.premiumActiveSummary
+                                  : context.l10n.freePlanGenerationSummary(
+                                      snapshot.freeDailyGenerationLimit,
+                                    ),
+                              style: TextStyle(
+                                color: snapshot.hasPremium
+                                    ? const Color(0xFF296246)
+                                    : const Color(0xFF5E44A4),
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                  IconButton(
-                    key: const Key('createSheetClose'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 34,
-                      color: Color(0xFF333333),
-                    ),
+                ),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding),
+                    itemBuilder: (context, index) {
+                      final option = options[index];
+                      return _CreateTile(
+                        key: option.key,
+                        option: option,
+                        showPremiumBadge:
+                            option.premiumOnly && !snapshot.hasPremium,
+                        onTap: () => _openFlow(option.destination),
+                      );
+                    },
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemCount: options.length,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding),
-                itemBuilder: (context, index) {
-                  final option = options[index];
-                  return _CreateTile(
-                    key: option.key,
-                    option: option,
-                    onTap: () => _openFlow(option.destination),
-                  );
-                },
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemCount: options.length,
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -200,77 +259,128 @@ class _CreateSheet extends StatelessWidget {
 
 class _CreateTile extends StatelessWidget {
   final _CreateOption option;
+  final bool showPremiumBadge;
   final VoidCallback onTap;
-  const _CreateTile({super.key, required this.option, required this.onTap});
+  const _CreateTile({
+    super.key,
+    required this.option,
+    required this.showPremiumBadge,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: option.background,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        splashColor: Colors.white.withOpacity(0.22),
-        highlightColor: Colors.white.withOpacity(0.08),
-        child: Container(
-          height: 86,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 360;
+        return Material(
+          color: option.background,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withOpacity(0.45)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0D11142A),
-                blurRadius: 12,
-                offset: Offset(0, 5),
+            splashColor: Colors.white.withOpacity(0.22),
+            highlightColor: Colors.white.withOpacity(0.08),
+            child: Container(
+              constraints: BoxConstraints(minHeight: compact ? 94 : 102),
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: compact ? 10 : 12,
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: option.iconBg,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(option.icon, color: option.iconColor, size: 31),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white.withOpacity(0.45)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0D11142A),
+                    blurRadius: 12,
+                    offset: Offset(0, 5),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      option.title,
-                      style: const TextStyle(
-                        fontSize: 26,
-                        height: 1.0,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
-                        letterSpacing: -0.2,
-                      ),
+              child: Row(
+                children: [
+                  Container(
+                    width: compact ? 48 : 52,
+                    height: compact ? 48 : 52,
+                    decoration: BoxDecoration(
+                      color: option.iconBg,
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      option.subtitle,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        height: 1.15,
-                        color: Color(0xFF5D6374),
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Icon(
+                      option.icon,
+                      color: option.iconColor,
+                      size: compact ? 28 : 31,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                option.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 22 : 24,
+                                  height: 1.0,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.black,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                            if (showPremiumBadge) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2D3138),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  context.l10n.premiumBadge,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        SizedBox(height: compact ? 4 : 5),
+                        Text(
+                          option.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: compact ? 15 : 16,
+                            height: 1.15,
+                            color: const Color(0xFF5D6374),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -284,6 +394,7 @@ class _CreateOption {
   final IconData icon;
   final Color iconColor;
   final Widget destination;
+  final bool premiumOnly;
   const _CreateOption({
     required this.key,
     required this.title,
@@ -293,5 +404,6 @@ class _CreateOption {
     required this.icon,
     required this.iconColor,
     required this.destination,
+    this.premiumOnly = false,
   });
 }

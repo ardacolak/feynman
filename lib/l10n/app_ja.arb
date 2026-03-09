@@ -1,0 +1,817 @@
+{
+  "@@locale": "ja",
+  "back": "戻る",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "restore": "復元",
+  "undo": "元に戻す",
+  "save": "保存",
+  "start": "開始",
+  "pause": "一時停止",
+  "review": "復習",
+  "today": "今日",
+  "overdue": "期限超過",
+  "free": "無料",
+  "premium": "プレミアム",
+  "connected": "接続済み",
+  "englishOnlyNotice": "この法的文書は現在英語版のみです。",
+  "openInBrowser": "ブラウザで開く",
+  "hiName": "こんにちは、{name}さん！",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guestUser": "ゲストユーザー",
+  "backToSchool": "新学期",
+  "sale50Off": "50%オフ",
+  "getNow": "今すぐ始める",
+  "startLearning": "学習を\n始める",
+  "createNotes": "ノートを作成",
+  "createNotesDescription": "ノート、クイズ、フラッシュカードなどを作成して、より速く学習できます。",
+  "createQuiz": "クイズを作成",
+  "createQuizStarted": "クイズ作成を開始しました",
+  "backToHome": "ホームに戻る",
+  "myLibrary": "マイライブラリ",
+  "allNotes": "すべてのノート",
+  "settings": "設定",
+  "changeLanguage": "言語を変更",
+  "changeLanguageHelper": "アプリで使用する言語を変更します",
+  "homeTab": "ホーム",
+  "libraryTab": "ライブラリ",
+  "progressTab": "進捗",
+  "profileTab": "プロフィール",
+  "welcomeTo": "ようこそ",
+  "appTaglineTitle": "\"ファインマン・テクニック\"",
+  "appTaglineSubtitle": "\"5歳の子にもわかるように説明しよう\"",
+  "signInWithGoogle": "Googleでログイン",
+  "skipForNow": "今はスキップ",
+  "accountSecure": "あなたのアカウントは安全です",
+  "byContinuingAgree": "続行すると、以下に同意したことになります",
+  "andWord": "と",
+  "googleSignInCancelled": "Googleログインはキャンセルされました。",
+  "googleSignInFailed": "Googleログインに失敗しました: {error}",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "googleSignOutFailed": "ログアウトに失敗しました。もう一度お試しください。",
+  "connecting": "接続中...",
+  "syncYourProfileHint": "Googleでログインしてプロフィールを同期します",
+  "logoutQuestion": "ログアウトしますか？",
+  "logoutPrompt": "再度ログインが必要になります。",
+  "logout": "ログアウト",
+  "joinDateUnavailable": "登録日を取得できません",
+  "joinedOn": "登録日: {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "firebaseConfigHint": "Firebase はまだ設定されていません。android/app に google-services.json を追加してください。",
+  "accountStatus": "アカウント状態",
+  "version": "バージョン",
+  "goalsAndStreak": "目標と連続記録",
+  "rateFeynmanAi": "Feynman AI を5つ星で評価",
+  "shareFeynmanAi": "Feynman AI を共有",
+  "getHelp": "ヘルプ",
+  "privacyPolicy": "プライバシーポリシー",
+  "termsOfService": "利用規約",
+  "superDangerZone": "超危険ゾーン",
+  "deleteAccount": "アカウントを削除",
+  "searchNotesHint": "ノート、要約、ソースを検索...",
+  "deletedNoteSnackbar": "\"{title}\" を削除しました",
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "noMatchesFound": "一致する結果がありません",
+  "noNotesYet": "まだノートがありません",
+  "differentKeywordForQuery": "\"{query}\" には別のキーワードを試してください。",
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "createNotesFromPlusHint": "+ ボタンからノートを作成すると、ここに表示されます。",
+  "note": "ノート",
+  "backToLibrary": "ライブラリに戻る",
+  "notePreviewPlaceholder": "ここはノートのプレビューエリアです。次にこの画面を生成コンテンツモデルに接続できます。",
+  "progressTitle": "進捗",
+  "last7Days": "過去7日",
+  "streakLabel": "連続記録",
+  "studyTimeLabel": "学習時間",
+  "notesCreatedLabel": "作成したノート",
+  "avgQuizScoreLabel": "クイズ平均点",
+  "metricTime": "時間",
+  "metricNotes": "ノート",
+  "metricQuizzes": "クイズ",
+  "metricFlashcards": "フラッシュカード",
+  "metricStudyTimeLegend": "学習時間",
+  "metricNotesLegend": "作成したノート",
+  "metricQuizzesLegend": "完了したクイズ",
+  "metricFlashcardsLegend": "復習したフラッシュカード",
+  "totalMetric": "合計: {total} {unit}",
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyActivity": "週間アクティビティ",
+  "less": "少ない",
+  "more": "多い",
+  "topics": "トピック",
+  "topicsEmpty": "トップトピックはノートを作成し、数回復習すると表示されます。",
+  "todaysReview": "今日の復習",
+  "allCaughtUpToday": "今日の分は完了です。よくできました！",
+  "insights": "分析",
+  "insightsEmpty": "ノート作成、クイズ受験、カード復習を行うと分析が更新されます。",
+  "dayStreak": "日連続",
+  "openStreakDetails": "連続記録の詳細を開く",
+  "quickAddMinutes": "すばやく分を追加",
+  "todaySection": "今日",
+  "weeklyGoal": "週間目標",
+  "activeDays": "アクティブ日数",
+  "weeklyTarget": "週間ターゲット",
+  "weeklyGoalCompletedMessage": "週間目標を達成しました。この調子でアクティブ日を積み重ねましょう。",
+  "weeklyGoalRemainingDaysMessage": "今週あと{count}日学習すると目標を達成できます。",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSettings": "目標設定",
+  "dailyGoal": "1日の目標",
+  "weeklyGoalSetting": "週間目標",
+  "saveGoals": "目標を保存",
+  "badges": "バッジ",
+  "reminder": "リマインダー",
+  "reminderTime": "リマインダー時刻: {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "keepYourStreakAlive": "今日の目標を達成して連続記録を維持しましょう。",
+  "startStudySession": "学習セッションを開始",
+  "addMinutes": "分を追加",
+  "bestStreak": "最長連続記録",
+  "focusSession": "集中セッション",
+  "stopAndSave": "停止して保存",
+  "streakExtendedHours": "今日が終わるまであと{count}時間の時点で連続記録を延長しました。素晴らしいです！",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "今日残り{count}時間。",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "今日あと{count}分学習して連続記録を維持しましょう。",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "続けるにはあと{count}分。",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "今日始めて{count}日連続の記録を守りましょう。",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStartNewMessage": "今日の目標を達成して新しい連続記録を始めましょう。",
+  "todayMinutesGoal": "{today} / {goal} min",
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressToday": "今日 {today} / {goal} 分",
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "restoringPurchases": "購入を復元中",
+  "processingPurchase": "購入を処理中",
+  "loadingOffers": "オファーを読み込み中",
+  "premiumActiveLabel": "Premium有効",
+  "previewPremium": "Premiumをプレビュー",
+  "startPremium": "Premiumを開始",
+  "selectedOfferPreference": "選択中のオファー: {label}",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "billingIntegrationStatus": "請求連携: {label}",
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "subscriptionStatusTitle": "サブスクリプション状態",
+  "activeProductLabel": "有効な商品: {id}",
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "paywallIssueLabel": "Paywallの問題: {issue}",
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "billingPreviewModeMessage": "Adapty のプレビューモードが有効です。ADAPTY_PUBLIC_SDK_KEY を追加すると、この画面を実際のストア購入に切り替えられます。",
+  "billingLoadingMessage": "Adapty に接続済みです。この placement のストア商品を読み込んでいます。",
+  "billingErrorMessage": "Adapty には接続されていますが、paywall placement を読み込めませんでした。ダッシュボード設定が修正されるまで、この画面はプレビューのままにしてください。",
+  "billingReadyMessage": "Adapty に接続済みです。価格、購入フロー、復元は現在の placement のストア商品を使用します。",
+  "weeklyPlanTitle": "週間",
+  "weeklyPlanSubtitle": "試験期間に柔軟に使えるプラン",
+  "yearlyPlanTitle": "年間",
+  "yearlyPlanSubtitle": "毎日継続して学習する人向けの最もお得なプラン",
+  "monthlyPlanTitle": "月間",
+  "monthlyPlanSubtitle": "短めの学習サイクルに適したバランスの良いプラン",
+  "previewOnly": "プレビューのみ",
+  "bestOffer": "ベストオファー",
+  "popular": "人気",
+  "purchasesRestored": "購入を正常に復元しました。",
+  "noActivePurchasesToRestore": "復元できる有効な購入は見つかりませんでした。",
+  "purchaseCancelled": "購入はキャンセルされました。",
+  "purchasePending": "購入は確認待ちです。",
+  "premiumAccessUpdated": "Premiumアクセスが更新されました。",
+  "purchaseFailed": "購入に失敗しました: {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "restoreFailed": "復元に失敗しました: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "adaptyNotConfigured": "Adapty が未設定です",
+  "adaptyConnectedPaywallUnavailable": "Adapty に接続済みですが、paywall は利用できません",
+  "syncingStoreProducts": "ストア商品を同期中",
+  "adaptyConnected": "Adapty に接続済み",
+  "adaptyConnectedNoProducts": "Adapty に接続済みですが、商品が読み込まれていません",
+  "pricingNotOpenedYet": "料金画面はまだ開かれていません",
+  "lastCheckoutVisitLabel": "最後に checkout を開いた時刻: {value}",
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noRestoreRequestYet": "まだ復元リクエストは送信されていません",
+  "lastRestoreRequestLabel": "最後の復元リクエスト: {value}",
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noPremiumEntitlement": "有効なPremium権限がありません",
+  "premiumActiveUntilLabel": "Premiumは {date} まで有効です",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premiumが有効です。すべての生成モードが利用できます。",
+  "freePlanGenerationSummary": "無料プランでは、1日あたり{limit}回のテキスト/画像ノート生成が利用できます。音声、YouTube、PDFからの生成はPremiumが必要です。",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "このアカウントでは無制限のノート生成が利用できます。",
+  "generationPremiumTitle": "{label} は Premium 機能です",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} は Premium で利用できます。PDF、YouTube、音声からのノート生成を使うにはアップグレードしてください。",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "無料プランの1日上限に達しました",
+  "dailyFreeLimitReachedMessage": "無料プランでは、1日あたり2回のテキスト/画像ノート生成が利用できます。制限なく続けるにはアップグレードしてください。",
+  "generationAvailableTitle": "生成可能です",
+  "generationAvailableMessage": "今日の無料プランには、テキスト/画像生成があと{count}回残っています。",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "無料プラン: 今日残り {remaining} / {limit} 回のテキスト/画像生成が利用できます。",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "ノート/ゲーム/学習を作成",
+  "premiumBadge": "PREMIUM",
+  "recordAudio": "音声を録音",
+  "recordAudioSubtitle": "任意の音声録音からノートを生成します",
+  "uploadAudio": "音声をアップロード",
+  "uploadAudioSubtitle": "音声ファイルをアップロードしてトピックを生成します",
+  "captureTextOrImage": "テキストまたは画像を取り込む",
+  "captureTextOrImageSubtitle": "何かを取り込んでトピックを生成します",
+  "youtubeVideo": "YouTube動画",
+  "youtubeSubtitle": "YouTube動画のリンクを入力してトピックを生成します",
+  "pdfBookOrDocument": "PDFブックまたはドキュメント",
+  "pdfSubtitle": "PDFドキュメントをアップロードしてトピックを生成します",
+  "customText": "カスタムテキスト",
+  "customTextSubtitle": "カスタムテキストを入力してトピックを生成します",
+  "topicGenerateLanguage": "トピック生成言語",
+  "autoDetectLanguage": "自動検出",
+  "generateTopic": "トピックを生成",
+  "generating": "生成中...",
+  "generatingNotes": "ノートを生成中...",
+  "generatedTopic": "生成されたトピック",
+  "keyPoints": "要点",
+  "sourceMetadata": "ソースメタデータ",
+  "sourceReferences": "参考ソース",
+  "clipboardEmpty": "クリップボードは空です",
+  "pasteText": "テキストを貼り付け",
+  "enterYourText": "テキストを入力",
+  "typeOrPasteTextHere": "ここに入力または貼り付け...",
+  "atLeastCharactersError": "少なくとも{min}文字入力してください（{current}/{min}）",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "PDFをアップロード",
+  "supportedPdfFormats": "（対応形式: pdf、最大30MB）",
+  "changeFile": "ファイルを変更",
+  "validPdfFileError": "有効なPDFファイルを選択してください",
+  "pdfTooLargeError": "PDFは30MB以下である必要があります",
+  "pressToUploadAudio": "音声をアップロード",
+  "uploading": "アップロード中...",
+  "supportedAudioFormats": "（対応形式: mp3, wav, m4a, ogg, flac）",
+  "audioUploaded": "音声をアップロードしました",
+  "preview": "プレビュー",
+  "durationLabel": "再生時間: {value}",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "transcriptionTitle": "文字起こし",
+  "uploadAudioStatusIdle": "音声ファイルをアップロードしてノートに文字起こしします。",
+  "audioSelectedReady": "音声ファイルが選択されました。文字起こしの準備完了です。",
+  "widgetTestAudioSelected": "ウィジェットテスト用の音声が選択されました。",
+  "audioUploadFailed": "音声のアップロードに失敗しました。もう一度お試しください。",
+  "downloadingSpeechModel": "端末上の音声認識モデルをダウンロード中...",
+  "transcribingAudioOnDevice": "この端末で音声を文字起こししています...",
+  "transcriptionReady": "文字起こしの準備ができました。",
+  "transcribingAudio": "音声を文字起こし中...",
+  "generateFromYoutube": "YouTubeから生成",
+  "youtubeDescription": "講義、チュートリアル、または短い動画のURLを貼り付けると、ノート向けの要約を生成します。",
+  "enterYoutubeUrl": "YouTube URLを入力",
+  "pasteLink": "リンクを貼り付け",
+  "openYoutubeApp": "YouTubeアプリを開く",
+  "validYoutubeUrlError": "有効なYouTube URLを入力してください",
+  "transcriptUnavailableForVideo": "この動画では字幕/文字起こしが利用できません。",
+  "videoAnalysisFailed": "動画の解析に失敗しました。もう一度お試しください。",
+  "analyzingVideo": "動画を解析中...",
+  "relativeJustNow": "たった今",
+  "relativeMinutesAgo": "{count}分前",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count}時間前",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeOneDayAgo": "1日前",
+  "relativeDaysAgo": "{count}日前",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "最終更新: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "daysShortUnit": "日",
+  "minutesShortUnit": "分",
+  "notesUnit": "ノート",
+  "quizzesUnit": "クイズ",
+  "cardsUnit": "カード",
+  "dayCountLabel": "{count}日",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count}分",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count}文字",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "今はしない",
+  "viewPremium": "Premiumを見る",
+  "recordTapMicToStart": "マイクをタップして録音を開始",
+  "speechRecognitionUnavailableDevice": "この端末では音声認識を利用できません。",
+  "microphoneAccessInitFailed": "マイクへのアクセスを初期化できませんでした。",
+  "speechRecognitionUnavailable": "音声認識を利用できません。",
+  "listening": "聞き取り中...",
+  "transcriptReadyToGenerate": "文字起こしの準備ができました。",
+  "couldNotStartSpeechRecognition": "音声認識を開始できませんでした。",
+  "recording": "録音中...",
+  "recordingStoppedNoSpeech": "録音を停止しました。まだ音声は検出されていません。",
+  "recordSpeechFirst": "最初に音声を録音してください。文字起こしを行います。",
+  "noteGenerationFailed": "ノートの生成に失敗しました。もう一度お試しください。",
+  "liveTranscriptPlaceholder": "話している間、ここにリアルタイム文字起こしが表示されます。",
+  "generateNote": "ノートを生成",
+  "widgetTestFallbackImageCaptured": "ウィジェットテスト用の代替画像を取得しました。",
+  "widgetTestImageCaptured": "ウィジェットテスト用の画像を取得しました",
+  "imageCapturedNoOcr": "画像を取得しました。OCR ではまだ文字を検出できていません。",
+  "imageCapturedExtracted": "画像を取得し、文字を正常に抽出しました。",
+  "noTextDetectedManualEntry": "文字が検出されませんでした。手動で入力または貼り付けできます。",
+  "textExtractedFromImage": "画像から文字を抽出しました。",
+  "imageCaptureFailed": "画像取得または OCR に失敗しました。もう一度お試しください。",
+  "sampleTextPasted": "サンプルテキストを貼り付けました",
+  "captureOrEnterTextFirst": "先に画像を取得するかテキストを入力してください",
+  "scanning": "スキャン中...",
+  "captureImage": "画像を撮影",
+  "capturedImage": "取得した画像",
+  "pasteOrTypeTextHere": "ここに貼り付けるか入力してください...",
+  "pdfSelected": "PDFを選択しました",
+  "choosePdfFirst": "先にPDFを選択してください",
+  "choosePdf": "PDFを選択",
+  "noPdfSelected": "PDFが選択されていません",
+  "estimatedPages": "推定ページ数: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "定着",
+  "masteryOnTrack": "順調",
+  "masteryInProgress": "進行中",
+  "masteryNeedsFocus": "要重点",
+  "topicOverdueCardsSlowingRetention": "期限超過のカードが{count}枚あり、定着を妨げています。",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "直近1週間で勢いが{points}ポイント上がりました。",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "今週は習熟度が{points}ポイント下がりました。",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "今日復習期限のカードが{count}枚あります。連続記録を続けましょう。",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "クイズ平均{quiz}%、想起率{recall}%。",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "最近の試行におけるクイズ平均は{score}%です。",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "想起率{recall}%、習熟度{mastery}%。",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "新しいトピックです。最初の復習サイクルを作りましょう。",
+  "insightStartHere": "ここから始める",
+  "insightCreateFirstNote": "最初のノートを作成",
+  "insightUnlockAfterFirstSession": "最初の学習セッション後に分析が解放されます。",
+  "insightBestDay": "最も良い日",
+  "insightPeakTime": "ピーク時間",
+  "insightStrongestTopic": "最も得意なトピック",
+  "insightFocusNext": "次に集中すべきこと",
+  "insightBestDayAverage": "{day}に学習すると平均{minutes}分です。",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "{day}に最も継続できています。",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "最も強い時間帯で{minutes}分記録されています。",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "学習アクションの多くはこの時間帯に行われています。",
+  "insightStrongestTopicNoOverdue": "習熟度{mastery}%、期限超過カードなし。",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "習熟度{mastery}%ですが、期限超過カードが{count}枚残っています。",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "継続しましょう",
+  "insightNoUrgentReviewPressure": "現時点では緊急の復習圧力はありません。",
+  "insightFocusOverdueBlocking": "期限超過カード{count}枚が定着を妨げています。",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "復習期限のカードが{count}枚あり、習熟度は{mastery}%です。",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowMorning": "朝",
+  "timeWindowAfternoon": "昼",
+  "timeWindowEvening": "夕方",
+  "timeWindowLateNight": "深夜",
+  "badgeUnlocked": "獲得済み",
+  "badgeDaysToUnlock": "獲得まであと{count}日",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "獲得まであと{count}週間",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "3日連続",
+  "badgeRuleStreak3": "3日連続を達成",
+  "badgeTitleStreak7": "7日連続",
+  "badgeRuleStreak7": "7日連続を達成",
+  "badgeTitleStreak14": "14日連続",
+  "badgeRuleStreak14": "14日連続を達成",
+  "badgeTitleStreak30": "30日連続",
+  "badgeRuleStreak30": "30日連続を達成",
+  "badgeTitleStreak60": "60日連続",
+  "badgeRuleStreak60": "60日連続を達成",
+  "badgeTitleStreak100": "100日連続",
+  "badgeRuleStreak100": "100日連続を達成",
+  "badgeTitleWeekly1": "週間達成者",
+  "badgeRuleWeekly1": "週間目標を1回達成",
+  "badgeTitleWeekly4": "月間勢い",
+  "badgeRuleWeekly4": "4週間連続で週間目標を達成",
+  "badgeTitleDaily7": "デイリー7",
+  "badgeRuleDaily7": "1日の目標を7回達成",
+  "badgeTitleDaily30": "デイリー30",
+  "badgeRuleDaily30": "1日の目標を30回達成",
+  "storeProductManagedByAdapty": "このストア商品は Adapty placement で管理されています",
+  "adaptyConfigurePurchasesMessage": "Adapty が設定されていません。購入を有効にするには ADAPTY_PUBLIC_SDK_KEY を指定してください。",
+  "offerUnavailableMessage": "このオファーは現在のアプリでは Adapty で利用できません。",
+  "adaptyConfigureRestoreMessage": "Adapty が設定されていません。復元を有効にするには ADAPTY_PUBLIC_SDK_KEY を指定してください。",
+  "oneTimePurchase": "買い切り",
+  "renewsEvery": "{period}ごとに更新",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "freeTrialLabel": "無料トライアル: {periods}{period}",
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "freeTrialAvailable": "無料トライアルあり",
+  "introOfferFrom": "導入オファー {price} から",
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "introOfferAvailable": "導入オファーあり",
+  "specialOfferAvailable": "特別オファーあり",
+  "periodDay": "日",
+  "periodWeek": "週",
+  "periodMonth": "か月",
+  "periodYear": "年",
+  "periodOther": "期間",
+  "currentPlan": "現在のプラン",
+  "billingStatus": "請求状態",
+  "selectedOffer": "選択中のオファー",
+  "checkout": "Checkout",
+  "storeSync": "ストア同期",
+  "product": "商品",
+  "profileId": "プロフィールID",
+  "customerId": "顧客ID",
+  "currentProductValue": "現在の商品値",
+  "accountBenefitGeneration": "テキスト、PDF、画像、音声、YouTubeソースからノートを生成",
+  "accountBenefitReview": "フラッシュカード、クイズ、間隔反復キューで復習",
+  "accountBenefitProgress": "学習活動、連続記録、トピック進捗を追跡",
+  "accountBenefitOrganize": "ノートをフォルダに整理し、後で編集",
+  "openPremiumPlans": "Premiumプランを見る",
+  "restorePurchasesCta": "購入を復元",
+  "faqCreateNoteQuestion": "新しいノートはどうやって作りますか？",
+  "faqCreateNoteAnswer": "下部の + ボタンを使い、「ノートを作成」を選択してください。",
+  "faqRestoreQuestion": "購入はどうやって復元できますか？",
+  "faqRestoreAnswer": "アカウント状態を開き、「購入を復元」をタップしてプランを同期してください。",
+  "faqChangeLanguageQuestion": "アプリの言語は変更できますか？",
+  "faqChangeLanguageAnswer": "はい。プロフィール > 設定 > 言語を変更 に進み、保存してください。",
+  "faqContactSupportQuestion": "サポートにはどうやって連絡しますか？",
+  "faqContactSupportAnswer": "下の「サポートに連絡」カードからメールを送ってください。",
+  "contactSupport": "サポートに連絡",
+  "sendEmail": "メールを送る",
+  "reportBug": "不具合を報告",
+  "bugDescriptionHint": "起きたことを説明してください...",
+  "bugReportDraftOpened": "不具合報告の下書きを開きました",
+  "submit": "送信",
+  "shareAppDescription": "ノート、クイズ、AI学習ツールで、より速く学べます。",
+  "linkCopied": "リンクをコピーしました",
+  "copyLink": "リンクをコピー",
+  "share": "共有",
+  "rateExperienceQuestion": "使い心地はいかがでしたか？",
+  "rateExperienceHelper": "あなたの評価は、改善とより多くの学習者への提供に役立ちます。",
+  "tapToRate": "タップして評価",
+  "ratingSelected": "{rating} / 5 を選択済み",
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "rateOnStore": "ストアで評価",
+  "sendFeedback": "フィードバックを送信",
+  "feedbackSubject": "Feynman AI フィードバック ({rating})",
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "feedbackBody": "Feynman AI についてフィードバックを共有したいです。",
+  "cannotBeUndone": "この操作は元に戻せません",
+  "deleteAccountWarning": "ノート、進捗、アカウントデータは完全に削除されます。",
+  "delete": "削除",
+  "deletionRequestDraftOpened": "削除依頼メールの下書きを開きました",
+  "dangerZone": "危険ゾーン",
+  "deletingRemovesTitle": "アカウントを削除すると、次のデータが完全に削除されます:",
+  "dangerItemNotes": "すべてのノートと作成コンテンツ",
+  "dangerItemProgress": "学習履歴と進捗",
+  "dangerItemSubscription": "サブスクリプションとプロフィール設定",
+  "typeDeleteToContinue": "続行するには DELETE と入力してください",
+  "appVersion": "アプリバージョン",
+  "buildNumber": "ビルド番号",
+  "releaseChannel": "リリースチャンネル",
+  "stable": "安定版",
+  "changelogPreview": "変更履歴プレビュー",
+  "changelogLineOne": "新しいプロフィール設定体験",
+  "changelogLineTwo": "paywall遷移の改善",
+  "changelogLineThree": "パフォーマンス修正とビジュアル改善",
+  "noUpdatesAvailable": "利用可能な更新はありません",
+  "checkForUpdates": "更新を確認"
+}

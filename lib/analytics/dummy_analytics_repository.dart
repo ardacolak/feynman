@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 class DummyAnalyticsRepository implements AnalyticsRepository {
   const DummyAnalyticsRepository();
@@ -51,14 +54,75 @@ class DummyAnalyticsRepository implements AnalyticsRepository {
 
   @override
   Future<List<TopicStat>> getTopTopics() async {
-    return const [
+    final l10n = _currentL10n();
+    return [
       TopicStat(
-          topic: 'Feynman Technique', progressPercent: 82, improving: true),
-      TopicStat(topic: 'Cell Biology', progressPercent: 67, improving: true),
+        topic: 'Feynman Technique',
+        progressPercent: 82,
+        improving: true,
+        masteryLabel: l10n.masteryLockedIn,
+        detail: l10n.topicMomentumUp(9),
+      ),
       TopicStat(
-          topic: 'Probability Basics', progressPercent: 54, improving: false),
-      TopicStat(topic: 'World History', progressPercent: 46, improving: false),
-      TopicStat(topic: 'Algebra Review', progressPercent: 73, improving: true),
+        topic: 'Cell Biology',
+        progressPercent: 67,
+        improving: true,
+        masteryLabel: l10n.masteryOnTrack,
+        detail: l10n.topicCardsDueTodayKeepStreak(3),
+      ),
+      TopicStat(
+        topic: 'Probability Basics',
+        progressPercent: 54,
+        improving: false,
+        masteryLabel: l10n.masteryInProgress,
+        detail: l10n.topicOverdueCardsSlowingRetention(2),
+      ),
+      TopicStat(
+        topic: 'World History',
+        progressPercent: 46,
+        improving: false,
+        masteryLabel: l10n.masteryNeedsFocus,
+        detail: l10n.topicMasterySlipped(11),
+      ),
+      TopicStat(
+        topic: 'Algebra Review',
+        progressPercent: 73,
+        improving: true,
+        masteryLabel: l10n.masteryOnTrack,
+        detail: l10n.topicQuizAverageRecent(78),
+      ),
+    ];
+  }
+
+  @override
+  Future<List<InsightStat>> getInsights() async {
+    final l10n = _currentL10n();
+    return [
+      InsightStat(
+        id: 'best_day',
+        label: l10n.insightBestDay,
+        value: 'Tue',
+        detail: l10n.insightBestDayAverage(42, 'Tue'),
+      ),
+      InsightStat(
+        id: 'peak_time',
+        label: l10n.insightPeakTime,
+        value: l10n.timeWindowEvening,
+        detail: l10n.insightPeakTimeActions,
+      ),
+      InsightStat(
+        id: 'strongest_topic',
+        label: l10n.insightStrongestTopic,
+        value: 'Feynman Technique',
+        detail: l10n.insightStrongestTopicNoOverdue(82),
+      ),
+      InsightStat(
+        id: 'focus_topic',
+        label: l10n.insightFocusNext,
+        value: 'World History',
+        detail: l10n.insightFocusOverdueBlocking(3),
+        positive: false,
+      ),
     ];
   }
 
@@ -123,4 +187,8 @@ class DummyAnalyticsRepository implements AnalyticsRepository {
       'avgQuizScore': avgQuizScore,
     };
   }
+}
+
+AppLocalizations _currentL10n() {
+  return appLocalizationsForLocale(LocaleController.instance.locale);
 }

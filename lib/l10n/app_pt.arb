@@ -1,0 +1,817 @@
+{
+  "@@locale": "pt",
+  "back": "Voltar",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "restore": "Restaurar",
+  "undo": "Desfazer",
+  "save": "Salvar",
+  "start": "Iniciar",
+  "pause": "Pausar",
+  "review": "Revisar",
+  "today": "Hoje",
+  "overdue": "Atrasado",
+  "free": "Grátis",
+  "premium": "Premium",
+  "connected": "Conectado",
+  "englishOnlyNotice": "Este texto legal está disponível apenas em inglês no momento.",
+  "openInBrowser": "Abrir no navegador",
+  "hiName": "Olá, {name}!",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guestUser": "Usuário convidado",
+  "backToSchool": "Volta às aulas",
+  "sale50Off": "Promoção 50% de desconto",
+  "getNow": "Obter agora",
+  "startLearning": "Começar\na aprender",
+  "createNotes": "Criar notas",
+  "createNotesDescription": "Crie notas, questionários, flashcards e muito mais para aprender mais rápido.",
+  "createQuiz": "Criar questionário",
+  "createQuizStarted": "Criação do questionário iniciada",
+  "backToHome": "Voltar à tela inicial",
+  "myLibrary": "Minha biblioteca",
+  "allNotes": "Todas as notas",
+  "settings": "Configurações",
+  "changeLanguage": "Alterar idioma",
+  "changeLanguageHelper": "Altere o idioma usado no app",
+  "homeTab": "Início",
+  "libraryTab": "Biblioteca",
+  "progressTab": "Progresso",
+  "profileTab": "Perfil",
+  "welcomeTo": "Bem-vindo ao",
+  "appTaglineTitle": "\"A Técnica de Feynman\"",
+  "appTaglineSubtitle": "\"Explique qualquer coisa como se eu tivesse 5 anos\"",
+  "signInWithGoogle": "Entrar com Google",
+  "skipForNow": "Pular por agora",
+  "accountSecure": "Sua conta está segura",
+  "byContinuingAgree": "Ao continuar, você concorda com nossa",
+  "andWord": "e",
+  "googleSignInCancelled": "O login com Google foi cancelado.",
+  "googleSignInFailed": "Falha no login com Google: {error}",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "googleSignOutFailed": "Falha ao sair. Tente novamente.",
+  "connecting": "Conectando...",
+  "syncYourProfileHint": "Entre com Google para sincronizar seu perfil",
+  "logoutQuestion": "Sair?",
+  "logoutPrompt": "Será necessário entrar novamente.",
+  "logout": "Sair",
+  "joinDateUnavailable": "Data de entrada indisponível",
+  "joinedOn": "Entrou em {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "firebaseConfigHint": "O Firebase ainda não está configurado. Adicione google-services.json a android/app.",
+  "accountStatus": "Status da conta",
+  "version": "Versão",
+  "goalsAndStreak": "Metas e sequência",
+  "rateFeynmanAi": "Avalie o Feynman AI com 5 estrelas",
+  "shareFeynmanAi": "Compartilhe o Feynman AI",
+  "getHelp": "Obter ajuda",
+  "privacyPolicy": "Política de privacidade",
+  "termsOfService": "Termos de serviço",
+  "superDangerZone": "Zona de super perigo",
+  "deleteAccount": "Excluir conta",
+  "searchNotesHint": "Pesquise notas, resumos ou fontes...",
+  "deletedNoteSnackbar": "\"{title}\" excluída",
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "noMatchesFound": "Nenhum resultado encontrado",
+  "noNotesYet": "Ainda não há notas",
+  "differentKeywordForQuery": "Tente outra palavra-chave para \"{query}\".",
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "createNotesFromPlusHint": "Crie notas pelo botão + para vê-las aqui.",
+  "note": "Nota",
+  "backToLibrary": "Voltar para a biblioteca",
+  "notePreviewPlaceholder": "Esta é a área de pré-visualização da sua nota. Você pode conectar esta tela ao seu modelo de conteúdo gerado a seguir.",
+  "progressTitle": "Progresso",
+  "last7Days": "Últimos 7 dias",
+  "streakLabel": "Sequência",
+  "studyTimeLabel": "Tempo de estudo",
+  "notesCreatedLabel": "Notas criadas",
+  "avgQuizScoreLabel": "Média no questionário",
+  "metricTime": "Tempo",
+  "metricNotes": "Notas",
+  "metricQuizzes": "Questionários",
+  "metricFlashcards": "Flashcards",
+  "metricStudyTimeLegend": "Tempo de estudo",
+  "metricNotesLegend": "Notas criadas",
+  "metricQuizzesLegend": "Questionários concluídos",
+  "metricFlashcardsLegend": "Flashcards revisados",
+  "totalMetric": "Total: {total} {unit}",
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyActivity": "Atividade semanal",
+  "less": "Menos",
+  "more": "Mais",
+  "topics": "Tópicos",
+  "topicsEmpty": "Os principais tópicos aparecerão depois que você criar notas e concluir algumas revisões.",
+  "todaysReview": "Revisão de hoje",
+  "allCaughtUpToday": "Tudo em dia por hoje. Ótimo trabalho!",
+  "insights": "Insights",
+  "insightsEmpty": "Os insights serão atualizados quando você criar notas, fizer questionários e revisar cartões.",
+  "dayStreak": "dias seguidos",
+  "openStreakDetails": "Abrir detalhes da sequência",
+  "quickAddMinutes": "Adição rápida de minutos",
+  "todaySection": "Hoje",
+  "weeklyGoal": "Meta semanal",
+  "activeDays": "Dias ativos",
+  "weeklyTarget": "Alvo semanal",
+  "weeklyGoalCompletedMessage": "Meta semanal concluída. Continue acumulando dias ativos.",
+  "weeklyGoalRemainingDaysMessage": "Estude mais {count, plural, one {# dia nesta semana para atingir sua meta.} other {# dias nesta semana para atingir sua meta.}}",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSettings": "Configurações de metas",
+  "dailyGoal": "Meta diária",
+  "weeklyGoalSetting": "Meta semanal",
+  "saveGoals": "Salvar metas",
+  "badges": "Insígnias",
+  "reminder": "Lembrete",
+  "reminderTime": "Horário do lembrete: {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "keepYourStreakAlive": "Complete a meta de hoje para manter sua sequência viva.",
+  "startStudySession": "Iniciar sessão de estudo",
+  "addMinutes": "Adicionar minutos",
+  "bestStreak": "Melhor sequência",
+  "focusSession": "Sessão de foco",
+  "stopAndSave": "Parar e salvar",
+  "streakExtendedHours": "Você estendeu sua sequência com {count, plural, one {# hora} other {# horas}} restantes no dia. Bom trabalho!",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "Restam {count, plural, one {# hora} other {# horas}} hoje.",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "Estude mais {count} min hoje para manter sua sequência viva.",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "Mais {count} min para continuar.",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "Comece hoje para proteger sua sequência de {count, plural, one {# dia} other {# dias}}.",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStartNewMessage": "Complete sua meta hoje para iniciar uma nova sequência.",
+  "todayMinutesGoal": "{today} / {goal} min",
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressToday": "{today} / {goal} min hoje",
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "restoringPurchases": "Restaurando compras",
+  "processingPurchase": "Processando compra",
+  "loadingOffers": "Carregando ofertas",
+  "premiumActiveLabel": "Premium ativo",
+  "previewPremium": "Visualizar Premium",
+  "startPremium": "Iniciar Premium",
+  "selectedOfferPreference": "Preferência de oferta selecionada: {label}",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "billingIntegrationStatus": "Integração de cobrança: {label}",
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "subscriptionStatusTitle": "Status da assinatura",
+  "activeProductLabel": "Produto ativo: {id}",
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "paywallIssueLabel": "Problema no paywall: {issue}",
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "billingPreviewModeMessage": "O modo de pré-visualização do Adapty está ativo. Adicione ADAPTY_PUBLIC_SDK_KEY para trocar esta tela para compras reais da loja.",
+  "billingLoadingMessage": "O Adapty está conectado. Os produtos da loja estão sendo carregados para este placement.",
+  "billingErrorMessage": "O Adapty está conectado, mas o placement do paywall não pôde ser carregado. Mantenha esta tela em pré-visualização até que a configuração do painel seja corrigida.",
+  "billingReadyMessage": "O Adapty está conectado. Preços, fluxo de compra e restauração agora usam os produtos da loja do placement atual.",
+  "weeklyPlanTitle": "Semanal",
+  "weeklyPlanSubtitle": "Acesso flexível para períodos de prova mais intensos",
+  "yearlyPlanTitle": "Anual",
+  "yearlyPlanSubtitle": "Melhor custo-benefício para estudo diário consistente",
+  "monthlyPlanTitle": "Mensal",
+  "monthlyPlanSubtitle": "Opção equilibrada para ciclos de estudo mais curtos",
+  "previewOnly": "Apenas visualização",
+  "bestOffer": "MELHOR OFERTA",
+  "popular": "POPULAR",
+  "purchasesRestored": "Compras restauradas com sucesso.",
+  "noActivePurchasesToRestore": "Nenhuma compra ativa foi encontrada para restaurar.",
+  "purchaseCancelled": "A compra foi cancelada.",
+  "purchasePending": "A compra está aguardando confirmação.",
+  "premiumAccessUpdated": "Acesso Premium atualizado com sucesso.",
+  "purchaseFailed": "Falha na compra: {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "restoreFailed": "Falha na restauração: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "adaptyNotConfigured": "Adapty não configurado",
+  "adaptyConnectedPaywallUnavailable": "Adapty conectado, paywall indisponível",
+  "syncingStoreProducts": "Sincronizando produtos da loja",
+  "adaptyConnected": "Adapty conectado",
+  "adaptyConnectedNoProducts": "Adapty conectado, nenhum produto carregado",
+  "pricingNotOpenedYet": "Os preços ainda não foram abertos",
+  "lastCheckoutVisitLabel": "Última visita ao checkout: {value}",
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noRestoreRequestYet": "Nenhuma solicitação de restauração enviada ainda",
+  "lastRestoreRequestLabel": "Última solicitação de restauração: {value}",
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noPremiumEntitlement": "Nenhum direito Premium ativo",
+  "premiumActiveUntilLabel": "Premium ativo até {date}",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premium ativo. Todos os modos de geração estão desbloqueados.",
+  "freePlanGenerationSummary": "O plano gratuito inclui {limit} gerações de notas por texto/imagem por dia. A geração por áudio, YouTube e PDF requer Premium.",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "A geração ilimitada de notas está disponível para esta conta.",
+  "generationPremiumTitle": "{label} é Premium",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} está disponível no Premium. Faça o upgrade para desbloquear a geração de notas por PDF, YouTube e áudio.",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "Limite diário gratuito atingido",
+  "dailyFreeLimitReachedMessage": "O plano gratuito inclui 2 gerações de notas por texto/imagem por dia. Faça upgrade para continuar sem limites.",
+  "generationAvailableTitle": "Geração disponível",
+  "generationAvailableMessage": "O plano gratuito tem {count} gerações por texto/imagem restantes hoje.",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "Plano gratuito: restam {remaining} de {limit} gerações por texto/imagem hoje.",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "Criar nota/jogo/aprendizado",
+  "premiumBadge": "PREMIUM",
+  "recordAudio": "Gravar áudio",
+  "recordAudioSubtitle": "Gere uma nota a partir de qualquer gravação de áudio",
+  "uploadAudio": "Enviar áudio",
+  "uploadAudioSubtitle": "Envie um arquivo de áudio para gerar um tópico",
+  "captureTextOrImage": "Capturar texto ou imagem",
+  "captureTextOrImageSubtitle": "Capture qualquer conteúdo para gerar um tópico",
+  "youtubeVideo": "Vídeo do YouTube",
+  "youtubeSubtitle": "Insira um link de vídeo do YouTube para gerar um tópico",
+  "pdfBookOrDocument": "Livro ou documento PDF",
+  "pdfSubtitle": "Envie um documento PDF para gerar um tópico",
+  "customText": "Texto personalizado",
+  "customTextSubtitle": "Insira texto personalizado para gerar um tópico",
+  "topicGenerateLanguage": "Idioma de geração do tópico",
+  "autoDetectLanguage": "Detectar automaticamente",
+  "generateTopic": "Gerar tópico",
+  "generating": "Gerando...",
+  "generatingNotes": "Gerando notas...",
+  "generatedTopic": "Tópico gerado",
+  "keyPoints": "Pontos-chave",
+  "sourceMetadata": "Metadados da fonte",
+  "sourceReferences": "Referências da fonte",
+  "clipboardEmpty": "A área de transferência está vazia",
+  "pasteText": "Colar texto",
+  "enterYourText": "Digite seu texto",
+  "typeOrPasteTextHere": "Digite ou cole seu texto aqui...",
+  "atLeastCharactersError": "Digite pelo menos {min} caracteres ({current}/{min})",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "Toque para enviar PDF",
+  "supportedPdfFormats": "(Formatos suportados: pdf tamanho máximo de 30 MB)",
+  "changeFile": "Alterar arquivo",
+  "validPdfFileError": "Selecione um arquivo PDF válido",
+  "pdfTooLargeError": "O PDF deve ter 30 MB ou menos",
+  "pressToUploadAudio": "Toque para enviar áudio",
+  "uploading": "Enviando...",
+  "supportedAudioFormats": "(Formatos suportados: mp3, wav, m4a, ogg, flac)",
+  "audioUploaded": "Áudio enviado",
+  "preview": "Pré-visualização",
+  "durationLabel": "Duração: {value}",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "transcriptionTitle": "Transcrição",
+  "uploadAudioStatusIdle": "Envie um arquivo de áudio para transcrevê-lo em notas.",
+  "audioSelectedReady": "Arquivo de áudio selecionado. Pronto para transcrição.",
+  "widgetTestAudioSelected": "Áudio de teste do widget selecionado.",
+  "audioUploadFailed": "Falha no envio do áudio. Tente novamente.",
+  "downloadingSpeechModel": "Baixando modelo de fala no dispositivo...",
+  "transcribingAudioOnDevice": "Transcrevendo o áudio neste dispositivo...",
+  "transcriptionReady": "Transcrição pronta.",
+  "transcribingAudio": "Transcrevendo áudio...",
+  "generateFromYoutube": "Gerar a partir do YouTube",
+  "youtubeDescription": "Cole o URL de uma aula, tutorial ou vídeo curto e gere um resumo pronto para nota.",
+  "enterYoutubeUrl": "Insira o URL do YouTube",
+  "pasteLink": "Colar link",
+  "openYoutubeApp": "Abrir app do YouTube",
+  "validYoutubeUrlError": "Insira um URL válido do YouTube",
+  "transcriptUnavailableForVideo": "Transcrição indisponível para este vídeo.",
+  "videoAnalysisFailed": "Falha na análise do vídeo. Tente novamente.",
+  "analyzingVideo": "Analisando vídeo...",
+  "relativeJustNow": "agora mesmo",
+  "relativeMinutesAgo": "{count} min atrás",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count} h atrás",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeOneDayAgo": "1 dia atrás",
+  "relativeDaysAgo": "{count} dias atrás",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "Última atualização: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "daysShortUnit": "d",
+  "minutesShortUnit": "min",
+  "notesUnit": "notas",
+  "quizzesUnit": "questionários",
+  "cardsUnit": "cartões",
+  "dayCountLabel": "{count} dias",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count} min",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count} caracteres",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Agora não",
+  "viewPremium": "Ver Premium",
+  "recordTapMicToStart": "Toque no microfone para iniciar a gravação",
+  "speechRecognitionUnavailableDevice": "O reconhecimento de voz não está disponível neste dispositivo.",
+  "microphoneAccessInitFailed": "Não foi possível inicializar o acesso ao microfone.",
+  "speechRecognitionUnavailable": "O reconhecimento de voz não está disponível.",
+  "listening": "Ouvindo...",
+  "transcriptReadyToGenerate": "Transcrição pronta para gerar.",
+  "couldNotStartSpeechRecognition": "Não foi possível iniciar o reconhecimento de voz.",
+  "recording": "Gravando...",
+  "recordingStoppedNoSpeech": "Gravação interrompida. Nenhuma fala detectada ainda.",
+  "recordSpeechFirst": "Grave primeiro um pouco de fala para que possamos transcrevê-la.",
+  "noteGenerationFailed": "Falha na geração da nota. Tente novamente.",
+  "liveTranscriptPlaceholder": "A transcrição ao vivo aparecerá aqui enquanto você fala.",
+  "generateNote": "Gerar nota",
+  "widgetTestFallbackImageCaptured": "Imagem fallback de teste do widget capturada.",
+  "widgetTestImageCaptured": "Imagem de teste do widget capturada",
+  "imageCapturedNoOcr": "Imagem capturada. O OCR ainda não conseguiu detectar texto.",
+  "imageCapturedExtracted": "Imagem capturada e texto extraído com sucesso.",
+  "noTextDetectedManualEntry": "Nenhum texto detectado. Você pode digitar ou colar o texto manualmente.",
+  "textExtractedFromImage": "Texto extraído da imagem.",
+  "imageCaptureFailed": "Falha na captura da imagem ou no OCR. Tente novamente.",
+  "sampleTextPasted": "Texto de exemplo colado",
+  "captureOrEnterTextFirst": "Capture uma imagem ou digite texto primeiro",
+  "scanning": "Escaneando...",
+  "captureImage": "Capturar imagem",
+  "capturedImage": "Imagem capturada",
+  "pasteOrTypeTextHere": "Cole ou digite texto aqui...",
+  "pdfSelected": "PDF selecionado",
+  "choosePdfFirst": "Escolha um PDF primeiro",
+  "choosePdf": "Escolher PDF",
+  "noPdfSelected": "Nenhum PDF selecionado",
+  "estimatedPages": "Páginas estimadas: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "Consolidado",
+  "masteryOnTrack": "No caminho certo",
+  "masteryInProgress": "Em progresso",
+  "masteryNeedsFocus": "Precisa de foco",
+  "topicOverdueCardsSlowingRetention": "{count} {count, plural, one {cartão atrasado está} other {cartões atrasados estão}} prejudicando a retenção.",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "O ritmo subiu {points} pts na última semana.",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "O domínio caiu {points} pts nesta semana.",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "{count} {count, plural, one {cartão vence} other {cartões vencem}} hoje. Mantenha a sequência.",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "Média de questionários {quiz}% e recordação {recall}%.",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "Média de questionários {score}% nas tentativas recentes.",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "Taxa de recordação de {recall}% com {mastery}% de domínio.",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "Novo tópico. Construa o primeiro ciclo de revisão.",
+  "insightStartHere": "Comece aqui",
+  "insightCreateFirstNote": "Crie sua primeira nota",
+  "insightUnlockAfterFirstSession": "Os insights são liberados após a primeira sessão de estudo.",
+  "insightBestDay": "Melhor dia",
+  "insightPeakTime": "Melhor horário",
+  "insightStrongestTopic": "Tópico mais forte",
+  "insightFocusNext": "Próximo foco",
+  "insightBestDayAverage": "Média de {minutes} min quando você estuda em {day}.",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "Você aparece com mais consistência em {day}.",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "{minutes} min registrados na sua faixa mais forte.",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "A maior parte das suas ações de estudo acontece nessa faixa.",
+  "insightStrongestTopicNoOverdue": "{mastery}% de domínio sem cartões atrasados.",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "{mastery}% de domínio, mas ainda restam {count} {count, plural, one {cartão atrasado} other {cartões atrasados}}.",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "Mantenha a consistência",
+  "insightNoUrgentReviewPressure": "Não há pressão urgente de revisão neste momento.",
+  "insightFocusOverdueBlocking": "{count} {count, plural, one {cartão atrasado está} other {cartões atrasados estão}} bloqueando a retenção.",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "{count} {count, plural, one {cartão vence} other {cartões vencem}} e o domínio está em {mastery}%.",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowMorning": "Manhã",
+  "timeWindowAfternoon": "Tarde",
+  "timeWindowEvening": "Noite",
+  "timeWindowLateNight": "Madrugada",
+  "badgeUnlocked": "Desbloqueado",
+  "badgeDaysToUnlock": "{count} {count, plural, one {dia} other {dias}} para desbloquear",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "{count} {count, plural, one {semana} other {semanas}} para desbloquear",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "Chama de 3 dias",
+  "badgeRuleStreak3": "Alcance uma sequência de 3 dias",
+  "badgeTitleStreak7": "Chama de 7 dias",
+  "badgeRuleStreak7": "Alcance uma sequência de 7 dias",
+  "badgeTitleStreak14": "Chama de 14 dias",
+  "badgeRuleStreak14": "Alcance uma sequência de 14 dias",
+  "badgeTitleStreak30": "Chama de 30 dias",
+  "badgeRuleStreak30": "Alcance uma sequência de 30 dias",
+  "badgeTitleStreak60": "Chama de 60 dias",
+  "badgeRuleStreak60": "Alcance uma sequência de 60 dias",
+  "badgeTitleStreak100": "Chama de 100 dias",
+  "badgeRuleStreak100": "Alcance uma sequência de 100 dias",
+  "badgeTitleWeekly1": "Vencedor semanal",
+  "badgeRuleWeekly1": "Atinja sua meta semanal uma vez",
+  "badgeTitleWeekly4": "Impulso mensal",
+  "badgeRuleWeekly4": "Atinja sua meta semanal por 4 semanas",
+  "badgeTitleDaily7": "Diário 7",
+  "badgeRuleDaily7": "Atinja a meta diária 7 vezes",
+  "badgeTitleDaily30": "Diário 30",
+  "badgeRuleDaily30": "Atinja a meta diária 30 vezes",
+  "storeProductManagedByAdapty": "Produto da loja gerenciado pelo placement do Adapty",
+  "adaptyConfigurePurchasesMessage": "O Adapty não está configurado. Passe ADAPTY_PUBLIC_SDK_KEY para habilitar compras.",
+  "offerUnavailableMessage": "Esta oferta não está disponível no Adapty para o app atual.",
+  "adaptyConfigureRestoreMessage": "O Adapty não está configurado. Passe ADAPTY_PUBLIC_SDK_KEY para habilitar a restauração.",
+  "oneTimePurchase": "Compra única",
+  "renewsEvery": "Renova a cada {period}",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "freeTrialLabel": "Teste grátis: {periods} {period}",
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "freeTrialAvailable": "Teste grátis disponível",
+  "introOfferFrom": "Oferta inicial a partir de {price}",
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "introOfferAvailable": "Oferta inicial disponível",
+  "specialOfferAvailable": "Oferta especial disponível",
+  "periodDay": "dia",
+  "periodWeek": "semana",
+  "periodMonth": "mês",
+  "periodYear": "ano",
+  "periodOther": "período",
+  "currentPlan": "Plano atual",
+  "billingStatus": "Status de cobrança",
+  "selectedOffer": "Oferta selecionada",
+  "checkout": "Checkout",
+  "storeSync": "Sincronização da loja",
+  "product": "Produto",
+  "profileId": "ID do perfil",
+  "customerId": "ID do cliente",
+  "currentProductValue": "Valor atual do produto",
+  "accountBenefitGeneration": "Gere notas a partir de texto, PDF, imagem, áudio e fontes do YouTube",
+  "accountBenefitReview": "Revise com flashcards, questionários e uma fila de repetição espaçada",
+  "accountBenefitProgress": "Acompanhe atividade de estudo, sequências e progresso por tópico",
+  "accountBenefitOrganize": "Organize notas em pastas e edite-as depois",
+  "openPremiumPlans": "Abrir planos Premium",
+  "restorePurchasesCta": "Restaurar compras",
+  "faqCreateNoteQuestion": "Como crio uma nova nota?",
+  "faqCreateNoteAnswer": "Use o botão + na barra inferior e escolha Criar notas.",
+  "faqRestoreQuestion": "Como posso restaurar compras?",
+  "faqRestoreAnswer": "Abra Status da conta e toque em Restaurar compras para sincronizar seu plano.",
+  "faqChangeLanguageQuestion": "Posso mudar o idioma do app?",
+  "faqChangeLanguageAnswer": "Sim. Vá em Perfil > Configurações > Alterar idioma e salve.",
+  "faqContactSupportQuestion": "Como entro em contato com o suporte?",
+  "faqContactSupportAnswer": "Use o cartão Contatar suporte abaixo para nos enviar um e-mail.",
+  "contactSupport": "Contatar suporte",
+  "sendEmail": "Enviar e-mail",
+  "reportBug": "Reportar um bug",
+  "bugDescriptionHint": "Descreva o que aconteceu...",
+  "bugReportDraftOpened": "Rascunho de relatório de bug aberto",
+  "submit": "Enviar",
+  "shareAppDescription": "Aprenda mais rápido com notas, questionários e ferramentas de aprendizado com IA.",
+  "linkCopied": "Link copiado",
+  "copyLink": "Copiar link",
+  "share": "Compartilhar",
+  "rateExperienceQuestion": "Como foi sua experiência?",
+  "rateExperienceHelper": "Sua avaliação nos ajuda a melhorar e alcançar mais estudantes.",
+  "tapToRate": "Toque para avaliar",
+  "ratingSelected": "{rating} / 5 selecionado",
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "rateOnStore": "Avaliar na loja",
+  "sendFeedback": "Enviar feedback",
+  "feedbackSubject": "Feedback do Feynman AI ({rating})",
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "feedbackBody": "Gostaria de compartilhar um feedback sobre o Feynman AI.",
+  "cannotBeUndone": "Isto não pode ser desfeito",
+  "deleteAccountWarning": "Suas notas, seu progresso e os dados da conta serão removidos permanentemente.",
+  "delete": "Excluir",
+  "deletionRequestDraftOpened": "Rascunho do e-mail de exclusão aberto",
+  "dangerZone": "Zona de perigo",
+  "deletingRemovesTitle": "Excluir sua conta removerá permanentemente:",
+  "dangerItemNotes": "Todas as notas e o conteúdo criado",
+  "dangerItemProgress": "Histórico e progresso de aprendizado",
+  "dangerItemSubscription": "Assinatura e preferências do perfil",
+  "typeDeleteToContinue": "Digite DELETE para continuar",
+  "appVersion": "Versão do app",
+  "buildNumber": "Número da build",
+  "releaseChannel": "Canal de lançamento",
+  "stable": "Estável",
+  "changelogPreview": "Prévia das mudanças",
+  "changelogLineOne": "Nova experiência de configurações do perfil",
+  "changelogLineTwo": "Transições do paywall melhoradas",
+  "changelogLineThree": "Correções de desempenho e refinamento visual",
+  "noUpdatesAvailable": "Nenhuma atualização disponível",
+  "checkForUpdates": "Verificar atualizações"
+}

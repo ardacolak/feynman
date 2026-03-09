@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/features/home/presentation/screens/home_screen.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 import '../support/test_utils.dart';
+
+class _TestNavigatorObserver extends NavigatorObserver {
+  int pushCount = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushCount++;
+    super.didPush(route, previousRoute);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +32,7 @@ void main() {
       expect(find.byKey(const Key('libraryTab')), findsWidgets);
       expect(find.byKey(const Key('profileTab')), findsWidgets);
       expect(find.byKey(const Key('plusButton')), findsWidgets);
+      expect(find.byKey(const Key('profileHeaderButton')), findsOneWidget);
       expect(find.byKey(const Key('languagePill')), findsOneWidget);
       expect(find.byKey(const Key('backToSchoolCard')), findsOneWidget);
       expect(find.byKey(const Key('createNotesCard')), findsOneWidget);
@@ -95,6 +107,26 @@ void main() {
       await advance(tester, 420);
       expect(find.byKey(const Key('createSheet')), findsOneWidget);
       expect(find.text('Create Note/Game/Learning'), findsOneWidget);
+    });
+
+    testWidgets('home profile header opens profile screen', (tester) async {
+      final observer = _TestNavigatorObserver();
+      await pumpRoute(
+        tester,
+        const HomeScreen(),
+        navigatorObservers: [observer],
+      );
+      await advance(tester, 900);
+
+      final profileHeader = find.byKey(const Key('profileHeaderButton'));
+      final profileHeaderButton = tester.widget<InkWell>(profileHeader);
+      final initialPushCount = observer.pushCount;
+      profileHeaderButton.onTap?.call();
+      await advance(tester, 200);
+
+      expect(observer.pushCount, greaterThan(initialPushCount));
+      expect(find.byKey(const Key('profileTab')), findsWidgets);
+      expect(drainWidgetExceptions(tester), isEmpty);
     });
   });
 }

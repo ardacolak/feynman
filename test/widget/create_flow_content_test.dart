@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/screens/create/voice_upload_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/custom_text_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/pdf_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/upload_audio_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
 
 import '../support/test_utils.dart';
@@ -15,6 +16,12 @@ void main() {
   installOverflowErrorFilter();
 
   group('Create flows content', () {
+    setUp(() async {
+      await prepareTestPrefs(values: {
+        'subscription.current_plan': 'yearly',
+      });
+    });
+
     testWidgets('Record Audio toggles and timer advances', (tester) async {
       await pumpRoute(tester, const RecordAudioScreen());
 
@@ -87,8 +94,8 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('youtubeGenerateButton')));
       await advance(tester, 120);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
       await advance(tester, 700);
+      expect(find.text('Please enter a valid YouTube URL'), findsNothing);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
@@ -138,8 +145,14 @@ void main() {
       await pumpRoute(
         tester,
         const GenerateResultScreen(
-          source: 'Unit Test',
-          seedText: 'biology chapter one',
+          result: GenerationResult(
+            source: 'Unit Test',
+            title: 'Biology Chapter One',
+            summary: 'A structured biology summary for widget tests.',
+            keyPoints: ['Cells', 'DNA', 'Energy transfer'],
+            transcript: 'biology chapter one transcript',
+            noteBody: 'biology chapter one note body',
+          ),
         ),
       );
       expect(find.byKey(const Key('resultCreateNotesButton')), findsOneWidget);

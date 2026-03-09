@@ -1,7 +1,13 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/create/generation_language.dart';
+import 'package:ogrenme_ui_clone/create/generation_language_options.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/create/generation_service.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_gate.dart';
 
 class GenerateFromPdfScreen extends StatefulWidget {
   const GenerateFromPdfScreen({super.key});
@@ -12,6 +18,7 @@ class GenerateFromPdfScreen extends StatefulWidget {
 
 class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
   static const int _maxPdfSizeBytes = 30 * 1024 * 1024;
+  // ignore: unused_field
   static const List<String> _languages = [
     'Auto detect',
     'English',
@@ -28,7 +35,7 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
   ];
 
   PlatformFile? _selectedFile;
-  String _selectedLanguage = _languages.first;
+  String _selectedLanguageCode = generationLanguageOptions.first;
   bool _isGenerating = false;
 
   bool _isValidPdf(PlatformFile file) {
@@ -44,6 +51,7 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
       allowMultiple: false,
+      withData: true,
     );
 
     if (result == null || result.files.isEmpty) return;
@@ -53,13 +61,13 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
     final name = file.name.toLowerCase();
     final isPdf = extension == 'pdf' || name.endsWith('.pdf');
     if (!isPdf) {
-      _showSnack('Please select a valid PDF file');
+      _showSnack(context.l10n.validPdfFileError);
       setState(() => _selectedFile = null);
       return;
     }
 
     if (file.size > _maxPdfSizeBytes) {
-      _showSnack('PDF must be 30MB or smaller');
+      _showSnack(context.l10n.pdfTooLargeError);
       setState(() => _selectedFile = null);
       return;
     }
@@ -70,39 +78,38 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
   Future<void> _generateTopic() async {
     final file = _selectedFile;
     if (file == null || !_isValidPdf(file) || _isGenerating) return;
+    final allowed = await ensureGenerationAccess(
+      context,
+      GenerationInputType.pdf,
+    );
+    if (!allowed || !mounted) return;
 
     FocusScope.of(context).unfocus();
     setState(() => _isGenerating = true);
 
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
+      final result = await GenerationService.instance.generate(
+        GenerationRequest(
+          inputType: GenerationInputType.pdf,
+          sourceLabel: context.l10n.pdfBookOrDocument,
+          outputLanguage: _selectedLanguageCode,
+          fileName: file.name,
+          filePath: file.path,
+          fileBytes: file.bytes,
+          fileSizeBytes: file.size,
+        ),
+      );
       await ProgressTracker.addStudyMinutes(3, source: 'pdf_generate');
       if (!mounted) return;
 
-      final topicSeed = _buildTopicSeed(file.name);
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => GenerateResultScreen(
-            source: 'PDF book or document - $_selectedLanguage',
-            seedText:
-                '$topicSeed. File: ${file.name}. Language: $_selectedLanguage.',
-          ),
+          builder: (_) => GenerateResultScreen(result: result),
         ),
       );
     } finally {
       if (mounted) setState(() => _isGenerating = false);
     }
-  }
-
-  String _buildTopicSeed(String fileName) {
-    final baseName =
-        fileName.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), '');
-    final normalized = baseName
-        .replaceAll(RegExp(r'[_-]+'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    if (normalized.isEmpty) return 'Generated Topic from PDF';
-    return 'Generated Topic from $normalized';
   }
 
   String _formatMb(int bytes) {
@@ -142,11 +149,11 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           title: Text(
-            'Generate from PDF',
+            context.l10n.pdfBookOrDocument,
             style: TextStyle(
               fontSize: rs(19, min: 18, max: 20),
               fontWeight: FontWeight.w800,
-              color: Color(0xFF3A3A3F),
+              color: const Color(0xFF3A3A3F),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -200,11 +207,11 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Press to upload PDF',
+                                  context.l10n.pressToUploadPdf,
                                   style: TextStyle(
                                     fontSize: rs(21, min: 18, max: 22),
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF34373F),
+                                    color: const Color(0xFF34373F),
                                   ),
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
@@ -212,12 +219,12 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '(Supported formats: pdf max size 30MB)',
+                                  context.l10n.supportedPdfFormats,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: rs(14, min: 13, max: 15),
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF8E939F),
+                                    color: const Color(0xFF8E939F),
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -241,7 +248,7 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                                   style: TextStyle(
                                     fontSize: rs(18, min: 16, max: 20),
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF34373F),
+                                    color: const Color(0xFF34373F),
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -252,15 +259,15 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                                   style: TextStyle(
                                     fontSize: rs(14, min: 13, max: 15),
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF8E939F),
+                                    color: const Color(0xFF8E939F),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Change file',
+                                  context.l10n.changeFile,
                                   style: TextStyle(
                                     fontSize: rs(14, min: 13, max: 15),
-                                    color: Color(0xFF5B5F6A),
+                                    color: const Color(0xFF5B5F6A),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -279,8 +286,8 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'Topic generate language',
+                        child: Text(
+                          context.l10n.topicGenerateLanguage,
                         style: TextStyle(
                           fontSize: rs(17, min: 16, max: 18),
                           fontWeight: FontWeight.w700,
@@ -312,7 +319,7 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                   ),
                   child: DropdownButtonFormField<String>(
                     key: const Key('generateFromPdfLanguageDropdown'),
-                    initialValue: _selectedLanguage,
+                    value: _selectedLanguageCode,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       border: InputBorder.none,
@@ -326,21 +333,26 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                     style: TextStyle(
                       fontSize: rs(16, min: 15, max: 17),
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF20242C),
+                      color: const Color(0xFF20242C),
                     ),
                     dropdownColor: Colors.white,
                     icon: const Icon(Icons.expand_more_rounded),
-                    items: _languages
+                    items: generationLanguageOptions
                         .map(
                           (language) => DropdownMenuItem<String>(
                             value: language,
-                            child: Text(language),
+                            child: Text(
+                              generationLanguageDropdownLabel(
+                                context,
+                                language,
+                              ),
+                            ),
                           ),
                         )
                         .toList(),
                     onChanged: (value) {
                       if (value == null) return;
-                      setState(() => _selectedLanguage = value);
+                      setState(() => _selectedLanguageCode = value);
                     },
                   ),
                 ),
@@ -362,7 +374,10 @@ class _GenerateFromPdfScreenState extends State<GenerateFromPdfScreen> {
                           )
                         : const Icon(Icons.auto_awesome_outlined, size: 20),
                     label: Text(
-                        _isGenerating ? 'Generating...' : 'Generate Topic'),
+                      _isGenerating
+                          ? context.l10n.generating
+                          : context.l10n.generateTopic,
+                    ),
                     style: ElevatedButton.styleFrom(
                       elevation: canGenerate ? 3 : 0,
                       shadowColor: const Color(0x4A000000),

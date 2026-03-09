@@ -1,8 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/badges.dart';
+import 'package:ogrenme_ui_clone/progress/focus_session_widgets.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
+import 'package:ogrenme_ui_clone/widgets/streak_visuals.dart';
 
 class GoalsStreakScreen extends StatefulWidget {
   const GoalsStreakScreen({super.key});
@@ -12,10 +17,13 @@ class GoalsStreakScreen extends StatefulWidget {
 }
 
 class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
+  final FocusSessionController _focusSessionController =
+      FocusSessionController.instance;
   ProgressSnapshot? _snapshot;
   bool _loading = true;
   bool _savingGoals = false;
   bool _updatingReminder = false;
+  bool _hadFocusSession = false;
 
   int _dailyGoalDraft = 20;
   int _weeklyGoalDraft = 5;
@@ -23,7 +31,23 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
   @override
   void initState() {
     super.initState();
+    _hadFocusSession = _focusSessionController.hasSession;
+    _focusSessionController.addListener(_handleFocusSessionChanged);
     _loadProgress();
+  }
+
+  @override
+  void dispose() {
+    _focusSessionController.removeListener(_handleFocusSessionChanged);
+    super.dispose();
+  }
+
+  void _handleFocusSessionChanged() {
+    final hasSession = _focusSessionController.hasSession;
+    if (_hadFocusSession && !hasSession) {
+      unawaited(_loadProgress());
+    }
+    _hadFocusSession = hasSession;
   }
 
   Future<void> _loadProgress() async {
@@ -92,9 +116,12 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Quick Add Minutes',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                Text(
+                  context.l10n.quickAddMinutes,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -136,18 +163,22 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
   }
 
   Future<void> _openFocusTimerSheet() async {
-    final minutes = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => const _FocusTimerSheet(),
+    final snapshot = _snapshot;
+    if (snapshot == null) return;
+
+    final initialMinutes = math.max(
+      1,
+      snapshot.remainingMinutesToday > 0
+          ? snapshot.remainingMinutesToday
+          : snapshot.dailyGoalMinutes,
     );
 
-    if (minutes == null || minutes <= 0) return;
-    await _quickAddMinutes(minutes);
+    await showFocusSessionSheet(
+      context,
+      initialMinutes: initialMinutes,
+    );
+    if (!mounted) return;
+    await _loadProgress();
   }
 
   Future<void> _toggleReminder(bool enabled) async {
@@ -200,10 +231,11 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
 
     return Scaffold(
       key: const Key('goalsStreakScreen'),
-      backgroundColor: const Color(0xFFF6F6F8),
+      backgroundColor: const Color(0xFFF4F2EC),
       appBar: AppBar(
-        title: const Text('Goals & Streak'),
-        backgroundColor: const Color(0xFFF6F6F8),
+        title: Text(context.l10n.goalsAndStreak),
+        backgroundColor: const Color(0xFFF4F2EC),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
       body: _loading || snapshot == null
@@ -211,7 +243,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
           : RefreshIndicator(
               onRefresh: _loadProgress,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 22),
                 children: [
                   _StreakHeroCard(snapshot: snapshot),
                   const SizedBox(height: 12),
@@ -232,12 +264,15 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
 
   Widget _todayProgressCard(ProgressSnapshot snapshot) {
     return _SectionCard(
-      title: 'Today Progress',
+      title: context.l10n.todaySection,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${snapshot.todayMinutes} / ${snapshot.dailyGoalMinutes} min',
+            context.l10n.todayMinutesGoal(
+              snapshot.todayMinutes,
+              snapshot.dailyGoalMinutes,
+            ),
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -250,12 +285,14 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
             child: LinearProgressIndicator(
               value: snapshot.todayProgressValue,
               minHeight: 12,
-              backgroundColor: const Color(0xFFE6E8ED),
+              backgroundColor: const Color(0xFFF2E5CB),
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF5D77F3),
+                StreakPalette.orange,
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          StreakMessageText(snapshot: snapshot),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -264,7 +301,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                   key: const Key('startStudySessionButton'),
                   onPressed: _openFocusTimerSheet,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF222736),
+                    backgroundColor: const Color(0xFF26231D),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -272,7 +309,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text('Start Study Session'),
+                  child: Text(context.l10n.startStudySession),
                 ),
               ),
               const SizedBox(width: 10),
@@ -281,14 +318,14 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                   key: const Key('addMinutesButton'),
                   onPressed: _openQuickAddSheet,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF30364B),
-                    side: const BorderSide(color: Color(0xFFD8DCE8)),
+                    foregroundColor: const Color(0xFF5F503C),
+                    side: const BorderSide(color: Color(0xFFE2CC9B)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text('Add Minutes'),
+                  child: Text(context.l10n.addMinutes),
                 ),
               ),
             ],
@@ -299,35 +336,58 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
   }
 
   Widget _weeklyProgressCard(ProgressSnapshot snapshot) {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final weeklyProgress = snapshot.weeklyGoalDays <= 0
+        ? 0.0
+        : (snapshot.activeDaysThisWeek / snapshot.weeklyGoalDays)
+            .clamp(0, 1)
+            .toDouble();
+    final remainingDays =
+        (snapshot.weeklyGoalDays - snapshot.activeDaysThisWeek).clamp(0, 7);
 
     return _SectionCard(
-      title: 'Weekly Progress',
+      title: context.l10n.weeklyGoal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Active days: ${snapshot.activeDaysThisWeek} / ${snapshot.weeklyGoalDays}',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF232735),
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
-              for (int i = 0; i < snapshot.weekDays.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: i == 6 ? 0 : 6),
-                    child: _DayPill(
-                      label: labels[i],
-                      active: snapshot.weekDays[i].isActive,
-                    ),
-                  ),
+              Expanded(
+                child: _GoalStatChip(
+                  label: context.l10n.activeDays,
+                  value: '${snapshot.activeDaysThisWeek}',
                 ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _GoalStatChip(
+                  label: context.l10n.weeklyTarget,
+                  value: '${snapshot.weeklyGoalDays} gün',
+                ),
+              ),
             ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: weeklyProgress,
+              minHeight: 12,
+              backgroundColor: const Color(0xFFF2E5CB),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                StreakPalette.orange,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            remainingDays == 0
+                ? context.l10n.weeklyGoalCompletedMessage
+                : context.l10n.weeklyGoalRemainingDaysMessage(remainingDays),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF6F6656),
+            ),
           ),
         ],
       ),
@@ -339,20 +399,20 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
         _weeklyGoalDraft != snapshot.weeklyGoalDays;
 
     return _SectionCard(
-      title: 'Goals Settings',
+      title: context.l10n.goalSettings,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Daily Goal',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  context.l10n.dailyGoal,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
               Text(
-                '$_dailyGoalDraft min',
+                '$_dailyGoalDraft dk',
                 style: const TextStyle(
                   color: Color(0xFF5B6171),
                   fontWeight: FontWeight.w700,
@@ -366,7 +426,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
             min: 5,
             max: 120,
             divisions: 23,
-            activeColor: const Color(0xFF5D77F3),
+            activeColor: StreakPalette.orange,
             onChanged: (value) {
               final snapped = ((value / 5).round() * 5).clamp(5, 120);
               setState(() => _dailyGoalDraft = snapped);
@@ -375,10 +435,10 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Weekly Goal',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  context.l10n.weeklyGoalSetting,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
@@ -388,7 +448,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                 icon: const Icon(Icons.remove_circle_outline_rounded),
               ),
               Text(
-                '$_weeklyGoalDraft days',
+                '$_weeklyGoalDraft gün',
                 style:
                     const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
@@ -407,7 +467,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
               key: const Key('saveGoalsButton'),
               onPressed: _savingGoals || !hasChanges ? null : _saveGoals,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2A3041),
+                backgroundColor: const Color(0xFF26231D),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -424,7 +484,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Goals'),
+                  : Text(context.l10n.saveGoals),
             ),
           ),
         ],
@@ -433,22 +493,66 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
   }
 
   Widget _badgesCard(ProgressSnapshot snapshot) {
+    final unlockedCount =
+        snapshot.badges.where((badge) => badge.unlocked).length;
+    final nextBadge = _nextBadgeToUnlock(snapshot.badges);
+
     return _SectionCard(
-      title: 'Badges',
-      child: GridView.builder(
-        itemCount: snapshot.badges.length,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 1.02,
-        ),
-        itemBuilder: (context, index) {
-          final badge = snapshot.badges[index];
-          return _BadgeTile(progress: badge);
-        },
+      title: context.l10n.badges,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _BadgeCollectionPill(
+                  icon: Icons.auto_awesome_rounded,
+                  accentColor: const Color(0xFFFFB648),
+                  label: '$unlockedCount/${snapshot.badges.length}',
+                  caption: context.l10n.badgeUnlocked,
+                ),
+              ),
+              if (nextBadge != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _BadgeCollectionPill(
+                    icon: nextBadge.definition.icon,
+                    accentColor: nextBadge.definition.color,
+                    label:
+                        '${nextBadge.currentValue}/${nextBadge.definition.target}',
+                    caption: _badgeTitle(context, nextBadge.definition.id),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 520 ? 3 : 2;
+              const spacing = 10.0;
+              final tileWidth =
+                  (constraints.maxWidth - (spacing * (columns - 1))) / columns;
+              final tileHeight = columns == 3 ? 146.0 : 154.0;
+
+              return GridView.builder(
+                key: const Key('badgesGrid'),
+                itemCount: snapshot.badges.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: spacing,
+                  mainAxisSpacing: spacing,
+                  childAspectRatio: tileWidth / tileHeight,
+                ),
+                itemBuilder: (context, index) {
+                  final badge = snapshot.badges[index];
+                  return _BadgeTile(progress: badge);
+                },
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -457,16 +561,19 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
     final timeLabel = snapshot.reminderTime.format(context);
 
     return _SectionCard(
-      title: 'Reminder',
+      title: context.l10n.reminder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Reminder',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  context.l10n.reminder,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
               ),
               Switch(
@@ -483,22 +590,22 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
               key: const Key('streakReminderTimeButton'),
               onPressed: snapshot.reminderEnabled ? _pickReminderTime : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF2E3446),
-                side: const BorderSide(color: Color(0xFFD8DCE8)),
+                foregroundColor: const Color(0xFF5F503C),
+                side: const BorderSide(color: Color(0xFFE2CC9B)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               icon: const Icon(Icons.access_time_rounded),
-              label: Text('Reminder Time: $timeLabel'),
+              label: Text(context.l10n.reminderTime(timeLabel)),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Complete today\'s goal to keep your streak alive.',
-            style: TextStyle(
-              color: Color(0xFF6E7486),
+          Text(
+            context.l10n.keepYourStreakAlive,
+            style: const TextStyle(
+              color: Color(0xFF6F6656),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -518,78 +625,106 @@ class _StreakHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('streakHeroCard'),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(32),
         gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFF2DF), Color(0xFFFFE9F1)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFCF5), Color(0xFFFFF0D6)],
         ),
-        border: Border.all(color: const Color(0xFFFFDECC)),
+        border: Border.all(color: const Color(0xFFF4D7A9)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 14,
-            offset: Offset(0, 6),
+            color: Color(0x16000000),
+            blurRadius: 22,
+            offset: Offset(0, 10),
           ),
         ],
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Container(
-            width: 62,
-            height: 62,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.6),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.local_fire_department_rounded,
-              size: 36,
-              color: Color(0xFFFF8742),
+          Positioned(
+            right: -16,
+            top: -10,
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.28),
+                shape: BoxShape.circle,
+              ),
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: snapshot.currentStreak),
-                  duration: const Duration(milliseconds: 520),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) {
-                    return Text(
-                      '$value',
-                      style: const TextStyle(
-                        fontSize: 48,
-                        height: 0.95,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A1E2B),
-                      ),
-                    );
-                  },
-                ),
-                const Text(
-                  'Day Streak',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF2F3445),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Best: ${snapshot.bestStreak}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5F6678),
-                  ),
-                ),
-              ],
+          Positioned(
+            left: -24,
+            bottom: 38,
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: Color(0x22FFD77A),
+                shape: BoxShape.circle,
+              ),
             ),
+          ),
+          Column(
+            children: [
+              const StreakFlameArt(size: 136),
+              const SizedBox(height: 2),
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: snapshot.currentStreak),
+                duration: const Duration(milliseconds: 520),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) {
+                  return Text(
+                    '$value',
+                    style: const TextStyle(
+                      fontSize: 86,
+                      height: 0.9,
+                      fontWeight: FontWeight.w900,
+                      color: StreakPalette.orange,
+                    ),
+                  );
+                },
+              ),
+              Text(
+                context.l10n.dayStreak,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: StreakPalette.orangeDark,
+                ),
+              ),
+              const SizedBox(height: 20),
+              StreakWeekRow(snapshot: snapshot),
+              const SizedBox(height: 18),
+              StreakMessageText(
+                snapshot: snapshot,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: _GoalStatChip(
+                      label: context.l10n.bestStreak,
+                      value: '${snapshot.bestStreak} gün',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _GoalStatChip(
+                      label: context.l10n.todaySection,
+                      value: context.l10n.todayMinutesGoal(
+                        snapshot.todayMinutes,
+                        snapshot.dailyGoalMinutes,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -608,13 +743,13 @@ class _SectionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9EAF0)),
+        color: Colors.white.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFEEE2C8)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D0C1422),
-            blurRadius: 12,
+            color: Color(0x110C1422),
+            blurRadius: 14,
             offset: Offset(0, 4),
           ),
         ],
@@ -627,7 +762,7 @@ class _SectionCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF171B28),
+              color: Color(0xFF2D281F),
             ),
           ),
           const SizedBox(height: 12),
@@ -638,31 +773,127 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-class _DayPill extends StatelessWidget {
+class _GoalStatChip extends StatelessWidget {
   final String label;
-  final bool active;
+  final String value;
 
-  const _DayPill({required this.label, required this.active});
+  const _GoalStatChip({
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFFE6EEFF) : const Color(0xFFF2F3F7),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(
-          color: active ? const Color(0xFFCADBFF) : const Color(0xFFE6E8ED),
-        ),
+        color: Colors.white.withOpacity(0.72),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0D9AC)),
       ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: active ? const Color(0xFF3D4F8A) : const Color(0xFF7A8090),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A7A60),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF2D281F),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BadgeCollectionPill extends StatelessWidget {
+  final IconData icon;
+  final Color accentColor;
+  final String label;
+  final String caption;
+
+  const _BadgeCollectionPill({
+    required this.icon,
+    required this.accentColor,
+    required this.label,
+    required this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: accentColor.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withOpacity(0.16)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  _shiftColor(accentColor, lightnessDelta: 0.18),
+                  accentColor,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: accentColor.withOpacity(0.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF241B11),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF7C6855),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -676,233 +907,348 @@ class _BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unlocked = progress.unlocked;
-    final iconColor =
-        unlocked ? progress.definition.color : const Color(0xFF8E95A4);
-    final titleColor =
-        unlocked ? const Color(0xFF1B1F2D) : const Color(0xFF6E7587);
+    final baseColor = progress.definition.color;
+    final progressValue = (progress.currentValue / progress.definition.target)
+        .clamp(0, 1)
+        .toDouble();
+    final statusText = unlocked
+        ? _badgeRule(context, progress.definition.id)
+        : _badgeUnlockHint(context, progress);
 
-    final tile = Container(
+    return Container(
+      key: Key('badgeTile_${progress.definition.id}'),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: unlocked ? const Color(0xFFFFFEFF) : const Color(0xFFF5F6F9),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: unlocked ? const Color(0xFFE8EAF1) : const Color(0xFFE2E5EC),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: unlocked
+              ? [
+                  _shiftColor(baseColor, lightnessDelta: 0.31),
+                  Colors.white,
+                ]
+              : [
+                  const Color(0xFFF9FAFD),
+                  _shiftColor(
+                    baseColor,
+                    lightnessDelta: 0.42,
+                    saturationDelta: -0.16,
+                  ).withOpacity(0.28),
+                ],
         ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: unlocked
+              ? baseColor.withOpacity(0.22)
+              : baseColor.withOpacity(0.10),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: unlocked
+                ? baseColor.withOpacity(0.14)
+                : const Color(0x120C1422),
+            blurRadius: unlocked ? 18 : 12,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Stack(
         children: [
+          Positioned(
+            top: -16,
+            right: -8,
+            child: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: baseColor.withOpacity(unlocked ? 0.12 : 0.06),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -24,
+            left: -14,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: baseColor.withOpacity(unlocked ? 0.08 : 0.04),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: unlocked
-                      ? progress.definition.color.withOpacity(0.16)
-                      : const Color(0xFFE9ECF2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child:
-                    Icon(progress.definition.icon, color: iconColor, size: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: unlocked
+                            ? [
+                                _shiftColor(baseColor, lightnessDelta: 0.14),
+                                baseColor,
+                              ]
+                            : [
+                                Colors.white,
+                                _shiftColor(
+                                  baseColor,
+                                  lightnessDelta: 0.36,
+                                  saturationDelta: -0.12,
+                                ),
+                              ],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: baseColor.withOpacity(unlocked ? 0.22 : 0.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      progress.definition.icon,
+                      color:
+                          unlocked ? Colors.white : baseColor.withOpacity(0.72),
+                      size: 20,
+                    ),
+                  ),
+                  const Spacer(),
+                  _BadgeStateChip(
+                    unlocked: unlocked,
+                    accentColor: baseColor,
+                    label: unlocked
+                        ? context.l10n.badgeUnlocked
+                        : '${progress.currentValue}/${progress.definition.target}',
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
-                progress.definition.title,
+                _badgeTitle(context, progress.definition.id),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                  color: titleColor,
+                  fontSize: 14,
+                  height: 1.05,
+                  fontWeight: FontWeight.w900,
+                  color: unlocked
+                      ? const Color(0xFF231A11)
+                      : const Color(0xFF505A6E),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.72),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: baseColor.withOpacity(0.12)),
+                ),
+                child: Text(
+                  _badgeMetricLabel(context, progress.definition.metric),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: baseColor.withOpacity(unlocked ? 0.92 : 0.70),
+                  ),
                 ),
               ),
               const Spacer(),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progressValue),
+                duration: const Duration(milliseconds: 450),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 6,
+                      backgroundColor: baseColor.withOpacity(0.10),
+                      valueColor: AlwaysStoppedAnimation<Color>(baseColor),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 7),
               Text(
-                unlocked ? progress.definition.ruleLabel : progress.unlockHint,
-                maxLines: 2,
+                statusText,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   height: 1.1,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF747B8B),
+                  fontWeight: FontWeight.w700,
+                  color: unlocked
+                      ? const Color(0xFF75563A)
+                      : const Color(0xFF788192),
                 ),
               ),
             ],
           ),
-          if (!unlocked)
-            const Positioned(
-              right: 0,
-              top: 0,
-              child: Icon(
-                Icons.lock_rounded,
-                size: 16,
-                color: Color(0xFF9AA1B0),
-              ),
-            ),
         ],
       ),
     );
-
-    if (unlocked) return tile;
-
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix(<double>[
-        0.2126,
-        0.7152,
-        0.0722,
-        0,
-        0,
-        0.2126,
-        0.7152,
-        0.0722,
-        0,
-        0,
-        0.2126,
-        0.7152,
-        0.0722,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-      ]),
-      child: tile,
-    );
   }
 }
 
-class _FocusTimerSheet extends StatefulWidget {
-  const _FocusTimerSheet();
+class _BadgeStateChip extends StatelessWidget {
+  final bool unlocked;
+  final Color accentColor;
+  final String label;
 
-  @override
-  State<_FocusTimerSheet> createState() => _FocusTimerSheetState();
-}
-
-class _FocusTimerSheetState extends State<_FocusTimerSheet> {
-  Timer? _timer;
-  int _elapsedSeconds = 0;
-  bool _running = false;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _toggleRunning() {
-    if (_running) {
-      _timer?.cancel();
-      setState(() => _running = false);
-      return;
-    }
-
-    setState(() => _running = true);
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() => _elapsedSeconds++);
-    });
-  }
-
-  void _stopAndSave() {
-    _timer?.cancel();
-    setState(() => _running = false);
-
-    final minutes = (_elapsedSeconds / 60).ceil();
-    if (minutes <= 0) {
-      Navigator.of(context).pop();
-      return;
-    }
-
-    Navigator.of(context).pop(minutes);
-  }
-
-  String get _timerLabel {
-    final m = (_elapsedSeconds ~/ 60).toString().padLeft(2, '0');
-    final s = (_elapsedSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
+  const _BadgeStateChip({
+    required this.unlocked,
+    required this.accentColor,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(18, 10, 18, bottomPadding + 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 54,
-              height: 6,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4D8DF),
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Focus Session',
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _timerLabel,
-              style: const TextStyle(
-                fontSize: 46,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1E2332),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    key: const Key('focusTimerToggleButton'),
-                    onPressed: _toggleRunning,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E3550),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text(_running ? 'Pause' : 'Start'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('focusTimerStopButton'),
-                    onPressed: _elapsedSeconds > 0 ? _stopAndSave : null,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF2D3347),
-                      side: const BorderSide(color: Color(0xFFD8DCE8)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: const Text('Stop & Save'),
-                  ),
-                ),
-              ],
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: unlocked
+            ? accentColor.withOpacity(0.12)
+            : Colors.white.withOpacity(0.84),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: accentColor.withOpacity(unlocked ? 0.16 : 0.10),
         ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            unlocked ? Icons.check_circle_rounded : Icons.lock_rounded,
+            size: 12,
+            color: unlocked ? accentColor : const Color(0xFF7C8596),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: unlocked ? accentColor : const Color(0xFF667082),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+String _badgeTitle(BuildContext context, String id) {
+  switch (id) {
+    case 'streak_3':
+      return context.l10n.badgeTitleStreak3;
+    case 'streak_7':
+      return context.l10n.badgeTitleStreak7;
+    case 'streak_14':
+      return context.l10n.badgeTitleStreak14;
+    case 'streak_30':
+      return context.l10n.badgeTitleStreak30;
+    case 'streak_60':
+      return context.l10n.badgeTitleStreak60;
+    case 'streak_100':
+      return context.l10n.badgeTitleStreak100;
+    case 'weekly_1':
+      return context.l10n.badgeTitleWeekly1;
+    case 'weekly_4':
+      return context.l10n.badgeTitleWeekly4;
+    case 'daily_7':
+      return context.l10n.badgeTitleDaily7;
+    case 'daily_30':
+      return context.l10n.badgeTitleDaily30;
+    default:
+      return id;
+  }
+}
+
+String _badgeRule(BuildContext context, String id) {
+  switch (id) {
+    case 'streak_3':
+      return context.l10n.badgeRuleStreak3;
+    case 'streak_7':
+      return context.l10n.badgeRuleStreak7;
+    case 'streak_14':
+      return context.l10n.badgeRuleStreak14;
+    case 'streak_30':
+      return context.l10n.badgeRuleStreak30;
+    case 'streak_60':
+      return context.l10n.badgeRuleStreak60;
+    case 'streak_100':
+      return context.l10n.badgeRuleStreak100;
+    case 'weekly_1':
+      return context.l10n.badgeRuleWeekly1;
+    case 'weekly_4':
+      return context.l10n.badgeRuleWeekly4;
+    case 'daily_7':
+      return context.l10n.badgeRuleDaily7;
+    case 'daily_30':
+      return context.l10n.badgeRuleDaily30;
+    default:
+      return id;
+  }
+}
+
+String _badgeUnlockHint(BuildContext context, BadgeProgress progress) {
+  if (progress.unlocked) return context.l10n.badgeUnlocked;
+  switch (progress.definition.metric) {
+    case BadgeMetric.bestStreak:
+    case BadgeMetric.dailyGoalHit:
+      return context.l10n.badgeDaysToUnlock(progress.remaining);
+    case BadgeMetric.weeklyGoalHit:
+      return context.l10n.badgeWeeksToUnlock(progress.remaining);
+  }
+}
+
+String _badgeMetricLabel(BuildContext context, BadgeMetric metric) {
+  switch (metric) {
+    case BadgeMetric.bestStreak:
+      return context.l10n.streakLabel;
+    case BadgeMetric.weeklyGoalHit:
+      return context.l10n.weeklyGoal;
+    case BadgeMetric.dailyGoalHit:
+      return context.l10n.dailyGoal;
+  }
+}
+
+BadgeProgress? _nextBadgeToUnlock(List<BadgeProgress> badges) {
+  final lockedBadges = badges.where((badge) => !badge.unlocked).toList();
+  if (lockedBadges.isEmpty) return null;
+
+  lockedBadges.sort((a, b) {
+    final ratioA = a.currentValue / a.definition.target;
+    final ratioB = b.currentValue / b.definition.target;
+    final ratioCompare = ratioB.compareTo(ratioA);
+    if (ratioCompare != 0) return ratioCompare;
+    return a.remaining.compareTo(b.remaining);
+  });
+
+  return lockedBadges.first;
+}
+
+Color _shiftColor(
+  Color color, {
+  double lightnessDelta = 0,
+  double saturationDelta = 0,
+}) {
+  final hsl = HSLColor.fromColor(color);
+  return hsl
+      .withLightness((hsl.lightness + lightnessDelta).clamp(0.0, 1.0))
+      .withSaturation((hsl.saturation + saturationDelta).clamp(0.0, 1.0))
+      .toColor();
 }

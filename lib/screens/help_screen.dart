@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
 class HelpScreen extends StatefulWidget {
   const HelpScreen({super.key});
@@ -23,9 +25,9 @@ class _HelpScreenState extends State<HelpScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Get Help',
-          style: TextStyle(
+        title: Text(
+          context.l10n.getHelp,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -43,30 +45,26 @@ class _HelpScreenState extends State<HelpScreen> {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: const Color(0xFFE6E8EE)),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     _FaqTile(
-                      question: 'How do I create a new note?',
-                      answer:
-                          'Use the + button in the bottom dock and choose Create Notes.',
+                      question: context.l10n.faqCreateNoteQuestion,
+                      answer: context.l10n.faqCreateNoteAnswer,
                     ),
-                    Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
+                    const Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
                     _FaqTile(
-                      question: 'How can I restore purchases?',
-                      answer:
-                          'Open Account Status and tap Restore Purchases to sync your plan.',
+                      question: context.l10n.faqRestoreQuestion,
+                      answer: context.l10n.faqRestoreAnswer,
                     ),
-                    Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
+                    const Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
                     _FaqTile(
-                      question: 'Can I change app language?',
-                      answer:
-                          'Yes. Go to Profile > Settings > Change Language and save.',
+                      question: context.l10n.faqChangeLanguageQuestion,
+                      answer: context.l10n.faqChangeLanguageAnswer,
                     ),
-                    Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
+                    const Divider(height: 1, thickness: 1, color: Color(0xFFEDEEF2)),
                     _FaqTile(
-                      question: 'How do I contact support?',
-                      answer:
-                          'Use the Contact Support card below to send us an email.',
+                      question: context.l10n.faqContactSupportQuestion,
+                      answer: context.l10n.faqContactSupportAnswer,
                     ),
                   ],
                 ),
@@ -83,9 +81,9 @@ class _HelpScreenState extends State<HelpScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Contact Support',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.contactSupport,
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF171923),
@@ -103,10 +101,8 @@ class _HelpScreenState extends State<HelpScreen> {
                     SizedBox(
                       height: 46,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Send Email placeholder')),
-                          );
+                        onPressed: () async {
+                          await ExternalActions.openSupportEmail(context);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2F343C),
@@ -116,9 +112,9 @@ class _HelpScreenState extends State<HelpScreen> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Send Email',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        child: Text(
+                          context.l10n.sendEmail,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -137,9 +133,9 @@ class _HelpScreenState extends State<HelpScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Report a bug',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.reportBug,
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF171923),
@@ -151,7 +147,7 @@ class _HelpScreenState extends State<HelpScreen> {
                       minLines: 4,
                       maxLines: 6,
                       decoration: InputDecoration(
-                        hintText: 'Describe what happened...',
+                        hintText: context.l10n.bugDescriptionHint,
                         hintStyle: const TextStyle(color: Color(0xFF9AA0AC)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -169,9 +165,18 @@ class _HelpScreenState extends State<HelpScreen> {
                     SizedBox(
                       height: 46,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Bug report sent')),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          final sent = await ExternalActions.openBugReport(
+                            context,
+                            description: _bugController.text,
+                          );
+                          if (!mounted || !sent) return;
+                          _bugController.clear();
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(context.l10n.bugReportDraftOpened),
+                            ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -182,9 +187,9 @@ class _HelpScreenState extends State<HelpScreen> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Submit',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        child: Text(
+                          context.l10n.submit,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),

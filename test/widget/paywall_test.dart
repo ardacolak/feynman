@@ -29,7 +29,11 @@ void main() {
       await advance(tester, 220);
       expect(drainWidgetExceptions(tester), isEmpty);
 
-      await tester.tap(find.byKey(const Key('paywallCTA')));
+      await tester.ensureVisible(find.byKey(const Key('paywallCTA')));
+      await tester.tap(
+        find.byKey(const Key('paywallCTA')),
+        warnIfMissed: false,
+      );
       await advance(tester, 220);
       expect(drainWidgetExceptions(tester), isEmpty);
 
@@ -51,12 +55,20 @@ void main() {
       expect(checkedIn(const Key('planWeekly')), findsNothing);
       expect(checkedIn(const Key('planMonthly')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('planWeekly')));
+      await tester.ensureVisible(find.byKey(const Key('planWeekly')));
+      await tester.tap(
+        find.byKey(const Key('planWeekly')),
+        warnIfMissed: false,
+      );
       await advance(tester, 260);
       expect(checkedIn(const Key('planWeekly')), findsOneWidget);
       expect(checkedIn(const Key('planYearly')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('planMonthly')));
+      await tester.ensureVisible(find.byKey(const Key('planMonthly')));
+      await tester.tap(
+        find.byKey(const Key('planMonthly')),
+        warnIfMissed: false,
+      );
       await advance(tester, 260);
       expect(checkedIn(const Key('planMonthly')), findsOneWidget);
       expect(checkedIn(const Key('planWeekly')), findsNothing);

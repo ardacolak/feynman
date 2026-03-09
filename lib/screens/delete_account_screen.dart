@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -25,20 +27,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         return AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text('This cannot be undone'),
-          content: const Text(
-            'Your notes, progress, and account data will be permanently removed.',
-          ),
+          title: Text(context.l10n.cannotBeUndone),
+          content: Text(context.l10n.deleteAccountWarning),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Color(0xFFE25E62)),
+              child: Text(
+                context.l10n.delete,
+                style: const TextStyle(color: Color(0xFFE25E62)),
               ),
             ),
           ],
@@ -47,9 +47,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     );
 
     if (!mounted || confirmed != true) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Account deletion requested')),
-    );
+    final sent = await ExternalActions.requestAccountDeletion(context);
+    if (!mounted) return;
+    if (sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.deletionRequestDraftOpened),
+        ),
+      );
+    }
     Navigator.of(context).pop();
   }
 
@@ -60,9 +66,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Delete Account',
-          style: TextStyle(
+        title: Text(
+          context.l10n.deleteAccount,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -83,17 +89,20 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   border: Border.all(color: const Color(0xFFF5C8CB)),
                 ),
                 padding: const EdgeInsets.all(16),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded,
-                            color: Color(0xFFE2686E), size: 30),
-                        SizedBox(width: 10),
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFE2686E),
+                          size: 30,
+                        ),
+                        const SizedBox(width: 10),
                         Text(
-                          'Danger Zone',
-                          style: TextStyle(
+                          context.l10n.dangerZone,
+                          style: const TextStyle(
                             color: Color(0xFFE2686E),
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -101,26 +110,26 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Text(
-                      'Deleting your account will permanently remove:',
-                      style: TextStyle(
+                      context.l10n.deletingRemovesTitle,
+                      style: const TextStyle(
                         color: Color(0xFF5D3A3D),
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(height: 8),
-                    _DangerItem(text: 'All notes and created content'),
-                    _DangerItem(text: 'Learning history and progress'),
-                    _DangerItem(text: 'Subscription and profile preferences'),
+                    const SizedBox(height: 8),
+                    _DangerItem(text: context.l10n.dangerItemNotes),
+                    _DangerItem(text: context.l10n.dangerItemProgress),
+                    _DangerItem(text: context.l10n.dangerItemSubscription),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Type DELETE to continue',
-                style: TextStyle(
+              Text(
+                context.l10n.typeDeleteToContinue,
+                style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF2B2F3C),
@@ -159,9 +168,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Delete Account',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.deleteAccount,
+                    style: const TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -211,5 +220,3 @@ class _DangerItem extends StatelessWidget {
     );
   }
 }
-
-

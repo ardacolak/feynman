@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
@@ -38,9 +40,9 @@ class TermsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Terms of Service',
-          style: TextStyle(
+        title: Text(
+          context.l10n.termsOfService,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -61,12 +63,31 @@ class TermsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Last updated: March 05, 2026',
-                  style: TextStyle(
+                Text(
+                  context.l10n.lastUpdated('March 05, 2026'),
+                  style: const TextStyle(
                     fontSize: 13.8,
                     color: Color(0xFF798091),
                     fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF7F8FC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE1E5EF)),
+                  ),
+                  child: Text(
+                    context.l10n.englishOnlyNotice,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.35,
+                      color: Color(0xFF55607A),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -111,10 +132,8 @@ class TermsScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 48,
                   child: OutlinedButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Open in browser placeholder')),
-                      );
+                    onPressed: () async {
+                      await ExternalActions.openTerms(context);
                     },
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFD9DDE8)),
@@ -122,9 +141,9 @@ class TermsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Open in browser',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.openInBrowser,
+                      style: const TextStyle(
                         color: Color(0xFF2F3442),
                         fontWeight: FontWeight.w700,
                       ),

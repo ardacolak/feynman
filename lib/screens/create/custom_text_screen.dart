@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/create/generation_service.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_gate.dart';
 
 class CustomTextScreen extends StatefulWidget {
   const CustomTextScreen({super.key});
@@ -32,21 +37,36 @@ class _CustomTextScreenState extends State<CustomTextScreen> {
     final text = _controller.text.trim();
     if (text.length < _minLength) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter at least 20 characters'),
+        SnackBar(
+          content: Text(
+            context.l10n.atLeastCharactersError(_minLength, text.length),
+          ),
         ),
       );
       return;
     }
+    final allowed = await ensureGenerationAccess(
+      context,
+      GenerationInputType.text,
+    );
+    if (!allowed || !mounted) return;
 
+    final result = await GenerationService.instance.generate(
+      GenerationRequest(
+        inputType: GenerationInputType.text,
+        sourceLabel: context.l10n.customText,
+        outputLanguage: 'auto',
+        text: text,
+      ),
+    );
+    await GenerationAccessService.instance.recordSuccessfulGeneration(
+      GenerationInputType.text,
+    );
     await ProgressTracker.addStudyMinutes(3, source: 'custom_text_generate');
     if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GenerateResultScreen(
-          source: 'Custom text',
-          seedText: text,
-        ),
+        builder: (_) => GenerateResultScreen(result: result),
       ),
     );
   }
@@ -55,7 +75,7 @@ class _CustomTextScreenState extends State<CustomTextScreen> {
   Widget build(BuildContext context) {
     final canGenerate = _controller.text.trim().length >= _minLength;
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom text')),
+      appBar: AppBar(title: Text(context.l10n.customText)),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -67,7 +87,7 @@ class _CustomTextScreenState extends State<CustomTextScreen> {
                 maxLines: null,
                 expands: true,
                 decoration: InputDecoration(
-                  hintText: 'Enter your custom text here...',
+                  hintText: context.l10n.typeOrPasteTextHere,
                   filled: true,
                   fillColor: const Color(0xFFF5FBF5),
                   border: OutlineInputBorder(
@@ -80,7 +100,7 @@ class _CustomTextScreenState extends State<CustomTextScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                '$_count characters',
+                context.l10n.characterCount(_count),
                 style: const TextStyle(
                   color: Color(0xFF667085),
                   fontWeight: FontWeight.w600,
@@ -93,7 +113,7 @@ class _CustomTextScreenState extends State<CustomTextScreen> {
               child: ElevatedButton(
                 key: const Key('customGenerateButton'),
                 onPressed: canGenerate ? _generate : null,
-                child: const Text('Generate Topic'),
+                child: Text(context.l10n.generateTopic),
               ),
             ),
           ],

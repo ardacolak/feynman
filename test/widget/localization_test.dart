@@ -16,10 +16,11 @@ void main() {
       await LocaleController.instance.setLanguage('en');
     });
 
-    testWidgets('default language is English on first launch', (tester) async {
-      await pumpCloneApp(tester, languageCode: 'en');
+    testWidgets('Turkish locale renders localized home strings',
+        (tester) async {
+      await pumpCloneApp(tester, languageCode: 'tr');
       expect(
-        find.text(AppStrings.tr('back_to_school', locale: const Locale('en'))),
+        find.text(AppStrings.tr('back_to_school', locale: const Locale('tr'))),
         findsOneWidget,
       );
     });
@@ -35,36 +36,36 @@ void main() {
       expect(selectedCheck, findsOneWidget);
     });
 
-    testWidgets('selecting Spanish updates localized home strings',
+    testWidgets('selecting Turkish updates localized home strings',
         (tester) async {
       await pumpRoute(tester, const ChangeLanguageScreen());
-      await tester.tap(find.byKey(const Key('lang_es')));
+      await tester.tap(find.byKey(const Key('lang_tr')));
       await advance(tester, 260);
 
       await pumpCloneApp(tester, languageCode: LocaleController.instance.code);
-      expect(LocaleController.instance.code, 'es');
+      expect(LocaleController.instance.code, 'tr');
       expect(
-        find.text(AppStrings.tr('back_to_school', locale: const Locale('es'))),
+        find.text(AppStrings.tr('back_to_school', locale: const Locale('tr'))),
         findsOneWidget,
       );
     });
 
     testWidgets('selection persists across app restart simulation',
         (tester) async {
-      await LocaleController.instance.setLanguage('es');
+      await LocaleController.instance.setLanguage('tr');
       await pumpCloneApp(tester, languageCode: LocaleController.instance.code);
-      expect(LocaleController.instance.code, 'es');
+      expect(LocaleController.instance.code, 'tr');
       expect(
-        find.text(AppStrings.tr('back_to_school', locale: const Locale('es'))),
+        find.text(AppStrings.tr('back_to_school', locale: const Locale('tr'))),
         findsOneWidget,
       );
 
       await tester.pumpWidget(const SizedBox.shrink());
       await advance(tester, 120);
       await pumpCloneApp(tester, languageCode: LocaleController.instance.code);
-      expect(LocaleController.instance.code, 'es');
+      expect(LocaleController.instance.code, 'tr');
       expect(
-        find.text(AppStrings.tr('back_to_school', locale: const Locale('es'))),
+        find.text(AppStrings.tr('back_to_school', locale: const Locale('tr'))),
         findsOneWidget,
       );
     });
@@ -88,6 +89,7 @@ void main() {
 
       for (final key in const [
         Key('lang_en'),
+        Key('lang_tr'),
         Key('lang_es'),
         Key('lang_zh'),
         Key('lang_ar'),

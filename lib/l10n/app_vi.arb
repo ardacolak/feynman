@@ -1,0 +1,817 @@
+{
+  "@@locale": "vi",
+  "premium": "Premium",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "startLearning": "Bắt đầu\nHọc",
+  "appTaglineTitle": "\"Kỹ thuật Feynman\"",
+  "appTaglineSubtitle": "\"Giải thích mọi thứ như thể tôi 5 tuổi\"",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyGoalRemainingDaysMessage": "Hãy học thêm {count} ngày trong tuần này để đạt mục tiêu.",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "streakExtendedHours": "Bạn đã nối dài chuỗi ngày với {count} giờ còn lại trong hôm nay. Làm tốt lắm!",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "Hôm nay còn {count} giờ.",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "Học thêm {count} phút hôm nay để giữ chuỗi ngày của bạn.",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "Thêm {count} phút để tiếp tục.",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "Bắt đầu hôm nay để giữ chuỗi {count} ngày của bạn.",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumActiveLabel": "Premium đang hoạt động",
+  "previewPremium": "Xem trước Premium",
+  "startPremium": "Bắt đầu Premium",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "weeklyPlanTitle": "Hằng tuần",
+  "weeklyPlanSubtitle": "Quyền truy cập linh hoạt cho giai đoạn ôn thi cao điểm",
+  "yearlyPlanTitle": "Hằng năm",
+  "yearlyPlanSubtitle": "Giá trị tốt nhất cho việc học đều đặn mỗi ngày",
+  "monthlyPlanTitle": "Hằng tháng",
+  "monthlyPlanSubtitle": "Lựa chọn cân bằng cho các chu kỳ học ngắn hơn",
+  "previewOnly": "Chỉ xem trước",
+  "bestOffer": "ƯU ĐÃI TỐT NHẤT",
+  "popular": "PHỔ BIẾN",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "premiumActiveUntilLabel": "Premium hoạt động đến {date}",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premium đang hoạt động. Tất cả chế độ tạo đã được mở khóa.",
+  "freePlanGenerationSummary": "Gói miễn phí bao gồm {limit} lần tạo ghi chú từ văn bản/hình ảnh mỗi ngày. Tạo từ âm thanh, YouTube và PDF cần Premium.",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "Tài khoản này có thể tạo ghi chú không giới hạn.",
+  "generationPremiumTitle": "{label} là tính năng Premium",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} chỉ có trên Premium. Nâng cấp để mở khóa tạo ghi chú từ PDF, YouTube và âm thanh.",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "Đã đạt giới hạn miễn phí hằng ngày",
+  "dailyFreeLimitReachedMessage": "Gói miễn phí bao gồm 2 lần tạo ghi chú từ văn bản/hình ảnh mỗi ngày. Nâng cấp để tiếp tục không giới hạn.",
+  "generationAvailableTitle": "Có thể tạo",
+  "generationAvailableMessage": "Gói miễn phí còn {count} lần tạo văn bản/hình ảnh hôm nay.",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "Gói miễn phí: còn {remaining}/{limit} lần tạo văn bản/hình ảnh hôm nay.",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "Tạo ghi chú/Trò chơi/Học tập",
+  "premiumBadge": "PREMIUM",
+  "recordAudio": "Ghi âm",
+  "recordAudioSubtitle": "Tạo ghi chú từ bất kỳ bản ghi âm nào",
+  "uploadAudio": "Tải lên âm thanh",
+  "uploadAudioSubtitle": "Tải tệp âm thanh lên để tạo chủ đề",
+  "captureTextOrImage": "Chụp văn bản hoặc hình ảnh",
+  "captureTextOrImageSubtitle": "Chụp bất kỳ nội dung nào để tạo chủ đề",
+  "youtubeVideo": "Video YouTube",
+  "youtubeSubtitle": "Nhập liên kết video YouTube để tạo chủ đề",
+  "pdfBookOrDocument": "Sách hoặc tài liệu PDF",
+  "pdfSubtitle": "Tải tài liệu PDF lên để tạo chủ đề",
+  "customText": "Văn bản tùy chỉnh",
+  "customTextSubtitle": "Nhập văn bản tùy chỉnh để tạo chủ đề",
+  "topicGenerateLanguage": "Ngôn ngữ tạo chủ đề",
+  "autoDetectLanguage": "Tự động phát hiện",
+  "generateTopic": "Tạo chủ đề",
+  "generating": "Đang tạo...",
+  "generatingNotes": "Đang tạo ghi chú...",
+  "generatedTopic": "Chủ đề đã tạo",
+  "sourceMetadata": "Siêu dữ liệu nguồn",
+  "sourceReferences": "Tài liệu tham chiếu nguồn",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "Nhấn để tải PDF lên",
+  "supportedPdfFormats": "(Định dạng hỗ trợ: pdf, tối đa 30MB)",
+  "pressToUploadAudio": "Nhấn để tải âm thanh lên",
+  "supportedAudioFormats": "(Định dạng hỗ trợ: mp3, wav, m4a, ogg, flac)",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "uploadAudioStatusIdle": "Tải tệp âm thanh lên để chuyển thành ghi chú.",
+  "audioSelectedReady": "Đã chọn tệp âm thanh. Sẵn sàng chuyển lời.",
+  "downloadingSpeechModel": "Đang tải mô hình giọng nói trên thiết bị...",
+  "transcribingAudioOnDevice": "Đang chuyển âm thanh thành văn bản trên thiết bị này...",
+  "transcriptionReady": "Bản chép lời đã sẵn sàng.",
+  "transcribingAudio": "Đang chuyển âm thanh thành văn bản...",
+  "generateFromYoutube": "Tạo từ YouTube",
+  "youtubeDescription": "Dán URL bài giảng, hướng dẫn hoặc video ngắn và tạo bản tóm tắt sẵn sàng thành ghi chú.",
+  "enterYoutubeUrl": "Nhập URL YouTube",
+  "openYoutubeApp": "Mở ứng dụng YouTube",
+  "transcriptUnavailableForVideo": "Video này chưa có bản chép lời.",
+  "videoAnalysisFailed": "Phân tích video thất bại. Vui lòng thử lại.",
+  "analyzingVideo": "Đang phân tích video...",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "Cập nhật lần cuối: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "dayCountLabel": "{count} ngày",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count} phút",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count} ký tự",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordTapMicToStart": "Nhấn micro để bắt đầu ghi âm",
+  "speechRecognitionUnavailableDevice": "Nhận dạng giọng nói không khả dụng trên thiết bị này.",
+  "microphoneAccessInitFailed": "Không thể khởi tạo quyền truy cập micro.",
+  "speechRecognitionUnavailable": "Nhận dạng giọng nói không khả dụng.",
+  "transcriptReadyToGenerate": "Bản chép lời đã sẵn sàng để tạo.",
+  "couldNotStartSpeechRecognition": "Không thể bắt đầu nhận dạng giọng nói.",
+  "recordSpeechFirst": "Hãy ghi âm giọng nói trước để chúng tôi có thể chép lời.",
+  "noteGenerationFailed": "Tạo ghi chú thất bại. Vui lòng thử lại.",
+  "generateNote": "Tạo ghi chú",
+  "imageCapturedNoOcr": "Đã chụp hình. OCR chưa phát hiện được văn bản.",
+  "imageCapturedExtracted": "Đã chụp hình và trích xuất văn bản thành công.",
+  "noTextDetectedManualEntry": "Không phát hiện văn bản. Bạn có thể nhập hoặc dán văn bản thủ công.",
+  "textExtractedFromImage": "Đã trích xuất văn bản từ hình ảnh.",
+  "imageCaptureFailed": "Chụp ảnh hoặc OCR thất bại. Vui lòng thử lại.",
+  "captureOrEnterTextFirst": "Hãy chụp hình hoặc nhập văn bản trước",
+  "captureImage": "Chụp ảnh",
+  "capturedImage": "Ảnh đã chụp",
+  "pdfSelected": "Đã chọn PDF",
+  "choosePdfFirst": "Vui lòng chọn PDF trước",
+  "choosePdf": "Chọn PDF",
+  "noPdfSelected": "Chưa chọn PDF",
+  "estimatedPages": "Số trang ước tính: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "Đã nắm vững",
+  "masteryOnTrack": "Đúng tiến độ",
+  "masteryInProgress": "Đang tiến triển",
+  "masteryNeedsFocus": "Cần tập trung thêm",
+  "topicOverdueCardsSlowingRetention": "{count} thẻ quá hạn đang làm chậm khả năng ghi nhớ.",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "Động lực tăng {points} điểm trong tuần qua.",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "Mức độ thành thạo giảm {points} điểm trong tuần này.",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "Hôm nay có {count} thẻ đến hạn. Hãy giữ chuỗi ngày tiếp tục.",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "Điểm quiz trung bình {quiz}% và mức nhớ lại {recall}%.",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "Điểm quiz trung bình {score}% trong các lần gần đây.",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "Tỷ lệ nhớ lại {recall}% với mức độ thành thạo {mastery}%.",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "Chủ đề mới. Hãy xây vòng ôn tập đầu tiên.",
+  "insightUnlockAfterFirstSession": "Thông tin chi tiết sẽ mở khóa sau buổi học đầu tiên.",
+  "insightBestDayAverage": "Trung bình {minutes} phút khi bạn học vào {day}.",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "Bạn học đều đặn nhất vào {day}.",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "Bạn ghi nhận {minutes} phút trong khung giờ hiệu quả nhất.",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "Phần lớn hoạt động học tập của bạn diễn ra trong khung giờ này.",
+  "insightStrongestTopicNoOverdue": "Mức độ thành thạo {mastery}% và không có thẻ quá hạn.",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "Mức độ thành thạo {mastery}%, nhưng vẫn còn {count} thẻ quá hạn.",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "Duy trì đều đặn",
+  "insightNoUrgentReviewPressure": "Hiện không có áp lực ôn tập khẩn cấp.",
+  "insightFocusOverdueBlocking": "{count} thẻ quá hạn đang cản trở khả năng ghi nhớ.",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "{count} thẻ đến hạn và mức độ thành thạo là {mastery}%.",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowLateNight": "Đêm muộn",
+  "badgeDaysToUnlock": "Còn {count} ngày để mở khóa",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "Còn {count} tuần để mở khóa",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "Chuỗi 3 ngày",
+  "badgeRuleStreak3": "Đạt chuỗi 3 ngày",
+  "badgeTitleStreak7": "Chuỗi 7 ngày",
+  "badgeRuleStreak7": "Đạt chuỗi 7 ngày",
+  "badgeTitleStreak14": "Chuỗi 14 ngày",
+  "badgeRuleStreak14": "Đạt chuỗi 14 ngày",
+  "badgeTitleStreak30": "Chuỗi 30 ngày",
+  "badgeRuleStreak30": "Đạt chuỗi 30 ngày",
+  "badgeTitleStreak60": "Chuỗi 60 ngày",
+  "badgeRuleStreak60": "Đạt chuỗi 60 ngày",
+  "badgeTitleStreak100": "Chuỗi 100 ngày",
+  "badgeRuleStreak100": "Đạt chuỗi 100 ngày",
+  "badgeTitleWeekly1": "Người chiến thắng tuần",
+  "badgeRuleWeekly1": "Đạt mục tiêu tuần một lần",
+  "badgeTitleWeekly4": "Đà trong tháng",
+  "badgeRuleWeekly4": "Đạt mục tiêu tuần trong 4 tuần",
+  "badgeTitleDaily7": "Mỗi ngày 7",
+  "badgeRuleDaily7": "Đạt mục tiêu hằng ngày 7 lần",
+  "badgeTitleDaily30": "Mỗi ngày 30",
+  "badgeRuleDaily30": "Đạt mục tiêu hằng ngày 30 lần",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "back": "Quay lại",
+  "cancel": "Hủy bỏ",
+  "close": "Đóng",
+  "restore": "Khôi phục",
+  "undo": "Hoàn tác",
+  "save": "Cứu",
+  "start": "Bắt đầu",
+  "pause": "Tạm dừng",
+  "review": "Ôn tập",
+  "today": "Hôm nay",
+  "overdue": "Quá hạn",
+  "free": "Miễn phí",
+  "connected": "Đã kết nối",
+  "englishOnlyNotice": "Văn bản pháp lý này hiện chỉ có sẵn bằng tiếng Anh.",
+  "openInBrowser": "Mở trong trình duyệt",
+  "hiName": "Xin chào, {name}!",
+  "guestUser": "Người dùng khách",
+  "backToSchool": "Trở lại trường học",
+  "sale50Off": "Giảm giá 50%",
+  "getNow": "Nhận ngay",
+  "createNotes": "Tạo ghi chú",
+  "createNotesDescription": "Tạo ghi chú, câu đố, thẻ ghi nhớ và nhiều thứ khác để giúp bạn học nhanh hơn.",
+  "createQuiz": "Tạo câu đố",
+  "createQuizStarted": "Đã bắt đầu tạo bài kiểm tra",
+  "backToHome": "Quay lại trang chủ",
+  "myLibrary": "Thư viện của tôi",
+  "allNotes": "Tất cả ghi chú",
+  "settings": "Cài đặt",
+  "changeLanguage": "Thay đổi ngôn ngữ",
+  "changeLanguageHelper": "Thay đổi ngôn ngữ được sử dụng trong ứng dụng",
+  "homeTab": "Trang chủ",
+  "libraryTab": "Thư viện",
+  "progressTab": "Tiến triển",
+  "profileTab": "Hồ sơ",
+  "welcomeTo": "Chào mừng đến với",
+  "signInWithGoogle": "Đăng nhập bằng Google",
+  "skipForNow": "Bỏ qua bây giờ",
+  "accountSecure": "Tài khoản của bạn được an toàn",
+  "byContinuingAgree": "Bằng cách tiếp tục, bạn đồng ý với chúng tôi",
+  "andWord": "Và",
+  "googleSignInCancelled": "Đăng nhập bằng Google đã bị hủy.",
+  "googleSignInFailed": "Đăng nhập bằng Google không thành công: {error}",
+  "googleSignOutFailed": "Đăng xuất không thành công. Vui lòng thử lại.",
+  "connecting": "Đang kết nối...",
+  "syncYourProfileHint": "Đăng nhập bằng Google để đồng bộ hóa hồ sơ của bạn",
+  "logoutQuestion": "Đăng xuất?",
+  "logoutPrompt": "Bạn sẽ cần phải đăng nhập lại.",
+  "logout": "Đăng xuất",
+  "joinDateUnavailable": "Ngày tham gia không có sẵn",
+  "joinedOn": "Đã tham gia {date}",
+  "firebaseConfigHint": "Firebase chưa được định cấu hình. Thêm google-services.json vào android/app.",
+  "accountStatus": "Trạng thái tài khoản",
+  "version": "Phiên bản",
+  "goalsAndStreak": "Bàn thắng & chuỗi trận",
+  "rateFeynmanAi": "Đánh giá Feynman AI 5 sao",
+  "shareFeynmanAi": "Chia sẻ Feynman AI",
+  "getHelp": "Nhận trợ giúp",
+  "privacyPolicy": "Chính sách bảo mật",
+  "termsOfService": "Điều khoản dịch vụ",
+  "superDangerZone": "Khu vực siêu nguy hiểm",
+  "deleteAccount": "Xóa tài khoản",
+  "searchNotesHint": "Tìm kiếm ghi chú, tóm tắt hoặc nguồn...",
+  "deletedNoteSnackbar": "\"{title}\" đã xóa",
+  "noMatchesFound": "Không tìm thấy kết quả phù hợp",
+  "noNotesYet": "Chưa có ghi chú nào",
+  "differentKeywordForQuery": "Hãy thử từ khóa khác cho \"{query}\".",
+  "createNotesFromPlusHint": "Tạo ghi chú từ nút + để xem chúng ở đây.",
+  "note": "Ghi chú",
+  "backToLibrary": "Quay lại Thư viện",
+  "notePreviewPlaceholder": "Đây là khu vực xem trước ghi chú của bạn. Tiếp theo, bạn có thể kết nối màn hình này với mô hình nội dung được tạo của mình.",
+  "progressTitle": "Tiến triển",
+  "last7Days": "7 ngày qua",
+  "streakLabel": "Vệt",
+  "studyTimeLabel": "Thời gian học",
+  "notesCreatedLabel": "Ghi chú đã tạo",
+  "avgQuizScoreLabel": "Điểm kiểm tra trung bình",
+  "metricTime": "Thời gian",
+  "metricNotes": "Ghi chú",
+  "metricQuizzes": "Câu đố",
+  "metricFlashcards": "Thẻ ghi nhớ",
+  "metricStudyTimeLegend": "Thời gian học",
+  "metricNotesLegend": "Đã tạo ghi chú",
+  "metricQuizzesLegend": "Câu đố đã hoàn thành",
+  "metricFlashcardsLegend": "Flashcards đã được xem xét",
+  "totalMetric": "Tổng cộng: {total} {unit}",
+  "weeklyActivity": "Hoạt động hàng tuần",
+  "less": "Ít hơn",
+  "more": "Hơn",
+  "topics": "chủ đề",
+  "topicsEmpty": "Các chủ đề hàng đầu xuất hiện sau khi bạn tạo ghi chú và hoàn thành một số bài đánh giá.",
+  "todaysReview": "Bài đánh giá hôm nay",
+  "allCaughtUpToday": "Tất cả đã bắt kịp cho ngày hôm nay. Làm tốt lắm!",
+  "insights": "Thông tin chi tiết",
+  "insightsEmpty": "Thông tin chi tiết sẽ cập nhật sau khi bạn tạo ghi chú, làm bài kiểm tra và xem lại thẻ.",
+  "dayStreak": "vệt ngày",
+  "openStreakDetails": "Chi tiết vệt mở",
+  "quickAddMinutes": "Thêm phút nhanh chóng",
+  "todaySection": "Hôm nay",
+  "weeklyGoal": "Mục tiêu hàng tuần",
+  "activeDays": "Ngày hoạt động",
+  "weeklyTarget": "Mục tiêu hàng tuần",
+  "weeklyGoalCompletedMessage": "Mục tiêu hàng tuần đã hoàn thành. Tiếp tục xếp chồng ngày hoạt động.",
+  "goalSettings": "Cài đặt mục tiêu",
+  "dailyGoal": "Mục tiêu hàng ngày",
+  "weeklyGoalSetting": "Mục tiêu hàng tuần",
+  "saveGoals": "Lưu mục tiêu",
+  "badges": "Huy hiệu",
+  "reminder": "Lời nhắc nhở",
+  "reminderTime": "Thời gian nhắc nhở: {time}",
+  "keepYourStreakAlive": "Hoàn thành mục tiêu ngày hôm nay để duy trì chuỗi thành tích của bạn.",
+  "startStudySession": "Bắt đầu buổi học",
+  "addMinutes": "Thêm phút",
+  "bestStreak": "Chuỗi tốt nhất",
+  "focusSession": "Phiên tập trung",
+  "stopAndSave": "Dừng & Lưu",
+  "streakStartNewMessage": "Hãy hoàn thành mục tiêu của bạn ngay hôm nay để bắt đầu một chuỗi mới.",
+  "todayMinutesGoal": "{today} / {goal} phút",
+  "dailyProgressToday": "{today} / {goal} phút hôm nay",
+  "restoringPurchases": "Khôi phục giao dịch mua",
+  "processingPurchase": "Xử lý mua hàng",
+  "loadingOffers": "Đang tải ưu đãi",
+  "selectedOfferPreference": "Tùy chọn ưu đãi đã chọn: {label}",
+  "billingIntegrationStatus": "Tích hợp thanh toán: {label}",
+  "subscriptionStatusTitle": "Trạng thái đăng ký",
+  "activeProductLabel": "Sản phẩm đang hoạt động: {id}",
+  "paywallIssueLabel": "Sự cố về tường phí: {issue}",
+  "billingPreviewModeMessage": "Chế độ xem trước thích ứng đang hoạt động. Thêm ADAPTY_PUBLIC_SDK_KEY để chuyển màn hình này sang mua hàng tại cửa hàng trực tiếp.",
+  "billingLoadingMessage": "Thích ứng được kết nối. Sản phẩm của cửa hàng đang tải cho vị trí này.",
+  "billingErrorMessage": "Adapty đã được kết nối nhưng vị trí tường phí không thể tải. Giữ màn hình này ở chế độ xem trước cho đến khi cấu hình trang tổng quan được sửa.",
+  "billingReadyMessage": "Thích ứng được kết nối. Giá, quy trình mua hàng và khôi phục hiện sử dụng các sản phẩm của cửa hàng từ vị trí hiện tại.",
+  "purchasesRestored": "Đã khôi phục giao dịch mua thành công.",
+  "noActivePurchasesToRestore": "Không tìm thấy hoạt động mua hàng nào để khôi phục.",
+  "purchaseCancelled": "Giao dịch mua đã bị hủy.",
+  "purchasePending": "Việc mua hàng đang chờ xác nhận.",
+  "premiumAccessUpdated": "Đã cập nhật thành công quyền truy cập cao cấp.",
+  "purchaseFailed": "Mua hàng không thành công: {error}",
+  "restoreFailed": "Khôi phục không thành công: {error}",
+  "adaptyNotConfigured": "Tính thích ứng chưa được định cấu hình",
+  "adaptyConnectedPaywallUnavailable": "Đã kết nối thích ứng, không có tường phí",
+  "syncingStoreProducts": "Đồng bộ hóa sản phẩm cửa hàng",
+  "adaptyConnected": "Đã kết nối thích ứng",
+  "adaptyConnectedNoProducts": "Đã kết nối thích ứng, không có sản phẩm nào được tải",
+  "pricingNotOpenedYet": "Giá chưa được mở",
+  "lastCheckoutVisitLabel": "Lần thanh toán cuối cùng: {value}",
+  "noRestoreRequestYet": "Chưa có yêu cầu khôi phục nào được gửi",
+  "lastRestoreRequestLabel": "Yêu cầu khôi phục lần cuối: {value}",
+  "noPremiumEntitlement": "Không có quyền hưởng phí bảo hiểm đang hoạt động",
+  "keyPoints": "Điểm mấu chốt",
+  "clipboardEmpty": "Bảng tạm trống",
+  "pasteText": "Dán văn bản",
+  "enterYourText": "Nhập văn bản của bạn",
+  "typeOrPasteTextHere": "Nhập hoặc dán văn bản của bạn vào đây...",
+  "atLeastCharactersError": "Vui lòng nhập ít nhất {min} ký tự ({current}/{min})",
+  "changeFile": "Thay đổi tập tin",
+  "validPdfFileError": "Vui lòng chọn một tệp PDF hợp lệ",
+  "pdfTooLargeError": "PDF phải có dung lượng 30MB hoặc nhỏ hơn",
+  "uploading": "Đang tải lên...",
+  "audioUploaded": "Đã tải lên âm thanh",
+  "preview": "Xem trước",
+  "durationLabel": "Thời lượng: {value}",
+  "transcriptionTitle": "Phiên âm",
+  "widgetTestAudioSelected": "Đã chọn âm thanh kiểm tra widget.",
+  "audioUploadFailed": "Tải lên âm thanh không thành công. Vui lòng thử lại.",
+  "pasteLink": "Dán liên kết",
+  "validYoutubeUrlError": "Vui lòng nhập URL YouTube hợp lệ",
+  "relativeJustNow": "ngay bây giờ",
+  "relativeMinutesAgo": "{count} phút trước",
+  "relativeHoursAgo": "{count} giờ trước",
+  "relativeOneDayAgo": "1 ngày trước",
+  "relativeDaysAgo": "{count} ngày trước",
+  "daysShortUnit": "ng",
+  "minutesShortUnit": "tôi",
+  "notesUnit": "ghi chú",
+  "quizzesUnit": "câu đố",
+  "cardsUnit": "thẻ",
+  "notNow": "Không phải bây giờ",
+  "viewPremium": "Xem cao cấp",
+  "listening": "Đang nghe...",
+  "recording": "Đang ghi...",
+  "recordingStoppedNoSpeech": "Đã dừng ghi. Chưa phát hiện thấy giọng nói nào.",
+  "liveTranscriptPlaceholder": "Bản ghi trực tiếp sẽ xuất hiện ở đây trong khi bạn nói.",
+  "widgetTestFallbackImageCaptured": "Đã chụp được hình ảnh dự phòng kiểm tra tiện ích.",
+  "widgetTestImageCaptured": "Đã chụp ảnh thử nghiệm widget",
+  "sampleTextPasted": "Đã dán văn bản mẫu",
+  "scanning": "Đang quét...",
+  "pasteOrTypeTextHere": "Dán hoặc nhập văn bản vào đây...",
+  "insightStartHere": "Bắt đầu ở đây",
+  "insightCreateFirstNote": "Tạo ghi chú đầu tiên của bạn",
+  "insightBestDay": "Ngày tốt nhất",
+  "insightPeakTime": "Giờ cao điểm",
+  "insightStrongestTopic": "Chủ đề mạnh nhất",
+  "insightFocusNext": "Tập trung tiếp theo",
+  "timeWindowMorning": "Buổi sáng",
+  "timeWindowAfternoon": "Buổi chiều",
+  "timeWindowEvening": "Buổi tối",
+  "badgeUnlocked": "Đã mở khóa",
+  "storeProductManagedByAdapty": "Lưu trữ sản phẩm được quản lý bởi vị trí Thích ứng",
+  "adaptyConfigurePurchasesMessage": "Thích ứng không được cấu hình. Vượt qua ADAPTY_PUBLIC_SDK_KEY để cho phép mua hàng.",
+  "offerUnavailableMessage": "Ưu đãi này không có sẵn trong Adapty cho ứng dụng hiện tại.",
+  "adaptyConfigureRestoreMessage": "Thích ứng không được cấu hình. Vượt qua ADAPTY_PUBLIC_SDK_KEY để kích hoạt khôi phục.",
+  "oneTimePurchase": "Mua một lần",
+  "renewsEvery": "Gia hạn mỗi {period}",
+  "freeTrialLabel": "Dùng thử miễn phí: {periods} {period}",
+  "freeTrialAvailable": "Có sẵn bản dùng thử miễn phí",
+  "introOfferFrom": "Ưu đãi giới thiệu từ {price}",
+  "introOfferAvailable": "Ưu đãi giới thiệu có sẵn",
+  "specialOfferAvailable": "Ưu đãi đặc biệt có sẵn",
+  "periodDay": "ngày",
+  "periodWeek": "tuần",
+  "periodMonth": "tháng",
+  "periodYear": "năm",
+  "periodOther": "Giai đoạn",
+  "currentPlan": "Gói hiện tại",
+  "billingStatus": "Trạng thái thanh toán",
+  "selectedOffer": "Ưu đãi đã chọn",
+  "checkout": "Thanh toán",
+  "storeSync": "Đồng bộ hóa cửa hàng",
+  "product": "Sản phẩm",
+  "profileId": "Mã hồ sơ",
+  "customerId": "Mã khách hàng",
+  "currentProductValue": "Giá trị sản phẩm hiện tại",
+  "accountBenefitGeneration": "Tạo ghi chú từ các nguồn văn bản, PDF, hình ảnh, âm thanh và YouTube",
+  "accountBenefitReview": "Ôn tập bằng thẻ ghi chú, câu đố và hàng lặp lại cách đều nhau",
+  "accountBenefitProgress": "Theo dõi hoạt động học tập, chuỗi và tiến độ chủ đề",
+  "accountBenefitOrganize": "Sắp xếp ghi chú vào các thư mục và chỉnh sửa chúng sau này",
+  "openPremiumPlans": "Gói cao cấp mở",
+  "restorePurchasesCta": "Khôi phục mua hàng",
+  "faqCreateNoteQuestion": "Làm cách nào để tạo ghi chú mới?",
+  "faqCreateNoteAnswer": "Sử dụng nút + ở thanh công cụ dưới cùng và chọn Tạo ghi chú.",
+  "faqRestoreQuestion": "Làm cách nào tôi có thể khôi phục giao dịch mua hàng?",
+  "faqRestoreAnswer": "Mở Trạng thái tài khoản và nhấn Khôi phục giao dịch mua để đồng bộ hóa gói của bạn.",
+  "faqChangeLanguageQuestion": "Tôi có thể thay đổi ngôn ngữ ứng dụng không?",
+  "faqChangeLanguageAnswer": "Đúng. Đi tới Hồ sơ > Cài đặt > Thay đổi ngôn ngữ và lưu.",
+  "faqContactSupportQuestion": "Làm cách nào để liên hệ với bộ phận hỗ trợ?",
+  "faqContactSupportAnswer": "Sử dụng thẻ Liên hệ Hỗ trợ bên dưới để gửi email cho chúng tôi.",
+  "contactSupport": "Liên hệ hỗ trợ",
+  "sendEmail": "Gửi email",
+  "reportBug": "Báo cáo lỗi",
+  "bugDescriptionHint": "Hãy mô tả những gì đã xảy ra...",
+  "bugReportDraftOpened": "Đã mở bản nháp báo cáo lỗi",
+  "submit": "Nộp",
+  "shareAppDescription": "Học nhanh hơn với các ghi chú, câu đố và công cụ học tập được hỗ trợ bởi AI.",
+  "linkCopied": "Đã sao chép liên kết",
+  "copyLink": "Sao chép liên kết",
+  "share": "Chia sẻ",
+  "rateExperienceQuestion": "Trải nghiệm của bạn thế nào?",
+  "rateExperienceHelper": "Đánh giá của bạn giúp chúng tôi cải thiện và tiếp cận nhiều sinh viên hơn.",
+  "tapToRate": "Nhấn để xếp hạng",
+  "ratingSelected": "{rating} / 5 đã chọn",
+  "rateOnStore": "Đánh giá trên cửa hàng",
+  "sendFeedback": "Gửi phản hồi",
+  "feedbackSubject": "Phản hồi AI của Feynman ({rating})",
+  "feedbackBody": "Tôi muốn chia sẻ phản hồi về Feynman AI.",
+  "cannotBeUndone": "Việc này không thể hoàn tác được",
+  "deleteAccountWarning": "Ghi chú, tiến trình và dữ liệu tài khoản của bạn sẽ bị xóa vĩnh viễn.",
+  "delete": "Xóa bỏ",
+  "deletionRequestDraftOpened": "Đã mở bản nháp email yêu cầu xóa",
+  "dangerZone": "Vùng nguy hiểm",
+  "deletingRemovesTitle": "Xóa tài khoản của bạn sẽ xóa vĩnh viễn:",
+  "dangerItemNotes": "Tất cả ghi chú và nội dung được tạo",
+  "dangerItemProgress": "Lịch sử học tập và tiến bộ",
+  "dangerItemSubscription": "Tùy chọn đăng ký và hồ sơ",
+  "typeDeleteToContinue": "Gõ DELETE để tiếp tục",
+  "appVersion": "Phiên bản ứng dụng",
+  "buildNumber": "Số bản dựng",
+  "releaseChannel": "Kênh phát hành",
+  "stable": "Ổn định",
+  "changelogPreview": "Xem trước nhật ký thay đổi",
+  "changelogLineOne": "Trải nghiệm cài đặt hồ sơ mới",
+  "changelogLineTwo": "Chuyển đổi tường phí được cải thiện",
+  "changelogLineThree": "Sửa lỗi hiệu suất và đánh bóng hình ảnh",
+  "noUpdatesAvailable": "Không có bản cập nhật nào",
+  "checkForUpdates": "Kiểm tra các bản cập nhật"
+}

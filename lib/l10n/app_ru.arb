@@ -1,0 +1,818 @@
+{
+  "@@locale": "ru",
+  "back": "Назад",
+  "cancel": "Отмена",
+  "close": "Закрыть",
+  "restore": "Восстановить",
+  "undo": "Отменить",
+  "save": "Сохранить",
+  "start": "Начать",
+  "pause": "Пауза",
+  "review": "Повторить",
+  "today": "Сегодня",
+  "overdue": "Просрочено",
+  "free": "Бесплатно",
+  "premium": "Премиум",
+  "connected": "Подключено",
+  "englishOnlyNotice": "Этот юридический текст пока доступен только на английском языке.",
+  "openInBrowser": "Открыть в браузере",
+  "hiName": "Привет, {name}!",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "guestUser": "Гостевой пользователь",
+  "backToSchool": "Снова в школу",
+  "sale50Off": "Скидка 50%",
+  "getNow": "Получить",
+  "startLearning": "Начать\nучиться",
+  "createNotes": "Создать заметки",
+  "createNotesDescription": "Создавайте заметки, тесты, флеш-карточки и другое, чтобы учиться быстрее.",
+  "createQuiz": "Создать тест",
+  "createQuizStarted": "Создание теста начато",
+  "backToHome": "Назад на главный экран",
+  "myLibrary": "Моя библиотека",
+  "allNotes": "Все заметки",
+  "settings": "Настройки",
+  "changeLanguage": "Сменить язык",
+  "changeLanguageHelper": "Изменить язык, используемый в приложении",
+  "homeTab": "Главная",
+  "libraryTab": "Библиотека",
+  "progressTab": "Прогресс",
+  "profileTab": "Профиль",
+  "welcomeTo": "Добро пожаловать в",
+  "appTaglineTitle": "\"Метод Фейнмана\"",
+  "appTaglineSubtitle": "\"Объясняй всё так, будто мне 5\"",
+  "signInWithGoogle": "Войти через Google",
+  "skipForNow": "Пропустить",
+  "accountSecure": "Ваш аккаунт защищён",
+  "byContinuingAgree": "Продолжая, вы соглашаетесь с нашей",
+  "andWord": "и",
+  "googleSignInCancelled": "Вход через Google был отменён.",
+  "googleSignInFailed": "Не удалось войти через Google: {error}",
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "googleSignOutFailed": "Не удалось выйти. Повторите попытку.",
+  "connecting": "Подключение...",
+  "syncYourProfileHint": "Войдите через Google, чтобы синхронизировать профиль",
+  "logoutQuestion": "Выйти?",
+  "logoutPrompt": "Вам нужно будет войти снова.",
+  "logout": "Выйти",
+  "joinDateUnavailable": "Дата регистрации недоступна",
+  "joinedOn": "Регистрация: {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "firebaseConfigHint": "Firebase ещё не настроен. Добавьте google-services.json в android/app.",
+  "accountStatus": "Статус аккаунта",
+  "version": "Версия",
+  "goalsAndStreak": "Цели и серия",
+  "rateFeynmanAi": "Оцените Feynman AI на 5 звёзд",
+  "shareFeynmanAi": "Поделиться Feynman AI",
+  "getHelp": "Получить помощь",
+  "privacyPolicy": "Политика конфиденциальности",
+  "termsOfService": "Условия использования",
+  "superDangerZone": "Суперопасная зона",
+  "deleteAccount": "Удалить аккаунт",
+  "searchNotesHint": "Искать заметки, конспекты или источники...",
+  "deletedNoteSnackbar": "\"{title}\" удалена",
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "noMatchesFound": "Ничего не найдено",
+  "noNotesYet": "Пока нет заметок",
+  "differentKeywordForQuery": "Попробуйте другое ключевое слово для \"{query}\".",
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "createNotesFromPlusHint": "Создавайте заметки через кнопку +, чтобы увидеть их здесь.",
+  "note": "Заметка",
+  "backToLibrary": "Назад в библиотеку",
+  "notePreviewPlaceholder": "Это область предварительного просмотра вашей заметки. Далее вы можете связать этот экран с вашей моделью сгенерированного контента.",
+  "progressTitle": "Прогресс",
+  "last7Days": "Последние 7 дней",
+  "streakLabel": "Серия",
+  "studyTimeLabel": "Время обучения",
+  "notesCreatedLabel": "Создано заметок",
+  "avgQuizScoreLabel": "Средний балл тестов",
+  "metricTime": "Время",
+  "metricNotes": "Заметки",
+  "metricQuizzes": "Тесты",
+  "metricFlashcards": "Карточки",
+  "metricStudyTimeLegend": "Время обучения",
+  "metricNotesLegend": "Создано заметок",
+  "metricQuizzesLegend": "Пройдено тестов",
+  "metricFlashcardsLegend": "Повторено карточек",
+  "totalMetric": "Всего: {total} {unit}",
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "weeklyActivity": "Еженедельная активность",
+  "less": "Меньше",
+  "more": "Больше",
+  "topics": "Темы",
+  "topicsEmpty": "Основные темы появятся после того, как вы создадите заметки и выполните несколько повторений.",
+  "todaysReview": "Сегодняшнее повторение",
+  "allCaughtUpToday": "На сегодня всё выполнено. Отличная работа!",
+  "insights": "Аналитика",
+  "insightsEmpty": "Аналитика обновится после того, как вы создадите заметки, пройдёте тесты и повторите карточки.",
+  "dayStreak": "дней подряд",
+  "openStreakDetails": "Открыть детали серии",
+  "quickAddMinutes": "Быстро добавить минуты",
+  "todaySection": "Сегодня",
+  "weeklyGoal": "Недельная цель",
+  "activeDays": "Активные дни",
+  "weeklyTarget": "Недельный план",
+  "weeklyGoalCompletedMessage": "Недельная цель выполнена. Продолжайте накапливать активные дни.",
+  "weeklyGoalRemainingDaysMessage": "Учитесь ещё {count, plural, one {# день на этой неделе, чтобы достичь цели.} few {# дня на этой неделе, чтобы достичь цели.} many {# дней на этой неделе, чтобы достичь цели.} other {# дня на этой неделе, чтобы достичь цели.}}",
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSettings": "Настройки целей",
+  "dailyGoal": "Ежедневная цель",
+  "weeklyGoalSetting": "Недельная цель",
+  "saveGoals": "Сохранить цели",
+  "badges": "Значки",
+  "reminder": "Напоминание",
+  "reminderTime": "Время напоминания: {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "keepYourStreakAlive": "Выполните цель на сегодня, чтобы сохранить серию.",
+  "startStudySession": "Начать учебную сессию",
+  "addMinutes": "Добавить минуты",
+  "bestStreak": "Лучшая серия",
+  "focusSession": "Сессия концентрации",
+  "stopAndSave": "Остановить и сохранить",
+  "streakExtendedHours": "Вы продлили свою серию, и в дне оставалось {count, plural, one {# час} few {# часа} many {# часов} other {# часа}}. Отличная работа!",
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakExtendedHoursCompact": "Сегодня осталось {count, plural, one {# час} few {# часа} many {# часов} other {# часа}}.",
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutes": "Позанимайтесь ещё {count} мин сегодня, чтобы сохранить серию.",
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStudyMoreMinutesCompact": "Ещё {count} мин, чтобы продолжить.",
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakProtectMessage": "Начните сегодня, чтобы защитить свою серию длиной {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}.",
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStartNewMessage": "Выполните цель на сегодня, чтобы начать новую серию.",
+  "todayMinutesGoal": "{today} / {goal} min",
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressToday": "{today} / {goal} мин сегодня",
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "restoringPurchases": "Восстановление покупок",
+  "processingPurchase": "Обработка покупки",
+  "loadingOffers": "Загрузка предложений",
+  "premiumActiveLabel": "Премиум активен",
+  "previewPremium": "Предпросмотр Premium",
+  "startPremium": "Подключить Premium",
+  "selectedOfferPreference": "Выбранное предложение: {label}",
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "billingIntegrationStatus": "Интеграция биллинга: {label}",
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "subscriptionStatusTitle": "Статус подписки",
+  "activeProductLabel": "Активный продукт: {id}",
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "paywallIssueLabel": "Проблема paywall: {issue}",
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "billingPreviewModeMessage": "Режим предварительного просмотра Adapty активен. Добавьте ADAPTY_PUBLIC_SDK_KEY, чтобы переключить этот экран на реальные покупки в магазине.",
+  "billingLoadingMessage": "Adapty подключён. Продукты магазина загружаются для этого placement.",
+  "billingErrorMessage": "Adapty подключён, но загрузить placement paywall не удалось. Оставьте этот экран в режиме предварительного просмотра, пока конфигурация в панели управления не будет исправлена.",
+  "billingReadyMessage": "Adapty подключён. Цены, поток покупки и восстановление теперь используют продукты магазина из текущего placement.",
+  "weeklyPlanTitle": "Недельный",
+  "weeklyPlanSubtitle": "Гибкий доступ для активных периодов экзаменов",
+  "yearlyPlanTitle": "Годовой",
+  "yearlyPlanSubtitle": "Лучшая выгода для стабильной ежедневной учёбы",
+  "monthlyPlanTitle": "Месячный",
+  "monthlyPlanSubtitle": "Сбалансированный вариант для более коротких учебных циклов",
+  "previewOnly": "Только предпросмотр",
+  "bestOffer": "ЛУЧШЕЕ ПРЕДЛОЖЕНИЕ",
+  "popular": "ПОПУЛЯРНО",
+  "purchasesRestored": "Покупки успешно восстановлены.",
+  "noActivePurchasesToRestore": "Для восстановления не найдено активных покупок.",
+  "purchaseCancelled": "Покупка была отменена.",
+  "purchasePending": "Покупка ожидает подтверждения.",
+  "premiumAccessUpdated": "Доступ Premium успешно обновлён.",
+  "purchaseFailed": "Не удалось совершить покупку: {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "restoreFailed": "Не удалось восстановить: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "adaptyNotConfigured": "Adapty не настроен",
+  "adaptyConnectedPaywallUnavailable": "Adapty подключён, paywall недоступен",
+  "syncingStoreProducts": "Синхронизация продуктов магазина",
+  "adaptyConnected": "Adapty подключён",
+  "adaptyConnectedNoProducts": "Adapty подключён, продукты не загружены",
+  "pricingNotOpenedYet": "Цены ещё не открывались",
+  "lastCheckoutVisitLabel": "Последний визит в checkout: {value}",
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noRestoreRequestYet": "Запрос на восстановление ещё не отправлялся",
+  "lastRestoreRequestLabel": "Последний запрос на восстановление: {value}",
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "noPremiumEntitlement": "Нет активного права на Premium",
+  "premiumActiveUntilLabel": "Premium активен до {date}",
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "premiumActiveSummary": "Premium активен. Все режимы генерации разблокированы.",
+  "freePlanGenerationSummary": "Бесплатный план включает {limit} генераций заметок из текста/изображения в день. Генерация из аудио, YouTube и PDF доступна только в Premium.",
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGenerationAvailable": "Для этого аккаунта доступна неограниченная генерация заметок.",
+  "generationPremiumTitle": "{label} - Premium",
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "generationPremiumMessage": "{label} доступно в Premium. Обновитесь, чтобы разблокировать генерацию заметок из PDF, YouTube и аудио.",
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "dailyFreeLimitReachedTitle": "Дневной бесплатный лимит достигнут",
+  "dailyFreeLimitReachedMessage": "Бесплатный план включает 2 генерации заметок из текста/изображения в день. Обновитесь, чтобы продолжить без ограничений.",
+  "generationAvailableTitle": "Генерация доступна",
+  "generationAvailableMessage": "Сегодня в бесплатном плане осталось {count} генераций из текста/изображения.",
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePlanSummaryLabel": "Бесплатный план: сегодня осталось {remaining} из {limit} генераций из текста/изображения.",
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "createSheetTitle": "Создать заметку/игру/обучение",
+  "premiumBadge": "PREMIUM",
+  "createSheetTitle": "Создать заметку/игру/обучение",
+  "recordAudio": "Записать аудио",
+  "recordAudioSubtitle": "Сгенерируйте заметку из любой аудиозаписи",
+  "uploadAudio": "Загрузить аудио",
+  "uploadAudioSubtitle": "Загрузите аудиофайл, чтобы сгенерировать тему",
+  "captureTextOrImage": "Захватить текст или изображение",
+  "captureTextOrImageSubtitle": "Захватите любой контент, чтобы сгенерировать тему",
+  "youtubeVideo": "Видео YouTube",
+  "youtubeSubtitle": "Введите ссылку на видео YouTube, чтобы сгенерировать тему",
+  "pdfBookOrDocument": "PDF-книга или документ",
+  "pdfSubtitle": "Загрузите PDF-документ, чтобы сгенерировать тему",
+  "customText": "Пользовательский текст",
+  "customTextSubtitle": "Введите свой текст, чтобы сгенерировать тему",
+  "topicGenerateLanguage": "Язык генерации темы",
+  "autoDetectLanguage": "Автоопределение",
+  "generateTopic": "Сгенерировать тему",
+  "generating": "Генерация...",
+  "generatingNotes": "Генерация заметок...",
+  "generatedTopic": "Сгенерированная тема",
+  "keyPoints": "Ключевые моменты",
+  "sourceMetadata": "Метаданные источника",
+  "sourceReferences": "Ссылки на источник",
+  "clipboardEmpty": "Буфер обмена пуст",
+  "pasteText": "Вставить текст",
+  "enterYourText": "Введите текст",
+  "typeOrPasteTextHere": "Введите или вставьте текст здесь...",
+  "atLeastCharactersError": "Введите не менее {min} символов ({current}/{min})",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pressToUploadPdf": "Нажмите, чтобы загрузить PDF",
+  "supportedPdfFormats": "(Поддерживаемые форматы: pdf, максимальный размер 30 МБ)",
+  "changeFile": "Изменить файл",
+  "validPdfFileError": "Выберите корректный PDF-файл",
+  "pdfTooLargeError": "PDF должен быть не больше 30 МБ",
+  "pressToUploadAudio": "Нажмите, чтобы загрузить аудио",
+  "uploading": "Загрузка...",
+  "supportedAudioFormats": "(Поддерживаемые форматы: mp3, wav, m4a, ogg, flac)",
+  "audioUploaded": "Аудио загружено",
+  "preview": "Предпросмотр",
+  "durationLabel": "Длительность: {value}",
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "transcriptionTitle": "Транскрипция",
+  "uploadAudioStatusIdle": "Загрузите аудиофайл, чтобы преобразовать его в заметки.",
+  "audioSelectedReady": "Аудиофайл выбран. Готов к транскрипции.",
+  "widgetTestAudioSelected": "Выбран тестовый аудиофайл виджета.",
+  "audioUploadFailed": "Не удалось загрузить аудио. Повторите попытку.",
+  "downloadingSpeechModel": "Загрузка модели распознавания речи на устройство...",
+  "transcribingAudioOnDevice": "Транскрипция аудио на этом устройстве...",
+  "transcriptionReady": "Транскрипция готова.",
+  "transcribingAudio": "Выполняется транскрипция аудио...",
+  "generateFromYoutube": "Сгенерировать из YouTube",
+  "youtubeDescription": "Вставьте URL лекции, обучающего ролика или короткого видео и получите краткое содержание, готовое для заметки.",
+  "enterYoutubeUrl": "Введите URL YouTube",
+  "pasteLink": "Вставить ссылку",
+  "openYoutubeApp": "Открыть приложение YouTube",
+  "validYoutubeUrlError": "Введите корректный URL YouTube",
+  "transcriptUnavailableForVideo": "Транскрипция для этого видео недоступна.",
+  "videoAnalysisFailed": "Не удалось проанализировать видео. Повторите попытку.",
+  "analyzingVideo": "Анализ видео...",
+  "relativeJustNow": "только что",
+  "relativeMinutesAgo": "{count} мин назад",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count} ч назад",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeOneDayAgo": "1 день назад",
+  "relativeDaysAgo": "{count, plural, one {# день назад} few {# дня назад} many {# дней назад} other {# дня назад}}",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUpdated": "Последнее обновление: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "daysShortUnit": "д",
+  "minutesShortUnit": "мин",
+  "notesUnit": "зам.",
+  "quizzesUnit": "тест.",
+  "cardsUnit": "карт.",
+  "dayCountLabel": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minuteCountLabel": "{count} мин",
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "characterCount": "{count, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Не сейчас",
+  "viewPremium": "Посмотреть Premium",
+  "recordTapMicToStart": "Нажмите на микрофон, чтобы начать запись",
+  "speechRecognitionUnavailableDevice": "Распознавание речи недоступно на этом устройстве.",
+  "microphoneAccessInitFailed": "Не удалось инициализировать доступ к микрофону.",
+  "speechRecognitionUnavailable": "Распознавание речи недоступно.",
+  "listening": "Слушаем...",
+  "transcriptReadyToGenerate": "Транскрипция готова к генерации.",
+  "couldNotStartSpeechRecognition": "Не удалось запустить распознавание речи.",
+  "recording": "Идёт запись...",
+  "recordingStoppedNoSpeech": "Запись остановлена. Речь пока не обнаружена.",
+  "recordSpeechFirst": "Сначала запишите немного речи, чтобы мы могли её расшифровать.",
+  "noteGenerationFailed": "Не удалось сгенерировать заметку. Повторите попытку.",
+  "liveTranscriptPlaceholder": "Здесь появится живая транскрипция, пока вы говорите.",
+  "generateNote": "Сгенерировать заметку",
+  "widgetTestFallbackImageCaptured": "Сделан снимок fallback-изображения для теста виджета.",
+  "widgetTestImageCaptured": "Сделан снимок изображения для теста виджета",
+  "imageCapturedNoOcr": "Изображение получено. OCR пока не смог распознать текст.",
+  "imageCapturedExtracted": "Изображение получено, текст успешно извлечён.",
+  "noTextDetectedManualEntry": "Текст не распознан. Вы можете ввести или вставить текст вручную.",
+  "textExtractedFromImage": "Текст извлечён из изображения.",
+  "imageCaptureFailed": "Не удалось захватить изображение или выполнить OCR. Повторите попытку.",
+  "sampleTextPasted": "Пример текста вставлен",
+  "captureOrEnterTextFirst": "Сначала захватите изображение или введите текст",
+  "scanning": "Сканирование...",
+  "captureImage": "Сделать снимок",
+  "capturedImage": "Полученное изображение",
+  "pasteOrTypeTextHere": "Вставьте или введите текст здесь...",
+  "pdfSelected": "PDF выбран",
+  "choosePdfFirst": "Сначала выберите PDF",
+  "choosePdf": "Выбрать PDF",
+  "noPdfSelected": "PDF не выбран",
+  "estimatedPages": "Предполагаемое число страниц: {count}",
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteryLockedIn": "Закреплено",
+  "masteryOnTrack": "По плану",
+  "masteryInProgress": "В процессе",
+  "masteryNeedsFocus": "Нужен фокус",
+  "topicOverdueCardsSlowingRetention": "{count} {count, plural, one {просроченная карточка замедляет} few {просроченные карточки замедляют} many {просроченных карточек замедляют} other {просроченные карточки замедляют}} запоминание.",
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMomentumUp": "Прогресс вырос на {points} пт за последнюю неделю.",
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicMasterySlipped": "Уровень освоения снизился на {points} пт на этой неделе.",
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "topicCardsDueTodayKeepStreak": "{count} {count, plural, one {карточка ждёт повторения} few {карточки ждут повторения} many {карточек ждут повторения} other {карточки ждут повторения}} сегодня. Сохраняйте серию.",
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAndRecall": "Средний результат тестов {quiz}% и вспоминание {recall}%.",
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "topicQuizAverageRecent": "Средний результат тестов {score}% по последним попыткам.",
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "topicRecallRateMastery": "Процент вспоминания {recall}% при освоении {mastery}%.",
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "topicNewBuildFirstReview": "Новая тема. Сформируйте первый цикл повторения.",
+  "insightStartHere": "Начните здесь",
+  "insightCreateFirstNote": "Создайте первую заметку",
+  "insightUnlockAfterFirstSession": "Аналитика откроется после первой учебной сессии.",
+  "insightBestDay": "Лучший день",
+  "insightPeakTime": "Лучшее время",
+  "insightStrongestTopic": "Сильнейшая тема",
+  "insightFocusNext": "Следующий фокус",
+  "insightBestDayAverage": "В среднем {minutes} мин, когда вы занимаетесь в {day}.",
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "insightBestDayConsistent": "Вы наиболее стабильны в {day}.",
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "insightPeakTimeMinutes": "В вашем самом сильном окне зафиксировано {minutes} мин.",
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPeakTimeActions": "Большая часть ваших учебных действий происходит в этом окне.",
+  "insightStrongestTopicNoOverdue": "{mastery}% освоения и нет просроченных карточек.",
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrongestTopicWithOverdue": "{mastery}% освоения, но осталось {count} {count, plural, one {просроченная карточка} few {просроченные карточки} many {просроченных карточек} other {просроченные карточки}}.",
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStayConsistent": "Сохраняйте стабильность",
+  "insightNoUrgentReviewPressure": "Сейчас нет срочного давления по повторению.",
+  "insightFocusOverdueBlocking": "{count} {count, plural, one {просроченная карточка мешает} few {просроченные карточки мешают} many {просроченных карточек мешают} other {просроченные карточки мешают}} запоминанию.",
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightFocusDueAndMastery": "{count} {count, plural, one {карточка ждёт повторения} few {карточки ждут повторения} many {карточек ждут повторения} other {карточки ждут повторения}}, уровень освоения {mastery}%.",
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWindowMorning": "Утро",
+  "timeWindowAfternoon": "День",
+  "timeWindowEvening": "Вечер",
+  "timeWindowLateNight": "Поздняя ночь",
+  "badgeUnlocked": "Открыто",
+  "badgeDaysToUnlock": "До открытия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeWeeksToUnlock": "До открытия: {count, plural, one {# неделя} few {# недели} many {# недель} other {# недели}}",
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeTitleStreak3": "3 дня подряд",
+  "badgeRuleStreak3": "Достигните серии в 3 дня",
+  "badgeTitleStreak7": "7 дней подряд",
+  "badgeRuleStreak7": "Достигните серии в 7 дней",
+  "badgeTitleStreak14": "14 дней подряд",
+  "badgeRuleStreak14": "Достигните серии в 14 дней",
+  "badgeTitleStreak30": "30 дней подряд",
+  "badgeRuleStreak30": "Достигните серии в 30 дней",
+  "badgeTitleStreak60": "60 дней подряд",
+  "badgeRuleStreak60": "Достигните серии в 60 дней",
+  "badgeTitleStreak100": "100 дней подряд",
+  "badgeRuleStreak100": "Достигните серии в 100 дней",
+  "badgeTitleWeekly1": "Недельный победитель",
+  "badgeRuleWeekly1": "Один раз достигните недельной цели",
+  "badgeTitleWeekly4": "Месячный импульс",
+  "badgeRuleWeekly4": "Достигайте недельной цели 4 недели",
+  "badgeTitleDaily7": "Ежедневно 7",
+  "badgeRuleDaily7": "Достигните ежедневной цели 7 раз",
+  "badgeTitleDaily30": "Ежедневно 30",
+  "badgeRuleDaily30": "Достигните ежедневной цели 30 раз",
+  "storeProductManagedByAdapty": "Продукт магазина управляется placement Adapty",
+  "adaptyConfigurePurchasesMessage": "Adapty не настроен. Передайте ADAPTY_PUBLIC_SDK_KEY, чтобы включить покупки.",
+  "offerUnavailableMessage": "Это предложение недоступно в Adapty для текущего приложения.",
+  "adaptyConfigureRestoreMessage": "Adapty не настроен. Передайте ADAPTY_PUBLIC_SDK_KEY, чтобы включить восстановление.",
+  "oneTimePurchase": "Разовая покупка",
+  "renewsEvery": "Продлевается каждые {period}",
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "freeTrialLabel": "Бесплатный пробный период: {periods} {period}",
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "freeTrialAvailable": "Бесплатный пробный период доступен",
+  "introOfferFrom": "Стартовое предложение от {price}",
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "introOfferAvailable": "Стартовое предложение доступно",
+  "specialOfferAvailable": "Специальное предложение доступно",
+  "periodDay": "день",
+  "periodWeek": "неделя",
+  "periodMonth": "месяц",
+  "periodYear": "год",
+  "periodOther": "период",
+  "currentPlan": "Текущий план",
+  "billingStatus": "Статус оплаты",
+  "selectedOffer": "Выбранное предложение",
+  "checkout": "Checkout",
+  "storeSync": "Синхронизация магазина",
+  "product": "Продукт",
+  "profileId": "ID профиля",
+  "customerId": "ID клиента",
+  "currentProductValue": "Текущее значение продукта",
+  "accountBenefitGeneration": "Генерируйте заметки из текста, PDF, изображений, аудио и источников YouTube",
+  "accountBenefitReview": "Повторяйте с помощью карточек, тестов и очереди интервального повторения",
+  "accountBenefitProgress": "Отслеживайте учебную активность, серии и прогресс по темам",
+  "accountBenefitOrganize": "Организуйте заметки по папкам и редактируйте их позже",
+  "openPremiumPlans": "Открыть планы Premium",
+  "restorePurchasesCta": "Восстановить покупки",
+  "faqCreateNoteQuestion": "Как создать новую заметку?",
+  "faqCreateNoteAnswer": "Используйте кнопку + на нижней панели и выберите «Создать заметки».",
+  "faqRestoreQuestion": "Как восстановить покупки?",
+  "faqRestoreAnswer": "Откройте статус аккаунта и нажмите «Восстановить покупки», чтобы синхронизировать план.",
+  "faqChangeLanguageQuestion": "Можно ли сменить язык приложения?",
+  "faqChangeLanguageAnswer": "Да. Перейдите в Профиль > Настройки > Сменить язык и сохраните.",
+  "faqContactSupportQuestion": "Как связаться с поддержкой?",
+  "faqContactSupportAnswer": "Используйте карточку «Связаться с поддержкой» ниже, чтобы отправить нам письмо.",
+  "contactSupport": "Связаться с поддержкой",
+  "sendEmail": "Отправить письмо",
+  "reportBug": "Сообщить об ошибке",
+  "bugDescriptionHint": "Опишите, что произошло...",
+  "bugReportDraftOpened": "Открыт черновик отчёта об ошибке",
+  "submit": "Отправить",
+  "shareAppDescription": "Учитесь быстрее с заметками, тестами и инструментами обучения на базе ИИ.",
+  "linkCopied": "Ссылка скопирована",
+  "copyLink": "Скопировать ссылку",
+  "share": "Поделиться",
+  "rateExperienceQuestion": "Каковы ваши впечатления?",
+  "rateExperienceHelper": "Ваша оценка помогает нам становиться лучше и привлекать больше студентов.",
+  "tapToRate": "Нажмите, чтобы оценить",
+  "ratingSelected": "{rating} / 5 выбрано",
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "rateOnStore": "Оценить в магазине",
+  "sendFeedback": "Отправить отзыв",
+  "feedbackSubject": "Отзыв о Feynman AI ({rating})",
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "feedbackBody": "Я хотел(а) бы оставить отзыв о Feynman AI.",
+  "cannotBeUndone": "Это действие нельзя отменить",
+  "deleteAccountWarning": "Ваши заметки, прогресс и данные аккаунта будут удалены навсегда.",
+  "delete": "Удалить",
+  "deletionRequestDraftOpened": "Открыт черновик письма на удаление",
+  "dangerZone": "Опасная зона",
+  "deletingRemovesTitle": "Удаление аккаунта навсегда удалит:",
+  "dangerItemNotes": "Все заметки и созданный контент",
+  "dangerItemProgress": "Историю обучения и прогресс",
+  "dangerItemSubscription": "Подписку и настройки профиля",
+  "typeDeleteToContinue": "Введите DELETE, чтобы продолжить",
+  "appVersion": "Версия приложения",
+  "buildNumber": "Номер сборки",
+  "releaseChannel": "Канал релиза",
+  "stable": "Стабильный",
+  "changelogPreview": "Предпросмотр изменений",
+  "changelogLineOne": "Новый опыт настроек профиля",
+  "changelogLineTwo": "Улучшенные переходы paywall",
+  "changelogLineThree": "Исправления производительности и визуальная полировка",
+  "noUpdatesAvailable": "Обновлений нет",
+  "checkForUpdates": "Проверить обновления"
+}

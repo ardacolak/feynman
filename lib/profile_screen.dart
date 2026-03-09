@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:intl/intl.dart';
 import 'package:ogrenme_ui_clone/auth/auth_service.dart';
+import 'package:ogrenme_ui_clone/auth/guest_session.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/localization/app_strings.dart';
+import 'package:ogrenme_ui_clone/localization/formatters.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/paywall_screen.dart';
-import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/screens/account_status_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
 import 'package:ogrenme_ui_clone/screens/delete_account_screen.dart';
@@ -19,7 +20,7 @@ import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 import 'package:ogrenme_ui_clone/screens/share_app_screen.dart';
 import 'package:ogrenme_ui_clone/screens/terms_screen.dart';
 import 'package:ogrenme_ui_clone/screens/version_screen.dart';
-import 'package:ogrenme_ui_clone/widgets/streak_summary_card.dart';
+import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -32,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ambient;
   final AuthService _authService = AuthService.instance;
-  ProgressSnapshot? _progressSnapshot;
+  final GuestSession _guestSession = GuestSession.instance;
   bool _authBusy = false;
 
   @override
@@ -42,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       vsync: this,
       duration: const Duration(milliseconds: 4200),
     )..repeat(reverse: true);
-    _loadProgress();
+    _guestSession.ensureInitialized();
   }
 
   @override
@@ -85,21 +86,21 @@ class _ProfileScreenState extends State<ProfileScreen>
         return AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text(
-            'Logout?',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          title: Text(
+            context.l10n.logoutQuestion,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          content: const Text('You will need to sign in again.'),
+          content: Text(context.l10n.logoutPrompt),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(
-                'Logout',
-                style: TextStyle(color: Color(0xFFE25E62)),
+              child: Text(
+                context.l10n.logout,
+                style: const TextStyle(color: Color(0xFFE25E62)),
               ),
             ),
           ],
@@ -110,10 +111,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (!mounted || logout != true) return;
     setState(() => _authBusy = true);
     try {
-      await _authService.signOut();
-      _showToast('Signed out.');
+      await _guestSession.clear();
+      if (_authService.currentUser != null) {
+        await _authService.signOut();
+      }
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (_) {
-      _showToast('Sign out failed. Please try again.');
+      _showToast(context.l10n.googleSignOutFailed);
     } finally {
       if (mounted) setState(() => _authBusy = false);
     }
@@ -125,15 +130,17 @@ class _ProfileScreenState extends State<ProfileScreen>
     try {
       final result = await _authService.signInWithGoogle();
       if (result == null) {
-        _showToast('Google sign-in was cancelled.');
+        _showToast(context.l10n.googleSignInCancelled);
+      } else {
+        await _guestSession.clear();
       }
     } on StateError catch (_) {
-      _showToast('Firebase is not configured. Add google-services.json first.');
+      _showToast(context.l10n.firebaseConfigHint);
     } catch (e) {
       final error = e.toString();
       final short =
           error.length > 120 ? '${error.substring(0, 120)}...' : error;
-      _showToast('Google sign-in failed: $short');
+      _showToast(context.l10n.googleSignInFailed(short));
     } finally {
       if (mounted) setState(() => _authBusy = false);
     }
@@ -148,8 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   String _formatJoinedDate(User? user) {
     final created = user?.metadata.creationTime;
-    if (created == null) return 'Join date unavailable';
-    return 'Joined ${DateFormat('dd MMM yyyy').format(created)}';
+    return AppFormatters.joinedDate(context, created);
   }
 
   Widget _buildProfileAvatar(User? user) {
@@ -176,22 +182,12 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Future<void> _loadProgress() async {
-    final snapshot = await ProgressTracker.load();
-    if (!mounted) return;
-    setState(() => _progressSnapshot = snapshot);
-  }
-
   Future<void> _openGoalsStreak() async {
     await _pushScreen(const GoalsStreakScreen());
-    if (!mounted) return;
-    _loadProgress();
   }
 
   Future<void> _openProgress() async {
     await _pushScreen(const ProgressScreen());
-    if (!mounted) return;
-    _loadProgress();
   }
 
   Widget _sectionGroup(List<Widget> rows) {
@@ -289,10 +285,10 @@ class _ProfileScreenState extends State<ProfileScreen>
         final displayName =
             (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
                 ? user.displayName!.trim()
-                : 'Guest User';
+                : context.l10n.guestUser;
         final email = (user?.email != null && user!.email!.trim().isNotEmpty)
             ? user.email!.trim()
-            : 'Sign in with Google to sync your profile';
+            : context.l10n.syncYourProfileHint;
 
         return AnimatedBuilder(
           animation: _ambient,
@@ -372,15 +368,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: const Color(0xFFFFD8A8)),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(Icons.info_outline,
+                              const Icon(Icons.info_outline,
                                   color: Color(0xFFB56A0D)),
-                              SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Firebase not configured yet. Add google-services.json to android/app.',
-                                  style: TextStyle(
+                                  context.l10n.firebaseConfigHint,
+                                  style: const TextStyle(
                                     color: Color(0xFFB56A0D),
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -419,8 +415,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                               child: Center(
                                 child: Text(
                                   _authBusy
-                                      ? 'Connecting...'
-                                      : 'Continue with Google',
+                                      ? context.l10n.connecting
+                                      : context.l10n.signInWithGoogle,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -440,16 +436,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                           onTap: () => _pushScreen(const PaywallScreen()),
                         ),
                       ),
-                      if (_progressSnapshot != null) ...[
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          child: StreakSummaryCard(
-                            snapshot: _progressSnapshot!,
-                            onTap: _openGoalsStreak,
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 14),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -477,8 +463,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('accountStatusRow'),
                                 icon: Icons.auto_fix_high_rounded,
                                 iconColor: const Color(0xFF6B707D),
-                                title: 'Account Status',
-                                trailingText: signedIn ? 'Connected' : 'Free',
+                                title: context.l10n.accountStatus,
+                                trailingText: signedIn
+                                    ? context.l10n.connected
+                                    : context.l10n.free,
                                 onTap: () =>
                                     _pushScreen(const AccountStatusScreen()),
                               ),
@@ -486,7 +474,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('versionRow'),
                                 icon: Icons.inventory_2_rounded,
                                 iconColor: const Color(0xFF6B707D),
-                                title: 'Version',
+                                title: context.l10n.version,
                                 trailingText: '2.0.1',
                                 onTap: () => _pushScreen(const VersionScreen()),
                               ),
@@ -494,7 +482,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('goalsStreakRow'),
                                 icon: Icons.local_fire_department_rounded,
                                 iconColor: const Color(0xFFFF8D4D),
-                                title: 'Goals & Streak',
+                                title: context.l10n.goalsAndStreak,
                                 showChevron: true,
                                 onTap: _openGoalsStreak,
                               ),
@@ -502,7 +490,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('progressRow'),
                                 icon: Icons.bar_chart_rounded,
                                 iconColor: const Color(0xFF5E76F2),
-                                title: 'Progress',
+                                title: context.l10n.progressTitle,
                                 showChevron: true,
                                 onTap: _openProgress,
                               ),
@@ -513,7 +501,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('rateRow'),
                                 icon: Icons.star_rounded,
                                 iconColor: const Color(0xFFF5BE1C),
-                                title: 'Rate Feynman AI 5 stars',
+                                title: context.l10n.rateFeynmanAi,
                                 showChevron: true,
                                 onTap: () => _pushScreen(const RateAppScreen()),
                               ),
@@ -521,7 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('shareRow'),
                                 icon: Icons.send_rounded,
                                 iconColor: const Color(0xFF58A3FF),
-                                title: 'Share Feynman AI',
+                                title: context.l10n.shareFeynmanAi,
                                 showChevron: true,
                                 onTap: () =>
                                     _pushScreen(const ShareAppScreen()),
@@ -530,7 +518,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('changeLanguageRow'),
                                 icon: Icons.translate_rounded,
                                 iconColor: const Color(0xFFF29633),
-                                title: 'Change Language',
+                                title: context.l10n.changeLanguage,
                                 showChevron: true,
                                 onTap: () =>
                                     _pushScreen(const ChangeLanguageScreen()),
@@ -542,7 +530,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('helpRow'),
                                 icon: Icons.support_rounded,
                                 iconColor: const Color(0xFFF29633),
-                                title: 'Get Help',
+                                title: context.l10n.getHelp,
                                 showChevron: true,
                                 onTap: () => _pushScreen(const HelpScreen()),
                               ),
@@ -553,7 +541,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('privacyRow'),
                                 icon: Icons.privacy_tip_rounded,
                                 iconColor: const Color(0xFF727887),
-                                title: 'Privacy Policy',
+                                title: context.l10n.privacyPolicy,
                                 showChevron: true,
                                 onTap: () =>
                                     _pushScreen(const PrivacyPolicyScreen()),
@@ -562,7 +550,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('termsRow'),
                                 icon: Icons.menu_book_rounded,
                                 iconColor: const Color(0xFF727887),
-                                title: 'Terms of Service',
+                                title: context.l10n.termsOfService,
                                 showChevron: true,
                                 onTap: () => _pushScreen(const TermsScreen()),
                               ),
@@ -573,7 +561,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('logoutRow'),
                                 icon: Icons.logout_rounded,
                                 iconColor: const Color(0xFFEE8083),
-                                title: 'Logout',
+                                title: context.l10n.logout,
                                 showChevron: true,
                                 titleColor: const Color(0xFFE46E73),
                                 trailingColor: const Color(0xFFF0A8AB),
@@ -582,9 +570,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                               ),
                             ]),
                             const SizedBox(height: 12),
-                            const Text(
-                              'Super Danger Zone',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.superDangerZone,
+                              style: const TextStyle(
                                 fontSize: 19 * 0.75,
                                 color: Color(0xFFD84E56),
                                 fontWeight: FontWeight.w700,
@@ -596,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 rowKey: const Key('deleteAccountRow'),
                                 icon: Icons.warning_amber_rounded,
                                 iconColor: const Color(0xFFEF7E84),
-                                title: 'Delete Account',
+                                title: context.l10n.deleteAccount,
                                 showChevron: true,
                                 titleColor: const Color(0xFFE1656D),
                                 trailingColor: const Color(0xFFF0A0A6),
@@ -616,6 +604,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 safeBottom: mq.padding.bottom,
                 introT: 1,
                 initialIndex: 4,
+                onPlusTap: () => showCreateSheet(context),
                 onTabSelected: (index) {
                   if (index == 0) {
                     Navigator.of(context).popUntil((route) => route.isFirst);

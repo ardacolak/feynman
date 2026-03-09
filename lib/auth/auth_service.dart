@@ -7,8 +7,9 @@ class AuthService {
 
   static final AuthService instance = AuthService._();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  bool _googleInitialized = false;
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    scopes: const ['email'],
+  );
 
   bool get isReady => FirebaseBootstrap.initialized;
 
@@ -22,12 +23,6 @@ class AuthService {
     return FirebaseAuth.instance.authStateChanges();
   }
 
-  Future<void> _ensureGoogleInitialized() async {
-    if (_googleInitialized) return;
-    await _googleSignIn.initialize();
-    _googleInitialized = true;
-  }
-
   Future<UserCredential?> signInWithGoogle() async {
     if (!isReady) {
       throw StateError(
@@ -35,31 +30,23 @@ class AuthService {
       );
     }
 
-    await _ensureGoogleInitialized();
-
-    try {
-      final GoogleSignInAccount account = await _googleSignIn.authenticate(
-        scopeHint: const ['email'],
-      );
-      final String? idToken = account.authentication.idToken;
-      if (idToken == null || idToken.isEmpty) {
-        throw StateError('Google Sign-In did not return an ID token.');
-      }
-
-      final credential = GoogleAuthProvider.credential(idToken: idToken);
-      return FirebaseAuth.instance.signInWithCredential(credential);
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled ||
-          e.code == GoogleSignInExceptionCode.interrupted) {
-        return null;
-      }
-      rethrow;
+    final GoogleSignInAccount? account = await _googleSignIn.signIn();
+    if (account == null) {
+      return null;
     }
+    final GoogleSignInAuthentication authentication =
+        await account.authentication;
+    final String? idToken = authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw StateError('Google Sign-In did not return an ID token.');
+    }
+
+    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    return FirebaseAuth.instance.signInWithCredential(credential);
   }
 
   Future<void> signOut() async {
     if (!isReady) return;
-    await _ensureGoogleInitialized();
     await Future.wait([
       FirebaseAuth.instance.signOut(),
       _googleSignIn.signOut(),

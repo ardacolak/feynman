@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 
-class ReviewSessionScreen extends StatelessWidget {
+class ReviewSessionScreen extends StatefulWidget {
   final ReviewItem item;
 
   const ReviewSessionScreen({
     super.key,
     required this.item,
   });
+
+  @override
+  State<ReviewSessionScreen> createState() => _ReviewSessionScreenState();
+}
+
+class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
+  final DateTime _startedAt = DateTime.now();
+  bool _showAnswer = false;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +32,7 @@ class ReviewSessionScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              item.title,
+              widget.item.title,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
@@ -48,7 +56,7 @@ class ReviewSessionScreen extends StatelessWidget {
                 ],
               ),
               child: Text(
-                item.prompt,
+                widget.item.prompt,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -57,6 +65,62 @@ class ReviewSessionScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _showAnswer = !_showAnswer),
+              icon: Icon(
+                _showAnswer
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+              ),
+              label: Text(_showAnswer ? 'Hide answer' : 'Show answer'),
+            ),
+            if (_showAnswer) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFE8EAF1)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Answer',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF5B6280),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.item.answer,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF252C3F),
+                        height: 1.35,
+                      ),
+                    ),
+                    if (widget.item.sourceLabel.trim().isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        widget.item.sourceLabel,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF6C7385),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
             const Spacer(),
             Row(
               children: [
@@ -105,7 +169,13 @@ class ReviewSessionScreen extends StatelessWidget {
     required ReviewRating rating,
   }) {
     return ElevatedButton(
-      onPressed: () => Navigator.of(context).pop(rating),
+      onPressed: () => Navigator.of(context).pop(
+        ReviewSessionOutcome(
+          rating: rating,
+          durationSeconds:
+              DateTime.now().difference(_startedAt).inSeconds.clamp(10, 900),
+        ),
+      ),
       style: ElevatedButton.styleFrom(
         elevation: 0,
         backgroundColor: bg,

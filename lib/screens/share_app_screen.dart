@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
 class ShareAppScreen extends StatelessWidget {
   const ShareAppScreen({super.key});
@@ -12,9 +14,9 @@ class ShareAppScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Share Feynman AI',
-          style: TextStyle(
+        title: Text(
+          context.l10n.shareFeynmanAi,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -34,10 +36,10 @@ class ShareAppScreen extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFE6E8EE)),
                 ),
                 padding: const EdgeInsets.all(16),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Feynman AI',
                       style: TextStyle(
                         fontSize: 20,
@@ -45,17 +47,17 @@ class ShareAppScreen extends StatelessWidget {
                         color: Color(0xFF161922),
                       ),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Text(
-                      'Learn faster with notes, quizzes, and AI powered learning tools.',
-                      style: TextStyle(
+                      context.l10n.shareAppDescription,
+                      style: const TextStyle(
                         fontSize: 14.5,
                         color: Color(0xFF656C7A),
                         height: 1.35,
                       ),
                     ),
-                    SizedBox(height: 10),
-                    Text(
+                    const SizedBox(height: 10),
+                    const Text(
                       shareLink,
                       style: TextStyle(
                         fontSize: 14.5,
@@ -79,7 +81,7 @@ class ShareAppScreen extends StatelessWidget {
                           );
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Link copied')),
+                            SnackBar(content: Text(context.l10n.linkCopied)),
                           );
                         },
                         style: OutlinedButton.styleFrom(
@@ -88,9 +90,9 @@ class ShareAppScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Text(
-                          'Copy Link',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.copyLink,
+                          style: const TextStyle(
                             color: Color(0xFF2A2E3A),
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -104,10 +106,8 @@ class ShareAppScreen extends StatelessWidget {
                     child: SizedBox(
                       height: 54,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Share placeholder')),
-                          );
+                        onPressed: () async {
+                          await ExternalActions.shareApp(context);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2F343C),
@@ -117,9 +117,9 @@ class ShareAppScreen extends StatelessWidget {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Share',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.share,
+                          style: const TextStyle(
                             fontSize: 16.5,
                             fontWeight: FontWeight.w800,
                           ),

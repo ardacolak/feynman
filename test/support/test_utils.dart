@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
+import 'package:ogrenme_ui_clone/library/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,6 +46,8 @@ List<Object> drainWidgetExceptions(WidgetTester tester) {
 
 Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
   SharedPreferences.setMockInitialValues(values);
+  LocaleController.instance.resetForTesting();
+  await LibraryStore.instance.resetForTesting();
   await Future<void>.delayed(Duration.zero);
 }
 
@@ -66,13 +71,32 @@ Future<void> pumpRoute(
   WidgetTester tester,
   Widget home, {
   Size size = const Size(430, 932),
+  String? languageCode,
+  List<NavigatorObserver> navigatorObservers = const [],
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() async {
     await tester.binding.setSurfaceSize(null);
   });
 
-  await tester.pumpWidget(MaterialApp(home: home));
+  if (languageCode != null) {
+    await LocaleController.instance.setLanguage(languageCode);
+  }
+
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: LocaleController.instance.locale,
+      supportedLocales: LocaleController.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      navigatorObservers: navigatorObservers,
+      home: home,
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 400));
   drainWidgetExceptions(tester);
 }

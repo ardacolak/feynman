@@ -29,6 +29,12 @@ class LocaleController extends ChangeNotifier {
       locale: Locale('en'),
     ),
     AppLanguage(
+      code: 'tr',
+      flags: '\u{1F1F9}\u{1F1F7}',
+      label: 'T\u00fcrk\u00e7e',
+      locale: Locale('tr'),
+    ),
+    AppLanguage(
       code: 'es',
       flags: '\u{1F1EA}\u{1F1F8} \u{1F1F2}\u{1F1FD}',
       label: 'Espa\u00f1ol',
@@ -98,25 +104,69 @@ class LocaleController extends ChangeNotifier {
     if (_initialized) return;
     _initialized = true;
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_prefsKey);
-    if (saved != null) {
-      final match = languages.where((l) => l.code == saved);
-      if (match.isNotEmpty) {
-        _locale = match.first.locale;
-      }
-    }
+    _locale = resolveInitialLocale(
+      savedCode: prefs.getString(_prefsKey),
+      deviceLocales: WidgetsBinding.instance.platformDispatcher.locales,
+    );
     notifyListeners();
   }
 
   Future<void> setLanguage(String code) async {
-    final match = languages.where((l) => l.code == code);
+    final normalizedCode = normalizeLanguageCode(code);
+    if (normalizedCode == null) return;
+    final match = languages.where((l) => l.code == normalizedCode);
     if (match.isEmpty) return;
-    if (_locale.languageCode == code) return;
+    if (_locale.languageCode == normalizedCode) return;
     _locale = match.first.locale;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefsKey, code);
+    await prefs.setString(_prefsKey, normalizedCode);
   }
 
   bool isSelected(String code) => _locale.languageCode == code;
+
+  void resetForTesting() {
+    _initialized = false;
+    _locale = const Locale('en');
+  }
+
+  static Locale resolveInitialLocale({
+    String? savedCode,
+    Iterable<Locale>? deviceLocales,
+  }) {
+    final saved = normalizeLanguageCode(savedCode);
+    if (saved != null) {
+      final savedLocale = localeForCode(saved);
+      if (savedLocale != null) return savedLocale;
+    }
+
+    for (final locale in deviceLocales ?? const <Locale>[]) {
+      final supported = localeForCode(locale.languageCode);
+      if (supported != null) return supported;
+    }
+
+    return const Locale('en');
+  }
+
+  static Locale resolveSupportedLocale(Locale locale) {
+    return localeForCode(locale.languageCode) ?? const Locale('en');
+  }
+
+  static Locale? localeForCode(String? code) {
+    final normalizedCode = normalizeLanguageCode(code);
+    if (normalizedCode == null) return null;
+    for (final language in languages) {
+      if (language.code == normalizedCode) return language.locale;
+    }
+    return null;
+  }
+
+  static String? normalizeLanguageCode(String? code) {
+    final normalized = code?.trim().toLowerCase();
+    if (normalized == null || normalized.isEmpty) return null;
+    for (final language in languages) {
+      if (language.code == normalized) return language.code;
+    }
+    return null;
+  }
 }

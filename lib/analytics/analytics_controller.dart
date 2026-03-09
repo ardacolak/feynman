@@ -1,15 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
-import 'package:ogrenme_ui_clone/analytics/dummy_analytics_repository.dart';
+import 'package:ogrenme_ui_clone/analytics/sqlite_analytics_repository.dart';
+import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
 
 enum ProgressMetric { time, notes, quizzes, flashcards }
 
 class AnalyticsController extends ChangeNotifier {
   final AnalyticsRepository repository;
+  final ReviewQueueService reviewQueueService;
 
-  AnalyticsController({AnalyticsRepository? repository})
-      : repository = repository ?? const DummyAnalyticsRepository();
+  AnalyticsController({
+    AnalyticsRepository? repository,
+    ReviewQueueService? reviewQueueService,
+  })  : repository = repository ?? SqliteAnalyticsRepository(),
+        reviewQueueService = reviewQueueService ?? ReviewQueueService.instance;
 
   bool _loading = false;
   bool _loaded = false;
@@ -17,6 +22,7 @@ class AnalyticsController extends ChangeNotifier {
   List<DailyStat> _dailyStats = const [];
   List<TopicStat> _topics = const [];
   List<ReviewItem> _reviewItems = const [];
+  List<InsightStat> _insights = const [];
   Map<String, num> _kpis = const {};
 
   bool get isLoading => _loading;
@@ -25,6 +31,7 @@ class AnalyticsController extends ChangeNotifier {
   List<DailyStat> get dailyStats => _dailyStats;
   List<TopicStat> get topics => _topics;
   List<ReviewItem> get reviewItems => _reviewItems;
+  List<InsightStat> get insights => _insights;
   Map<String, num> get kpis => _kpis;
 
   Future<void> load() async {
@@ -33,21 +40,27 @@ class AnalyticsController extends ChangeNotifier {
     _loading = true;
     notifyListeners();
 
+    await _refreshAnalytics();
+
+    _loading = false;
+    _loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _refreshAnalytics() async {
     final results = await Future.wait<dynamic>([
       repository.getDailyStats(days: 28),
       repository.getTopTopics(),
-      repository.getTodayReview(),
+      reviewQueueService.getTodayReview(),
       repository.getKpis(),
+      repository.getInsights(),
     ]);
 
     _dailyStats = results[0] as List<DailyStat>;
     _topics = results[1] as List<TopicStat>;
     _reviewItems = results[2] as List<ReviewItem>;
     _kpis = results[3] as Map<String, num>;
-
-    _loading = false;
-    _loaded = true;
-    notifyListeners();
+    _insights = results[4] as List<InsightStat>;
   }
 
   List<DailyStat> lastDays(int days) {
@@ -98,23 +111,17 @@ class AnalyticsController extends ChangeNotifier {
     }).toList();
   }
 
-  void completeReview(String id, ReviewRating rating) {
-    final index = _reviewItems.indexWhere((item) => item.id == id);
-    if (index < 0) return;
-
-    final item = _reviewItems[index];
-    final updated = List<ReviewItem>.from(_reviewItems)..removeAt(index);
-
-    if (rating == ReviewRating.again) {
-      updated.add(
-        item.copyWith(
-          id: '${item.id}_retry',
-          status: ReviewStatus.today,
-        ),
-      );
-    }
-
-    _reviewItems = updated;
+  Future<void> completeReview(
+    String id,
+    ReviewRating rating, {
+    int durationSeconds = 45,
+  }) async {
+    await reviewQueueService.rateReview(
+      id,
+      rating,
+      durationSeconds: durationSeconds,
+    );
+    await _refreshAnalytics();
     notifyListeners();
   }
 }

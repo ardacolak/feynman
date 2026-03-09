@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
 class RateAppScreen extends StatefulWidget {
   const RateAppScreen({super.key});
@@ -17,9 +19,9 @@ class _RateAppScreenState extends State<RateAppScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Rate Feynman AI',
-          style: TextStyle(
+        title: Text(
+          context.l10n.rateFeynmanAi,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -41,19 +43,19 @@ class _RateAppScreenState extends State<RateAppScreen> {
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   children: [
-                    const Text(
-                      'How was your experience?',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.rateExperienceQuestion,
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF14161F),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Your rating helps us improve and reach more students.',
+                    Text(
+                      context.l10n.rateExperienceHelper,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14.5,
                         color: Color(0xFF6B7180),
                         height: 1.3,
@@ -68,7 +70,9 @@ class _RateAppScreenState extends State<RateAppScreen> {
                           splashRadius: 26,
                           onPressed: () => setState(() => _rating = index + 1),
                           icon: Icon(
-                            active ? Icons.star_rounded : Icons.star_border_rounded,
+                            active
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
                             size: 38,
                             color: active
                                 ? const Color(0xFFF4BD23)
@@ -79,7 +83,9 @@ class _RateAppScreenState extends State<RateAppScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _rating == 0 ? 'Tap to rate' : '$_rating / 5 selected',
+                      _rating == 0
+                          ? context.l10n.tapToRate
+                          : context.l10n.ratingSelected(_rating),
                       style: const TextStyle(
                         fontSize: 14.5,
                         color: Color(0xFF555B69),
@@ -94,10 +100,8 @@ class _RateAppScreenState extends State<RateAppScreen> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Store rating placeholder')),
-                    );
+                  onPressed: () async {
+                    await ExternalActions.openStoreReview(context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2F343C),
@@ -107,37 +111,28 @@ class _RateAppScreenState extends State<RateAppScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Rate on Store',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  child: Text(
+                    context.l10n.rateOnStore,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
               TextButton(
-                onPressed: () {
-                  showDialog<void>(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                        title: const Text('Send feedback'),
-                        content: const Text(
-                            'Feedback flow placeholder. Thank you for helping us improve.'),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      );
-                    },
+                onPressed: () async {
+                  final rating = _rating == 0 ? 'unrated' : '$_rating/5';
+                  await ExternalActions.openSupportEmail(
+                    context,
+                    subject: context.l10n.feedbackSubject(rating),
+                    body: context.l10n.feedbackBody,
                   );
                 },
-                child: const Text(
-                  'Send feedback',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.sendFeedback,
+                  style: const TextStyle(
                     color: Color(0xFF4D6AF0),
                     fontWeight: FontWeight.w700,
                   ),

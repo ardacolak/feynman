@@ -1,0 +1,817 @@
+{
+  "@@locale": "ar",
+  "premium": "Premium",
+  "@hiName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "@googleSignInFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@joinedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "@deletedNoteSnackbar": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "@differentKeywordForQuery": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "@totalMetric": {
+    "placeholders": {
+      "total": {},
+      "unit": {}
+    }
+  },
+  "@weeklyGoalRemainingDaysMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reminderTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@streakExtendedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@streakExtendedHoursCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@streakStudyMoreMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@streakStudyMoreMinutesCompact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@streakProtectMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayMinutesGoal": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@dailyProgressToday": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@selectedOfferPreference": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@billingIntegrationStatus": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@activeProductLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "@paywallIssueLabel": {
+    "placeholders": {
+      "issue": {}
+    }
+  },
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "@lastCheckoutVisitLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "@lastRestoreRequestLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "@premiumActiveUntilLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "@freePlanGenerationSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@generationPremiumTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@generationPremiumMessage": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "@generationAvailableMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@freePlanSummaryLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumBadge": "PREMIUM",
+  "@atLeastCharactersError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "@durationLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "@dayCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@minuteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@characterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@estimatedPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicOverdueCardsSlowingRetention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicMomentumUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicMasterySlipped": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicCardsDueTodayKeepStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicQuizAndRecall": {
+    "placeholders": {
+      "quiz": {
+        "type": "int"
+      },
+      "recall": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicQuizAverageRecent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "@topicRecallRateMastery": {
+    "placeholders": {
+      "recall": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightBestDayAverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "day": {}
+    }
+  },
+  "@insightBestDayConsistent": {
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "@insightPeakTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightStrongestTopicNoOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightStrongestTopicWithOverdue": {
+    "placeholders": {
+      "mastery": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightFocusOverdueBlocking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@insightFocusDueAndMastery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "int"
+      }
+    }
+  },
+  "@badgeDaysToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@badgeWeeksToUnlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@renewsEvery": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "@freeTrialLabel": {
+    "placeholders": {
+      "periods": {},
+      "period": {}
+    }
+  },
+  "@introOfferFrom": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "@ratingSelected": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "@feedbackSubject": {
+    "placeholders": {
+      "rating": {}
+    }
+  },
+  "back": "رجوع",
+  "cancel": "يلغي",
+  "close": "يغلق",
+  "restore": "يعيد",
+  "undo": "تراجع",
+  "save": "يحفظ",
+  "start": "يبدأ",
+  "pause": "يوقف",
+  "review": "مراجعة",
+  "today": "اليوم",
+  "overdue": "تأخرت",
+  "free": "حر",
+  "connected": "متصل",
+  "englishOnlyNotice": "هذا النص القانوني متاح حاليًا باللغة الإنجليزية فقط.",
+  "openInBrowser": "فتح في المتصفح",
+  "hiName": "مرحبًا، {name}!",
+  "guestUser": "مستخدم ضيف",
+  "backToSchool": "العودة إلى المدرسة",
+  "sale50Off": "بيع خصم 50%",
+  "getNow": "احصل الآن",
+  "startLearning": "ابدأ\nالتعلم",
+  "createNotes": "إنشاء ملاحظات",
+  "createNotesDescription": "أنشئ ملاحظات واختبارات وبطاقات تعليمية والمزيد لمساعدتك على التعلم بشكل أسرع.",
+  "createQuiz": "إنشاء اختبار",
+  "createQuizStarted": "بدأ إنشاء اختبار",
+  "backToHome": "العودة إلى المنزل",
+  "myLibrary": "مكتبتي",
+  "allNotes": "جميع الملاحظات",
+  "settings": "إعدادات",
+  "changeLanguage": "تغيير اللغة",
+  "changeLanguageHelper": "تغيير اللغة المستخدمة في التطبيق",
+  "homeTab": "بيت",
+  "libraryTab": "مكتبة",
+  "progressTab": "تقدم",
+  "profileTab": "حساب تعريفي",
+  "welcomeTo": "مرحبا بكم في",
+  "appTaglineTitle": "\"تقنية فاينمان\"",
+  "appTaglineSubtitle": "\"اشرح أي شيء وكأنني في الخامسة من عمري\"",
+  "signInWithGoogle": "قم بتسجيل الدخول باستخدام جوجل",
+  "skipForNow": "تخطي الآن",
+  "accountSecure": "حسابك آمن",
+  "byContinuingAgree": "من خلال الاستمرار، فإنك توافق على لدينا",
+  "andWord": "و",
+  "googleSignInCancelled": "تم إلغاء تسجيل الدخول إلى Google.",
+  "googleSignInFailed": "فشل تسجيل الدخول إلى Google: {error}",
+  "googleSignOutFailed": "فشل تسجيل الخروج. يرجى المحاولة مرة أخرى.",
+  "connecting": "جارٍ الاتصال...",
+  "syncYourProfileHint": "قم بتسجيل الدخول باستخدام Google لمزامنة ملفك الشخصي",
+  "logoutQuestion": "تسجيل الخروج؟",
+  "logoutPrompt": "سوف تحتاج إلى تسجيل الدخول مرة أخرى.",
+  "logout": "تسجيل الخروج",
+  "joinDateUnavailable": "تاريخ الانضمام غير متاح",
+  "joinedOn": "انضم {date}",
+  "firebaseConfigHint": "لم يتم تكوين Firebase بعد. أضف google-services.json إلى android/app.",
+  "accountStatus": "حالة الحساب",
+  "version": "إصدار",
+  "goalsAndStreak": "الأهداف والخط",
+  "rateFeynmanAi": "قيم Feynman AI بـ 5 نجوم",
+  "shareFeynmanAi": "شارك فاينمان الذكاء الاصطناعي",
+  "getHelp": "احصل على المساعدة",
+  "privacyPolicy": "سياسة الخصوصية",
+  "termsOfService": "شروط الخدمة",
+  "superDangerZone": "منطقة الخطر الفائقة",
+  "deleteAccount": "حذف الحساب",
+  "searchNotesHint": "البحث في الملاحظات أو الملخصات أو المصادر...",
+  "deletedNoteSnackbar": "تم حذف \"{title}\".",
+  "noMatchesFound": "لم يتم العثور على أي تطابقات",
+  "noNotesYet": "لا توجد ملاحظات حتى الآن",
+  "differentKeywordForQuery": "جرّب كلمة رئيسية مختلفة لـ \"{query}\".",
+  "createNotesFromPlusHint": "أنشئ ملاحظات من الزر + لرؤيتها هنا.",
+  "note": "ملحوظة",
+  "backToLibrary": "العودة إلى المكتبة",
+  "notePreviewPlaceholder": "هذه هي منطقة معاينة الملاحظة الخاصة بك. يمكنك توصيل هذه الشاشة بنموذج المحتوى الذي تم إنشاؤه بعد ذلك.",
+  "progressTitle": "تقدم",
+  "last7Days": "آخر 7 أيام",
+  "streakLabel": "أثَر",
+  "studyTimeLabel": "وقت الدراسة",
+  "notesCreatedLabel": "الملاحظات التي تم إنشاؤها",
+  "avgQuizScoreLabel": "متوسط ​​نقاط الاختبار",
+  "metricTime": "وقت",
+  "metricNotes": "ملحوظات",
+  "metricQuizzes": "مسابقات",
+  "metricFlashcards": "البطاقات التعليمية",
+  "metricStudyTimeLegend": "وقت الدراسة",
+  "metricNotesLegend": "تم إنشاء الملاحظات",
+  "metricQuizzesLegend": "اكتملت الاختبارات",
+  "metricFlashcardsLegend": "تمت مراجعة البطاقات التعليمية",
+  "totalMetric": "الإجمالي: {total} {unit}",
+  "weeklyActivity": "النشاط الأسبوعي",
+  "less": "أقل",
+  "more": "أكثر",
+  "topics": "المواضيع",
+  "topicsEmpty": "تظهر أهم المواضيع بعد إنشاء الملاحظات وإكمال بعض المراجعات.",
+  "todaysReview": "مراجعة اليوم",
+  "allCaughtUpToday": "جميع المحاصرين لهذا اليوم. عمل عظيم!",
+  "insights": "رؤى",
+  "insightsEmpty": "سيتم تحديث الرؤى بمجرد إنشاء الملاحظات وإجراء الاختبارات ومراجعة البطاقات.",
+  "dayStreak": "خط اليوم",
+  "openStreakDetails": "تفاصيل الخط المفتوح",
+  "quickAddMinutes": "إضافة دقائق سريعة",
+  "todaySection": "اليوم",
+  "weeklyGoal": "الهدف الأسبوعي",
+  "activeDays": "أيام نشطة",
+  "weeklyTarget": "الهدف الأسبوعي",
+  "weeklyGoalCompletedMessage": "تم الانتهاء من الهدف الأسبوعي. استمر في تكديس الأيام النشطة.",
+  "weeklyGoalRemainingDaysMessage": "ادرس {count} يومًا إضافيًا هذا الأسبوع لتحقيق هدفك.",
+  "goalSettings": "إعدادات الأهداف",
+  "dailyGoal": "الهدف اليومي",
+  "weeklyGoalSetting": "الهدف الأسبوعي",
+  "saveGoals": "حفظ الأهداف",
+  "badges": "شارات",
+  "reminder": "تذكير",
+  "reminderTime": "وقت التذكير: {time}",
+  "keepYourStreakAlive": "أكمل هدف اليوم لتحافظ على خطك حيًا.",
+  "startStudySession": "ابدأ جلسة الدراسة",
+  "addMinutes": "أضف دقائق",
+  "bestStreak": "أفضل خط",
+  "focusSession": "جلسة التركيز",
+  "stopAndSave": "توقف وحفظ",
+  "streakExtendedHours": "مددتَ سلسلتك مع بقاء {count} ساعة في هذا اليوم. عمل رائع!",
+  "streakExtendedHoursCompact": "تبقّى {count} ساعة اليوم.",
+  "streakStudyMoreMinutes": "ادرس {count} دقيقة إضافية اليوم لتحافظ على استمرارية خطك.",
+  "streakStudyMoreMinutesCompact": "{count} دقيقة إضافية لمواصلة العمل.",
+  "streakProtectMessage": "ابدأ اليوم للحفاظ على سلسلة {count} يومًا الخاصة بك.",
+  "streakStartNewMessage": "أكمل هدفك اليوم لتبدأ سلسلة جديدة.",
+  "todayMinutesGoal": "{today} / {goal} دقيقة",
+  "dailyProgressToday": "{today} / {goal} دقيقة اليوم",
+  "restoringPurchases": "استعادة المشتريات",
+  "processingPurchase": "معالجة الشراء",
+  "loadingOffers": "جاري تحميل العروض",
+  "premiumActiveLabel": "Premium مفعل",
+  "previewPremium": "معاينة Premium",
+  "startPremium": "ابدأ Premium",
+  "selectedOfferPreference": "تفضيل العرض المحدد: {label}",
+  "billingIntegrationStatus": "تكامل الفوترة: {label}",
+  "subscriptionStatusTitle": "حالة الاشتراك",
+  "activeProductLabel": "المنتج النشط: {id}",
+  "paywallIssueLabel": "مشكلة نظام حظر الاشتراك غير المدفوع: {issue}",
+  "billingPreviewModeMessage": "وضع المعاينة التكيفي نشط. أضف ADAPTY_PUBLIC_SDK_KEY لتبديل هذه الشاشة إلى عمليات الشراء المباشرة من المتجر.",
+  "billingLoadingMessage": "التكيف متصل. يتم تحميل منتجات المتجر لهذا الموضع.",
+  "billingErrorMessage": "تم توصيل Adapty ولكن تعذر تحميل موضع نظام حظر الاشتراك غير المدفوع. احتفظ بهذه الشاشة قيد المعاينة حتى يتم إصلاح تكوين لوحة المعلومات.",
+  "billingReadyMessage": "التكيف متصل. تستخدم الأسعار وتدفق الشراء والاستعادة الآن منتجات المتجر من الموضع الحالي.",
+  "weeklyPlanTitle": "أسبوعي",
+  "weeklyPlanSubtitle": "وصول مرن لفترات الامتحانات النشطة",
+  "yearlyPlanTitle": "سنوي",
+  "yearlyPlanSubtitle": "أفضل قيمة للدراسة اليومية المتسقة",
+  "monthlyPlanTitle": "شهريا",
+  "monthlyPlanSubtitle": "خيار متوازن لدورات دراسية أقصر",
+  "previewOnly": "معاينة فقط",
+  "bestOffer": "أفضل عرض",
+  "popular": "شائع",
+  "purchasesRestored": "تمت استعادة المشتريات بنجاح.",
+  "noActivePurchasesToRestore": "لم يتم العثور على مشتريات نشطة لاستعادتها.",
+  "purchaseCancelled": "تم إلغاء الشراء.",
+  "purchasePending": "الشراء في انتظار التأكيد.",
+  "premiumAccessUpdated": "تم تحديث الوصول المميز بنجاح.",
+  "purchaseFailed": "فشل الشراء: {error}",
+  "restoreFailed": "فشلت الاستعادة: {error}",
+  "adaptyNotConfigured": "لم يتم تكوين التكيف",
+  "adaptyConnectedPaywallUnavailable": "التكيف متصل، نظام حظر الاشتراك غير المدفوع غير متوفر",
+  "syncingStoreProducts": "مزامنة منتجات المتجر",
+  "adaptyConnected": "التكيف متصل",
+  "adaptyConnectedNoProducts": "تم توصيل التكيف، ولم يتم تحميل أي منتجات",
+  "pricingNotOpenedYet": "لم يتم فتح التسعير بعد",
+  "lastCheckoutVisitLabel": "آخر زيارة للدفع: {value}",
+  "noRestoreRequestYet": "لم يتم إرسال طلب الاستعادة حتى الآن",
+  "lastRestoreRequestLabel": "آخر طلب استعادة: {value}",
+  "noPremiumEntitlement": "لا يوجد استحقاق Premium نشط",
+  "premiumActiveUntilLabel": "Premium فعال حتى {date}",
+  "premiumActiveSummary": "Premium مفعل. جميع أوضاع الإنشاء مفتوحة.",
+  "freePlanGenerationSummary": "تتضمن الخطة المجانية {limit} عملية إنشاء ملاحظات من النص/الصورة يوميًا. يتطلب الإنشاء من الصوت وYouTube وPDF اشتراك Premium.",
+  "unlimitedGenerationAvailable": "يتوفر إنشاء ملاحظات غير محدود لهذا الحساب.",
+  "generationPremiumTitle": "{label} ضمن Premium",
+  "generationPremiumMessage": "{label} متاح ضمن Premium. قم بالترقية لفتح إنشاء الملاحظات من PDF وYouTube والصوت.",
+  "dailyFreeLimitReachedTitle": "تم الوصول إلى الحد المجاني اليومي",
+  "dailyFreeLimitReachedMessage": "تتضمن الخطة المجانية عمليتي إنشاء ملاحظات من النص/الصورة يوميًا. قم بالترقية للمتابعة بلا حدود.",
+  "generationAvailableTitle": "الإنشاء متاح",
+  "generationAvailableMessage": "تبقّى {count} من عمليات إنشاء النص/الصورة اليوم في الخطة المجانية.",
+  "freePlanSummaryLabel": "الخطة المجانية: تبقّى {remaining}/{limit} من عمليات إنشاء النص/الصورة اليوم.",
+  "createSheetTitle": "إنشاء ملاحظة/لعبة/تعلّم",
+  "recordAudio": "سجل الصوت",
+  "recordAudioSubtitle": "إنشاء ملاحظة من أي تسجيل صوتي",
+  "uploadAudio": "تحميل الصوت",
+  "uploadAudioSubtitle": "قم بتحميل ملف صوتي لإنشاء موضوع",
+  "captureTextOrImage": "التقاط النص أو الصورة",
+  "captureTextOrImageSubtitle": "التقاط أي شيء لإنشاء موضوع",
+  "youtubeVideo": "فيديو يوتيوب",
+  "youtubeSubtitle": "أدخل رابط فيديو YouTube لإنشاء موضوع",
+  "pdfBookOrDocument": "كتاب أو وثيقة PDF",
+  "pdfSubtitle": "قم بتحميل مستند PDF لإنشاء موضوع",
+  "customText": "نص مخصص",
+  "customTextSubtitle": "أدخل نصًا مخصصًا لإنشاء موضوع",
+  "topicGenerateLanguage": "موضوع توليد اللغة",
+  "autoDetectLanguage": "الكشف التلقائي",
+  "generateTopic": "إنشاء الموضوع",
+  "generating": "جارٍ الإنشاء...",
+  "generatingNotes": "جارٍ إنشاء الملاحظات...",
+  "generatedTopic": "الموضوع المولد",
+  "keyPoints": "النقاط الرئيسية",
+  "sourceMetadata": "البيانات الوصفية المصدر",
+  "sourceReferences": "مراجع المصدر",
+  "clipboardEmpty": "الحافظة فارغة",
+  "pasteText": "لصق النص",
+  "enterYourText": "أدخل النص الخاص بك",
+  "typeOrPasteTextHere": "اكتب أو ألصق النص الخاص بك هنا...",
+  "atLeastCharactersError": "الرجاء إدخال {min} حرفًا على الأقل ({current}/{min})",
+  "pressToUploadPdf": "اضغط لتحميل PDF",
+  "supportedPdfFormats": "(التنسيقات المدعومة: pdf بحد أقصى 30 ميجابايت)",
+  "changeFile": "تغيير الملف",
+  "validPdfFileError": "الرجاء تحديد ملف PDF صالح",
+  "pdfTooLargeError": "يجب أن يكون حجم ملف PDF 30 ميجابايت أو أصغر",
+  "pressToUploadAudio": "اضغط لتحميل الصوت",
+  "uploading": "جارٍ التحميل...",
+  "supportedAudioFormats": "(الصيغ المدعومة: mp3، wav، m4a، ogg، flac)",
+  "audioUploaded": "تم تحميل الصوت",
+  "preview": "معاينة",
+  "durationLabel": "المدة: {value}",
+  "transcriptionTitle": "النسخ",
+  "uploadAudioStatusIdle": "قم بتحميل ملف صوتي لتحويله إلى ملاحظات.",
+  "audioSelectedReady": "تم تحديد ملف صوتي. جاهز للنسخ.",
+  "widgetTestAudioSelected": "تم تحديد صوت اختبار القطعة.",
+  "audioUploadFailed": "فشل تحميل الصوت. يرجى المحاولة مرة أخرى.",
+  "downloadingSpeechModel": "جارٍ تنزيل نموذج الكلام على الجهاز...",
+  "transcribingAudioOnDevice": "جارٍ تحويل الصوت إلى نص على هذا الجهاز...",
+  "transcriptionReady": "النسخ جاهز.",
+  "transcribingAudio": "جارٍ تحويل الصوت إلى نص...",
+  "generateFromYoutube": "توليد من يوتيوب",
+  "youtubeDescription": "الصق محاضرة أو برنامجًا تعليميًا أو عنوان URL لفيديو قصير وقم بإنشاء ملخص جاهز للملاحظة.",
+  "enterYoutubeUrl": "أدخل عنوان URL لموقع YouTube",
+  "pasteLink": "لصق الرابط",
+  "openYoutubeApp": "افتح تطبيق يوتيوب",
+  "validYoutubeUrlError": "الرجاء إدخال عنوان URL صالح على YouTube",
+  "transcriptUnavailableForVideo": "النص غير متوفر لهذا الفيديو.",
+  "videoAnalysisFailed": "فشل تحليل الفيديو. يرجى المحاولة مرة أخرى.",
+  "analyzingVideo": "جارٍ تحليل الفيديو...",
+  "relativeJustNow": "الآن",
+  "relativeMinutesAgo": "{count} قبل دقيقة",
+  "relativeHoursAgo": "{count} منذ ساعة",
+  "relativeOneDayAgo": "منذ يوم واحد",
+  "relativeDaysAgo": "{count} منذ أيام",
+  "lastUpdated": "آخر تحديث: {date}",
+  "daysShortUnit": "د",
+  "minutesShortUnit": "م",
+  "notesUnit": "ملحوظات",
+  "quizzesUnit": "مسابقات",
+  "cardsUnit": "بطاقات",
+  "dayCountLabel": "{count} أيام",
+  "minuteCountLabel": "{count} دقيقة",
+  "characterCount": "{count} أحرف",
+  "notNow": "ليس الآن",
+  "viewPremium": "عرض بريميوم",
+  "recordTapMicToStart": "اضغط على الميكروفون لبدء التسجيل",
+  "speechRecognitionUnavailableDevice": "التعرف على الكلام غير متوفر على هذا الجهاز.",
+  "microphoneAccessInitFailed": "تعذر تهيئة الوصول إلى الميكروفون.",
+  "speechRecognitionUnavailable": "التعرف على الكلام غير متوفر.",
+  "listening": "جاري الاستماع...",
+  "transcriptReadyToGenerate": "نسخة جاهزة للتوليد.",
+  "couldNotStartSpeechRecognition": "تعذر بدء التعرف على الكلام.",
+  "recording": "تسجيل...",
+  "recordingStoppedNoSpeech": "توقف التسجيل. لم يتم اكتشاف أي كلام حتى الآن.",
+  "recordSpeechFirst": "سجل بعض الكلام أولاً حتى نتمكن من نسخه.",
+  "noteGenerationFailed": "فشل إنشاء الملاحظة. يرجى المحاولة مرة أخرى.",
+  "liveTranscriptPlaceholder": "سيظهر النص المباشر هنا أثناء التحدث.",
+  "generateNote": "إنشاء ملاحظة",
+  "widgetTestFallbackImageCaptured": "تم التقاط الصورة الاحتياطية لاختبار القطعة.",
+  "widgetTestImageCaptured": "تم التقاط صورة اختبار القطعة",
+  "imageCapturedNoOcr": "تم التقاط الصورة. لم يتمكن التعرف الضوئي على الحروف (OCR) من اكتشاف النص حتى الآن.",
+  "imageCapturedExtracted": "تم التقاط الصورة واستخراج النص بنجاح.",
+  "noTextDetectedManualEntry": "لم يتم اكتشاف أي نص. يمكنك كتابة النص أو لصقه يدويًا.",
+  "textExtractedFromImage": "النص المستخرج من الصورة.",
+  "imageCaptureFailed": "فشل التقاط الصورة أو التعرف الضوئي على الحروف. يرجى المحاولة مرة أخرى.",
+  "sampleTextPasted": "تم لصق نموذج النص",
+  "captureOrEnterTextFirst": "التقط صورة أو أدخل النص أولاً",
+  "scanning": "مسح...",
+  "captureImage": "التقاط الصورة",
+  "capturedImage": "الصورة الملتقطة",
+  "pasteOrTypeTextHere": "الصق أو اكتب النص هنا...",
+  "pdfSelected": "تم تحديد ملف PDF",
+  "choosePdfFirst": "يرجى اختيار ملف PDF أولاً",
+  "choosePdf": "اختر قوات الدفاع الشعبي",
+  "noPdfSelected": "لم يتم تحديد ملف PDF",
+  "estimatedPages": "الصفحات المقدرة: {count}",
+  "masteryLockedIn": "مغلق",
+  "masteryOnTrack": "على المسار الصحيح",
+  "masteryInProgress": "في تَقَدم",
+  "masteryNeedsFocus": "يحتاج إلى التركيز",
+  "topicOverdueCardsSlowingRetention": "{count} بطاقة متأخرة تقلل من الاحتفاظ بالمعلومة.",
+  "topicMomentumUp": "ارتفع الزخم بمقدار {points} نقطة خلال الأسبوع الماضي.",
+  "topicMasterySlipped": "تراجع فريق Mastery {points} من النقاط هذا الأسبوع.",
+  "topicCardsDueTodayKeepStreak": "هناك {count} بطاقة مستحقة اليوم. حافظ على استمرار السلسلة.",
+  "topicQuizAndRecall": "متوسط ​​الاختبار {quiz}% واستدعاء {recall}%.",
+  "topicQuizAverageRecent": "متوسط ​​الاختبار {score}% عبر المحاولات الأخيرة.",
+  "topicRecallRateMastery": "معدل الاستدعاء {recall}% مع {mastery}% إتقان.",
+  "topicNewBuildFirstReview": "موضوع جديد. بناء دورة المراجعة الأولى.",
+  "insightStartHere": "ابدأ هنا",
+  "insightCreateFirstNote": "قم بإنشاء ملاحظتك الأولى",
+  "insightUnlockAfterFirstSession": "يتم فتح الرؤى بعد جلسة الدراسة الأولى.",
+  "insightBestDay": "أفضل يوم",
+  "insightPeakTime": "وقت الذروة",
+  "insightStrongestTopic": "أقوى موضوع",
+  "insightFocusNext": "التركيز بعد ذلك",
+  "insightBestDayAverage": "متوسط ​​{minutes} دقيقة عند الدراسة على {day}.",
+  "insightBestDayConsistent": "أنت تظهر باستمرار على {day}.",
+  "insightPeakTimeMinutes": "{minutes} تم تسجيل الدخول إلى أقوى نافذة لديك.",
+  "insightPeakTimeActions": "تحدث معظم إجراءات دراستك في هذه النافذة.",
+  "insightStrongestTopicNoOverdue": "{mastery}% إتقان بدون بطاقات متأخرة.",
+  "insightStrongestTopicWithOverdue": "إتقان بنسبة {mastery}%، لكن ما زال هناك {count} بطاقة متأخرة.",
+  "insightStayConsistent": "ابق متسقًا",
+  "insightNoUrgentReviewPressure": "لا يوجد ضغط مراجعة عاجلة في الوقت الحالي.",
+  "insightFocusOverdueBlocking": "{count} بطاقة متأخرة تعيق الاحتفاظ بالمعلومة.",
+  "insightFocusDueAndMastery": "هناك {count} بطاقة مستحقة ومستوى الإتقان {mastery}%.",
+  "timeWindowMorning": "صباح",
+  "timeWindowAfternoon": "بعد الظهر",
+  "timeWindowEvening": "مساء",
+  "timeWindowLateNight": "في وقت متأخر من الليل",
+  "badgeUnlocked": "مفتوح",
+  "badgeDaysToUnlock": "يتبقى {count} يومًا لفتحها",
+  "badgeWeeksToUnlock": "يتبقى {count} أسبوعًا لفتحها",
+  "badgeTitleStreak3": "3-يوم اللهب",
+  "badgeRuleStreak3": "الوصول إلى خط 3 أيام",
+  "badgeTitleStreak7": "لهب 7 أيام",
+  "badgeRuleStreak7": "الوصول إلى خط 7 أيام",
+  "badgeTitleStreak14": "14 يومًا من اللهب",
+  "badgeRuleStreak14": "الوصول إلى خط 14 يومًا",
+  "badgeTitleStreak30": "لهب 30 يومًا",
+  "badgeRuleStreak30": "الوصول إلى خط 30 يومًا",
+  "badgeTitleStreak60": "لهب 60 يومًا",
+  "badgeRuleStreak60": "الوصول إلى خط 60 يومًا",
+  "badgeTitleStreak100": "100 يوم لهب",
+  "badgeRuleStreak100": "الوصول إلى خط 100 يوم",
+  "badgeTitleWeekly1": "الفائز الأسبوعي",
+  "badgeRuleWeekly1": "حقق هدفك الأسبوعي مرة واحدة",
+  "badgeTitleWeekly4": "زخم الشهر",
+  "badgeRuleWeekly4": "حقق هدفك الأسبوعي لمدة 4 أسابيع",
+  "badgeTitleDaily7": "يوميا 7",
+  "badgeRuleDaily7": "ضرب الهدف اليومي 7 مرات",
+  "badgeTitleDaily30": "يوميا 30",
+  "badgeRuleDaily30": "ضرب الهدف اليومي 30 مرة",
+  "storeProductManagedByAdapty": "يتم إدارة منتج المتجر عن طريق وضع Adapty",
+  "adaptyConfigurePurchasesMessage": "لم يتم تكوين التكيف. قم بتمرير ADAPTY_PUBLIC_SDK_KEY لتمكين عمليات الشراء.",
+  "offerUnavailableMessage": "هذا العرض غير متوفر في Adapty للتطبيق الحالي.",
+  "adaptyConfigureRestoreMessage": "لم يتم تكوين التكيف. قم بتمرير ADAPTY_PUBLIC_SDK_KEY لتمكين الاستعادة.",
+  "oneTimePurchase": "شراء لمرة واحدة",
+  "renewsEvery": "يتجدد كل {period}",
+  "freeTrialLabel": "النسخة التجريبية المجانية: {periods} {period}",
+  "freeTrialAvailable": "النسخة التجريبية المجانية متاحة",
+  "introOfferFrom": "عرض تمهيدي من {price}",
+  "introOfferAvailable": "العرض التمهيدي متاح",
+  "specialOfferAvailable": "عرض خاص متاح",
+  "periodDay": "يوم",
+  "periodWeek": "أسبوع",
+  "periodMonth": "شهر",
+  "periodYear": "سنة",
+  "periodOther": "فترة",
+  "currentPlan": "الخطة الحالية",
+  "billingStatus": "حالة الفواتير",
+  "selectedOffer": "العرض المختار",
+  "checkout": "الدفع",
+  "storeSync": "مزامنة المتجر",
+  "product": "منتج",
+  "profileId": "معرف الملف الشخصي",
+  "customerId": "معرف العميل",
+  "currentProductValue": "قيمة المنتج الحالية",
+  "accountBenefitGeneration": "أنشئ ملاحظات من مصادر نصية وPDF وصور وصوتية ويوتيوب",
+  "accountBenefitReview": "قم بالمراجعة باستخدام البطاقات التعليمية والاختبارات وقائمة انتظار التكرار المتباعد",
+  "accountBenefitProgress": "تتبع نشاط الدراسة والشرائط والتقدم في الموضوع",
+  "accountBenefitOrganize": "تنظيم الملاحظات في مجلدات وتحريرها لاحقًا",
+  "openPremiumPlans": "افتح خطط بريميوم",
+  "restorePurchasesCta": "استعادة المشتريات",
+  "faqCreateNoteQuestion": "كيف أقوم بإنشاء ملاحظة جديدة؟",
+  "faqCreateNoteAnswer": "استخدم الزر + في الرصيف السفلي واختر إنشاء ملاحظات.",
+  "faqRestoreQuestion": "كيف يمكنني استعادة المشتريات؟",
+  "faqRestoreAnswer": "افتح حالة الحساب، ثم انقر فوق استعادة المشتريات لمزامنة خطتك.",
+  "faqChangeLanguageQuestion": "هل يمكنني تغيير لغة التطبيق؟",
+  "faqChangeLanguageAnswer": "نعم. انتقل إلى ملف التعريف > الإعدادات > تغيير اللغة واحفظه.",
+  "faqContactSupportQuestion": "كيف يمكنني الاتصال بالدعم؟",
+  "faqContactSupportAnswer": "استخدم بطاقة الاتصال بالدعم أدناه لإرسال بريد إلكتروني إلينا.",
+  "contactSupport": "اتصل بالدعم",
+  "sendEmail": "إرسال البريد الإلكتروني",
+  "reportBug": "الإبلاغ عن خطأ",
+  "bugDescriptionHint": "اوصفي ما حدث...",
+  "bugReportDraftOpened": "تم فتح مسودة تقرير الخطأ",
+  "submit": "يُقدِّم",
+  "shareAppDescription": "تعلم بشكل أسرع باستخدام الملاحظات والاختبارات وأدوات التعلم المدعومة بالذكاء الاصطناعي.",
+  "linkCopied": "تم نسخ الرابط",
+  "copyLink": "نسخ الوصلة",
+  "share": "يشارك",
+  "rateExperienceQuestion": "كيف كانت تجربتك؟",
+  "rateExperienceHelper": "يساعدنا تقييمك على التحسن والوصول إلى المزيد من الطلاب.",
+  "tapToRate": "انقر للتقييم",
+  "ratingSelected": "{rating} / 5 محدد",
+  "rateOnStore": "قيّم على المتجر",
+  "sendFeedback": "إرسال ردود الفعل",
+  "feedbackSubject": "تعليقات فاينمان حول الذكاء الاصطناعي ({rating})",
+  "feedbackBody": "أرغب في مشاركة تعليقاتي حول Feynman AI.",
+  "cannotBeUndone": "لا يمكن التراجع عن هذا",
+  "deleteAccountWarning": "ستتم إزالة ملاحظاتك وتقدمك وبيانات حسابك نهائيًا.",
+  "delete": "يمسح",
+  "deletionRequestDraftOpened": "تم فتح مسودة البريد الإلكتروني لطلب الحذف",
+  "dangerZone": "منطقة الخطر",
+  "deletingRemovesTitle": "سيؤدي حذف حسابك إلى إزالة:",
+  "dangerItemNotes": "جميع الملاحظات والمحتوى الذي تم إنشاؤه",
+  "dangerItemProgress": "تعلم التاريخ والتقدم",
+  "dangerItemSubscription": "الاشتراك وتفضيلات الملف الشخصي",
+  "typeDeleteToContinue": "اكتب DELETE للمتابعة",
+  "appVersion": "إصدار التطبيق",
+  "buildNumber": "رقم البناء",
+  "releaseChannel": "الافراج عن القناة",
+  "stable": "مستقر",
+  "changelogPreview": "معاينة سجل التغيير",
+  "changelogLineOne": "تجربة إعدادات الملف الشخصي الجديدة",
+  "changelogLineTwo": "تحسين التحولات paywall",
+  "changelogLineThree": "إصلاحات الأداء والتلميع البصري",
+  "noUpdatesAvailable": "لا توجد تحديثات متاحة",
+  "checkForUpdates": "التحقق من وجود تحديثات"
+}

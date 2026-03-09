@@ -58,6 +58,50 @@ class ProgressSnapshot {
     final ratio = todayMinutes / dailyGoalMinutes;
     return ratio.clamp(0, 1).toDouble();
   }
+
+  bool get todayGoalCompleted => todayMinutes >= dailyGoalMinutes;
+
+  bool get hasTodayActivity => todayMinutes > 0;
+
+  int get remainingMinutesToday => math.max(dailyGoalMinutes - todayMinutes, 0);
+
+  int get completedDaysThisWeek =>
+      weekDays.where((day) => day.hitDailyGoal).length.clamp(0, 7);
+
+  int get hoursLeftToday {
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final minutesLeft = nextMidnight.difference(now).inMinutes;
+    return math.max(1, (minutesLeft / 60).ceil());
+  }
+
+  List<WeekDayProgress> get streakWeekDays {
+    final now = DateTime.now();
+    final weekStart = _startOfSundayWeek(now);
+    return List<WeekDayProgress>.generate(7, (index) {
+      final date = weekStart.add(Duration(days: index));
+      final minutes = studyLog[_dateKey(date)] ?? 0;
+      return WeekDayProgress(
+        date: date,
+        minutes: minutes,
+        isActive: minutes > 0,
+        hitDailyGoal: minutes >= dailyGoalMinutes,
+      );
+    });
+  }
+
+  String _dateKey(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  DateTime _startOfSundayWeek(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    final delta = day.weekday % 7;
+    return day.subtract(Duration(days: delta));
+  }
 }
 
 class ProgressTracker {

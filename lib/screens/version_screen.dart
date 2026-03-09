@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 
 class VersionScreen extends StatelessWidget {
   const VersionScreen({super.key});
@@ -46,9 +47,9 @@ class VersionScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F6F8),
         elevation: 0,
-        title: const Text(
-          'Version',
-          style: TextStyle(
+        title: Text(
+          context.l10n.version,
+          style: const TextStyle(
             color: Color(0xFF12131A),
             fontWeight: FontWeight.w800,
           ),
@@ -60,11 +61,11 @@ class VersionScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
           child: Column(
             children: [
-              _tile(label: 'App Version', value: '2.0.1'),
+              _tile(label: context.l10n.appVersion, value: '2.0.1'),
               const SizedBox(height: 10),
-              _tile(label: 'Build Number', value: '20100'),
+              _tile(label: context.l10n.buildNumber, value: '20100'),
               const SizedBox(height: 10),
-              _tile(label: 'Release Channel', value: 'Stable'),
+              _tile(label: context.l10n.releaseChannel, value: context.l10n.stable),
               const SizedBox(height: 14),
               Container(
                 width: double.infinity,
@@ -74,9 +75,12 @@ class VersionScreen extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFE6E8EE)),
                 ),
                 padding: const EdgeInsets.all(16),
-                child: const Text(
-                  'Changelog Preview\n\n- New profile settings experience\n- Improved paywall transitions\n- Performance fixes and visual polish',
-                  style: TextStyle(
+                child: Text(
+                  '${context.l10n.changelogPreview}\n\n'
+                  '- ${context.l10n.changelogLineOne}\n'
+                  '- ${context.l10n.changelogLineTwo}\n'
+                  '- ${context.l10n.changelogLineThree}',
+                  style: const TextStyle(
                     fontSize: 14.5,
                     color: Color(0xFF2A2D38),
                     height: 1.4,
@@ -91,7 +95,7 @@ class VersionScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('No updates available')),
+                      SnackBar(content: Text(context.l10n.noUpdatesAvailable)),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -102,9 +106,9 @@ class VersionScreen extends StatelessWidget {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Check for updates',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.checkForUpdates,
+                    style: const TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w800,
                     ),

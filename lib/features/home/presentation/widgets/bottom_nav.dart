@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 
 class ThemedBottomDockNav extends StatefulWidget {
   final double safeBottom;
@@ -143,7 +144,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                       child: _DockTabItem(
                         tapKey: const Key('homeTab'),
                         icon: Icons.home_rounded,
-                        label: 'Home',
+                        label: context.l10n.homeTab,
                         active: activeIndex == 0,
                         onTap: () {
                           setState(() => activeIndex = 0);
@@ -155,7 +156,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                       child: _DockTabItem(
                         tapKey: const Key('libraryTab'),
                         icon: Icons.library_books_outlined,
-                        label: 'Library',
+                        label: context.l10n.libraryTab,
                         active: activeIndex == 1,
                         onTap: () {
                           setState(() => activeIndex = 1);
@@ -168,7 +169,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                       child: _DockTabItem(
                         tapKey: const Key('progressTab'),
                         icon: Icons.bar_chart_rounded,
-                        label: 'Progress',
+                        label: context.l10n.progressTab,
                         active: activeIndex == 3,
                         onTap: () {
                           setState(() => activeIndex = 3);
@@ -180,7 +181,7 @@ class _ThemedBottomDockNavState extends State<ThemedBottomDockNav>
                       child: _DockTabItem(
                         tapKey: const Key('profileTab'),
                         icon: Icons.person_outline_rounded,
-                        label: 'Profile',
+                        label: context.l10n.profileTab,
                         active: activeIndex == 4,
                         onTap: () {
                           setState(() => activeIndex = 4);

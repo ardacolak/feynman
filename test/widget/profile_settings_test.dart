@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 
@@ -26,18 +27,12 @@ void main() {
     });
 
     testWidgets('all profile rows navigate to correct screens', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(430, 932));
-      addTearDown(() async {
-        await tester.binding.setSurfaceSize(null);
-      });
       final observer = _PushObserver();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: const ProfileScreen(),
-          navigatorObservers: [observer],
-        ),
+      await pumpRoute(
+        tester,
+        const ProfileScreen(),
+        navigatorObservers: [observer],
       );
-      await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('accountStatusRow')), findsOneWidget);
 
       const routes = <String>[
@@ -78,13 +73,34 @@ void main() {
       await tester.tap(logoutFinder, warnIfMissed: false);
       await advance(tester, 250);
 
-      expect(find.text('Logout?'), findsOneWidget);
-      expect(find.text('You will need to sign in again.'), findsOneWidget);
+      final l10n = appLocalizationsForLocale(LocaleController.instance.locale);
+      expect(find.text(l10n.logoutQuestion), findsOneWidget);
+      expect(find.text(l10n.logoutPrompt), findsOneWidget);
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text(l10n.cancel));
       await advance(tester, 260);
-      expect(find.text('Logout?'), findsNothing);
+      expect(find.text(l10n.logoutQuestion), findsNothing);
       expect(find.byKey(const Key('accountStatusRow')), findsOneWidget);
+    });
+
+    testWidgets('profile keeps goals row without inline streak card',
+        (tester) async {
+      await pumpRoute(tester, const ProfileScreen());
+
+      expect(find.byKey(const Key('goalsStreakRow')), findsOneWidget);
+      expect(find.byKey(const Key('streakSummaryCard')), findsNothing);
+    });
+
+    testWidgets('plus button opens create sheet on profile', (tester) async {
+      await pumpRoute(tester, const ProfileScreen());
+
+      final plusFinder = find.byKey(const Key('plusButton'));
+      expect(plusFinder, findsOneWidget);
+
+      await tester.tap(plusFinder, warnIfMissed: false);
+      await advance(tester, 420);
+
+      expect(find.byKey(const Key('createSheet')), findsOneWidget);
     });
   });
 }

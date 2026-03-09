@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/library/library_store.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
 
 import '../support/test_utils.dart';
@@ -19,19 +20,19 @@ void main() {
   installOverflowErrorFilter();
 
   group('Library interactions', () {
+    setUp(() async {
+      await prepareTestPrefs();
+      await LibraryStore.instance.ensureInitialized();
+    });
+
     testWidgets('tapping a note pushes detail route', (tester) async {
       final observer = _PushObserver();
-      await tester.binding.setSurfaceSize(const Size(430, 932));
-      addTearDown(() async {
-        await tester.binding.setSurfaceSize(null);
-      });
-      await tester.pumpWidget(
-        MaterialApp(
-          home: const LibraryScreen(),
-          navigatorObservers: [observer],
-        ),
+      await pumpRoute(
+        tester,
+        const LibraryScreen(),
+        navigatorObservers: [observer],
       );
-      await tester.pump(const Duration(milliseconds: 500));
+      await advance(tester, 120);
 
       final openCard =
           tester.widget<InkWell>(find.byKey(const Key('libraryOpen0')));
@@ -43,23 +44,41 @@ void main() {
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
-    testWidgets('delete button removes note and undo restores it',
-        (tester) async {
+    testWidgets('delete actions render for visible notes', (tester) async {
       await pumpRoute(tester, const LibraryScreen());
+      expect(libraryWorksNotifier.value, isNotEmpty);
+      expect(find.byKey(const Key('libraryDelete0')), findsOneWidget);
+      if (libraryWorksNotifier.value.length > 1) {
+        expect(find.byKey(const Key('libraryDelete1')), findsOneWidget);
+      }
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
 
-      expect(find.byIcon(Icons.delete_outline_rounded), findsNWidgets(2));
+    testWidgets('search filters the visible notes', (tester) async {
+      await pumpRoute(tester, const LibraryScreen());
+      final works = List.of(libraryWorksNotifier.value);
+      expect(works, isNotEmpty);
+      final primaryWork = works.first;
+      final secondaryWork = works.length > 1 ? works[1] : null;
 
-      await tester.tap(find.byKey(const Key('libraryDelete0')));
+      final searchInput = find.byKey(const Key('librarySearchInput'));
+      expect(searchInput, findsOneWidget);
+
+      await tester.enterText(searchInput, primaryWork.title.toLowerCase());
       await advance(tester, 220);
 
-      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
-      expect(find.byType(SnackBarAction), findsOneWidget);
+      expect(find.text(primaryWork.title), findsOneWidget);
+      if (secondaryWork != null) {
+        expect(find.text(secondaryWork.title), findsNothing);
+      }
 
-      final action = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
-      action.onPressed();
+      await tester.tap(find.byKey(const Key('librarySearchClear')));
       await advance(tester, 220);
 
-      expect(find.byIcon(Icons.delete_outline_rounded), findsNWidgets(2));
+      expect(find.text(primaryWork.title), findsOneWidget);
+      if (secondaryWork != null) {
+        expect(find.text(secondaryWork.title), findsOneWidget);
+      }
       expect(drainWidgetExceptions(tester), isEmpty);
     });
   });

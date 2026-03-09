@@ -5,6 +5,8 @@ abstract class AnalyticsRepository {
 
   Future<List<TopicStat>> getTopTopics();
 
+  Future<List<InsightStat>> getInsights();
+
   Future<List<ReviewItem>> getTodayReview();
 
   Future<Map<String, num>> getKpis();

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/screens/library/create_folder_screen.dart';
 import 'package:ogrenme_ui_clone/screens/library/library_folder_service.dart';
 
@@ -32,34 +34,15 @@ class LibraryFolderOption {
   }) {
     final clean = name.trim();
     return LibraryFolderOption(
-      id: id ?? _idFromName(clean),
+      id: id ?? LibraryFolderService.newFolderId(clean),
       name: clean,
       isDefault: false,
       createdAt: createdAt ?? DateTime.now(),
     );
   }
 
-  static String _idFromName(String name) {
-    final normalized = sanitizeFolderKey(name);
-    if (normalized.isEmpty) return 'folder_${_stableHash(name)}';
-    return 'folder_$normalized';
-  }
-
-  static int _stableHash(String input) {
-    var hash = 5381;
-    for (final code in input.codeUnits) {
-      hash = ((hash << 5) + hash) ^ code;
-      hash &= 0x7fffffff;
-    }
-    return hash;
-  }
-
   static String sanitizeFolderKey(String name) {
-    return name
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
+    return LibraryFolderService.sanitizeFolderKey(name);
   }
 
   LibraryFolderOption copyWith({
@@ -100,20 +83,31 @@ class FolderPickerScreen extends StatefulWidget {
   });
 
   static Future<List<LibraryFolderOption>> loadFolders() async {
-    final stored = await LibraryFolderService.loadCustomFolderNames();
-    final folders = <LibraryFolderOption>[LibraryFolderOption.allNotes()];
-    for (final name in stored) {
-      folders.add(LibraryFolderOption.custom(name: name));
-    }
-    return folders;
+    final stored = await LibraryFolderService.loadCustomFolders();
+    return <LibraryFolderOption>[
+      LibraryFolderOption.allNotes(),
+      ...stored.map(
+        (folder) => LibraryFolderOption.custom(
+          id: folder.id,
+          name: folder.name,
+          createdAt: folder.createdAt,
+        ),
+      ),
+    ];
   }
 
   static Future<void> saveFolders(List<LibraryFolderOption> folders) async {
-    final customNames = folders
+    final customFolders = folders
         .where((folder) => !folder.isDefault)
-        .map((folder) => folder.name)
-        .toList();
-    await LibraryFolderService.saveCustomFolderNames(customNames);
+        .map(
+          (folder) => PersistedLibraryFolder(
+            id: folder.id,
+            name: folder.name,
+            createdAt: folder.createdAt ?? DateTime.now(),
+          ),
+        )
+        .toList(growable: false);
+    await LibraryFolderService.saveCustomFolders(customFolders);
   }
 
   static Future<String> loadSelectedFolderId() async {
@@ -150,12 +144,17 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
 
   List<LibraryFolderOption> _normalizeFolders(List<LibraryFolderOption> input) {
     final result = <LibraryFolderOption>[LibraryFolderOption.allNotes()];
-    final seen = <String>{LibraryFolderOption.allNotesId};
+    final seenIds = <String>{LibraryFolderOption.allNotesId};
+    final seenNames = <String>{'all notes'};
     for (final folder in input) {
       if (folder.id == LibraryFolderOption.allNotesId) continue;
-      if (seen.contains(folder.id)) continue;
-      seen.add(folder.id);
-      result.add(folder.copyWith(isDefault: false));
+      final name = folder.name.trim();
+      final lower = name.toLowerCase();
+      if (folder.id.trim().isEmpty || name.isEmpty) continue;
+      if (seenIds.contains(folder.id) || seenNames.contains(lower)) continue;
+      seenIds.add(folder.id);
+      seenNames.add(lower);
+      result.add(folder.copyWith(name: name, isDefault: false));
     }
     return result;
   }
@@ -170,9 +169,9 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
         primary: stored,
         secondary: _normalizeFolders(widget.initialFolders),
       );
-      final selected = merged.any((f) => f.id == _selectedFolderId)
+      final selected = merged.any((entry) => entry.id == _selectedFolderId)
           ? _selectedFolderId
-          : merged.any((f) => f.id == persistedSelected)
+          : merged.any((entry) => entry.id == persistedSelected)
               ? persistedSelected
               : LibraryFolderOption.allNotesId;
 
@@ -185,10 +184,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
       if (!mounted) return;
       setState(() {
         _folders = _normalizeFolders(widget.initialFolders);
-        if (_folders.isEmpty) {
-          _folders = <LibraryFolderOption>[LibraryFolderOption.allNotes()];
-        }
-        _selectedFolderId = _folders.any((f) => f.id == _selectedFolderId)
+        _selectedFolderId = _folders.any((entry) => entry.id == _selectedFolderId)
             ? _selectedFolderId
             : LibraryFolderOption.allNotesId;
         _isLoading = false;
@@ -201,17 +197,19 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
     required List<LibraryFolderOption> secondary,
   }) {
     final result = <LibraryFolderOption>[LibraryFolderOption.allNotes()];
-    final seen = <String>{'all notes'};
+    final seenIds = <String>{LibraryFolderOption.allNotesId};
+    final seenNames = <String>{'all notes'};
 
     void addList(List<LibraryFolderOption> source) {
       for (final folder in source) {
         if (folder.isDefault) continue;
-        final lower = folder.name.trim().toLowerCase();
-        if (lower.isEmpty || lower == 'all notes' || seen.contains(lower)) {
-          continue;
-        }
-        seen.add(lower);
-        result.add(folder.copyWith(isDefault: false));
+        final name = folder.name.trim();
+        final lower = name.toLowerCase();
+        if (folder.id.trim().isEmpty || name.isEmpty) continue;
+        if (seenIds.contains(folder.id) || seenNames.contains(lower)) continue;
+        seenIds.add(folder.id);
+        seenNames.add(lower);
+        result.add(folder.copyWith(name: name, isDefault: false));
       }
     }
 
@@ -255,7 +253,10 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
         transitionDuration: const Duration(milliseconds: 260),
         reverseTransitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (_, __, ___) => CreateFolderScreen(
-          existingNames: _folders.map((f) => f.name).toSet(),
+          existingNames: _folders
+              .where((folder) => !folder.isDefault)
+              .map((folder) => folder.name)
+              .toSet(),
         ),
         transitionsBuilder: (_, animation, __, child) {
           final curved = CurvedAnimation(
@@ -284,15 +285,18 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
 
   String? _validateFolderName(String input, {String? ignoreFolderId}) {
     final clean = input.trim();
-    if (clean.isEmpty) return 'Folder name is required';
-    if (clean.length > 25) return 'Folder name must be 25 characters or less';
-    if (clean.toLowerCase() == 'all notes') return 'This folder already exists';
+    if (clean.isEmpty) return context.l10n.folderNameRequired;
+    if (clean.length > 25) return context.l10n.folderNameTooLong;
+    if (clean.toLowerCase() == 'all notes') {
+      return context.l10n.folderNameReserved;
+    }
     final exists = _folders.any(
       (folder) =>
           folder.id != ignoreFolderId &&
+          !folder.isDefault &&
           folder.name.toLowerCase() == clean.toLowerCase(),
     );
-    if (exists) return 'Folder name already exists';
+    if (exists) return context.l10n.folderNameExists;
     return null;
   }
 
@@ -303,7 +307,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -321,12 +325,12 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                 const SizedBox(height: 10),
                 ListTile(
                   leading: const Icon(Icons.drive_file_rename_outline_rounded),
-                  title: const Text(
-                    'Rename Folder',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  title: Text(
+                    context.l10n.renameFolderTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   onTap: () {
-                    Navigator.of(context).pop(_FolderMenuAction.rename);
+                    Navigator.of(sheetContext).pop(_FolderMenuAction.rename);
                   },
                 ),
                 ListTile(
@@ -334,15 +338,15 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                     Icons.delete_outline_rounded,
                     color: Color(0xFFD55663),
                   ),
-                  title: const Text(
-                    'Delete Folder',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.deleteFolderTitle,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       color: Color(0xFFD55663),
                     ),
                   ),
                   onTap: () {
-                    Navigator.of(context).pop(_FolderMenuAction.delete);
+                    Navigator.of(sheetContext).pop(_FolderMenuAction.delete);
                   },
                 ),
               ],
@@ -372,16 +376,16 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: const Color(0xFFF8F8FC),
-              title: const Text(
-                'Rename Folder',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              title: Text(
+                context.l10n.renameFolderTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               content: TextField(
                 controller: controller,
                 maxLength: 25,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Enter folder name',
+                  hintText: context.l10n.enterFolderName,
                   counterText: '',
                   errorText: errorText,
                   border: OutlineInputBorder(
@@ -392,7 +396,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -409,17 +413,17 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                       Navigator.of(dialogContext).pop();
                       return;
                     }
-                    setState(() {
-                      if (_selectedFolderId == folder.id) {
-                        _selectedFolderId =
-                            LibraryFolderOption.custom(name: updatedName).id;
-                      }
-                      _hasStructuralChanges = true;
-                    });
-                    await LibraryFolderService.renameFolder(
-                      fromName: folder.name,
+                    final renamed = await LibraryFolderService.renameFolder(
+                      id: folder.id,
                       toName: updatedName,
                     );
+                    if (!renamed) {
+                      setDialogState(
+                        () => errorText = context.l10n.folderNameExists,
+                      );
+                      return;
+                    }
+                    _hasStructuralChanges = true;
                     await _loadFoldersFromStorage();
                     await FolderPickerScreen.saveSelectedFolderId(
                       _selectedFolderId,
@@ -427,7 +431,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                     if (!mounted || !dialogContext.mounted) return;
                     Navigator.of(dialogContext).pop();
                   },
-                  child: const Text('Save'),
+                  child: Text(context.l10n.save),
                 ),
               ],
             );
@@ -442,28 +446,28 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
   Future<void> _deleteFolder(LibraryFolderOption folder) async {
     final approved = await showDialog<bool>(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: const Color(0xFFF8F8FC),
-          title: const Text(
-            'Delete Folder',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          title: Text(
+            context.l10n.deleteFolderTitle,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           content: Text(
-            'Delete "${folder.name}" folder?',
+            context.l10n.deleteFolderMessage(folder.name),
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFD55663),
               ),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Delete'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(context.l10n.delete),
             ),
           ],
         );
@@ -472,7 +476,11 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
 
     if (approved != true) return;
 
-    await LibraryFolderService.deleteFolder(folder.name);
+    await LibraryStore.instance.moveWorksFromFolder(
+      fromFolderId: folder.id,
+      toFolderId: LibraryFolderOption.allNotesId,
+    );
+    await LibraryFolderService.deleteFolder(folder.id);
     if (!mounted) return;
     setState(() {
       if (_selectedFolderId == folder.id) {
@@ -489,6 +497,11 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
       return widget.noteCounts[LibraryFolderOption.allNotesId] ?? 0;
     }
     return widget.noteCounts[folder.id] ?? 0;
+  }
+
+  String _folderLabel(BuildContext context, LibraryFolderOption folder) {
+    if (folder.isDefault) return context.l10n.allNotes;
+    return folder.name;
   }
 
   @override
@@ -535,12 +548,16 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                             color: Color(0xFF7C80F0),
                           ),
                           const SizedBox(width: 7),
-                          Text(
-                            'Folder ($customCount)',
-                            style: TextStyle(
-                              fontSize: fs(17, min: 16, max: 19),
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF14161C),
+                          Flexible(
+                            child: Text(
+                              context.l10n.folderCountTitle(customCount),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: fs(17, min: 16, max: 19),
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF14161C),
+                              ),
                             ),
                           ),
                         ],
@@ -609,7 +626,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          folder.name,
+                                          _folderLabel(context, folder),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -621,7 +638,7 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '$count ${count == 1 ? 'Note' : 'Notes'}',
+                                          context.l10n.folderNotesCount(count),
                                           style: TextStyle(
                                             fontSize: fs(14, min: 13, max: 14),
                                             fontWeight: FontWeight.w600,
@@ -699,9 +716,9 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
                     color: Colors.white,
                   ),
                 ),
-                label: const Text(
-                  'Create Folder',
-                  style: TextStyle(
+                label: Text(
+                  context.l10n.createFolderCta,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,12 +7,17 @@ import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.d
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/header_row.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/paywall_screen.dart';
+import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
+import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
 import 'package:ogrenme_ui_clone/screens/feynman/feynman_explore_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/goals_streak_screen.dart';
 import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
+import 'package:ogrenme_ui_clone/widgets/streak_summary_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,11 +27,22 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  static const double _streakSummaryEstimatedHeight = 220;
+  static const double _backToSchoolBaseHeight = 156;
+  static const double _feynmanBaseHeight = 166;
+  static const double _notesBaseHeight = 160;
+  static const double _homeCardGap = 14;
+  static const double _homeBottomPadding = 18;
+
   final AuthService _authService = AuthService.instance;
+  final FocusSessionController _focusSessionController =
+      FocusSessionController.instance;
   late final AnimationController intro;
   late final AnimationController ambient;
   late final AnimationController plusIn;
+  ProgressSnapshot? _progressSnapshot;
   Key _navKey = UniqueKey();
+  bool _hadFocusSession = false;
 
   void _openPaywall() {
     Navigator.of(context).push(
@@ -83,6 +100,35 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     setState(() => _navKey = UniqueKey());
   }
 
+  Future<void> _openGoalsStreak() async {
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (_, __, ___) => const GoalsStreakScreen(),
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.025),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+    if (!mounted) return;
+    _loadProgress();
+  }
+
   Future<void> _openProfile() async {
     await Navigator.of(context).push(
       PageRouteBuilder(
@@ -110,6 +156,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
     if (!mounted) return;
     setState(() => _navKey = UniqueKey());
+    _loadProgress();
   }
 
   Future<void> _openProgress() async {
@@ -139,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
     if (!mounted) return;
     setState(() => _navKey = UniqueKey());
+    _loadProgress();
   }
 
   Future<void> _openChangeLanguage() async {
@@ -170,6 +218,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   void _openCreateSheet() {
     showCreateSheet(context);
+  }
+
+  Future<void> _loadProgress() async {
+    final snapshot = await ProgressTracker.load();
+    if (!mounted) return;
+    setState(() => _progressSnapshot = snapshot);
   }
 
   void _openFeynmanExplore() {
@@ -211,14 +265,26 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     plusIn = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 620))
       ..forward();
+    _hadFocusSession = _focusSessionController.hasSession;
+    _focusSessionController.addListener(_handleFocusSessionChanged);
+    _loadProgress();
   }
 
   @override
   void dispose() {
+    _focusSessionController.removeListener(_handleFocusSessionChanged);
     intro.dispose();
     ambient.dispose();
     plusIn.dispose();
     super.dispose();
+  }
+
+  void _handleFocusSessionChanged() {
+    final hasSession = _focusSessionController.hasSession;
+    if (_hadFocusSession && !hasSession) {
+      unawaited(_loadProgress());
+    }
+    _hadFocusSession = hasSession;
   }
 
   double st(double a, double b, {Curve c = Curves.easeOutCubic}) {
@@ -243,6 +309,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
+  double _homeContentFitScale({
+    required double viewportHeight,
+    required bool hasStreak,
+    required double responsiveScale,
+  }) {
+    if (viewportHeight <= 0) return 1;
+
+    final baseCardsHeight =
+        (_backToSchoolBaseHeight + _feynmanBaseHeight + _notesBaseHeight) *
+            responsiveScale;
+    final streakHeight =
+        hasStreak ? _streakSummaryEstimatedHeight * responsiveScale : 0;
+    final gapCount = hasStreak ? 3 : 2;
+    final naturalHeight = baseCardsHeight +
+        streakHeight +
+        (gapCount * _homeCardGap * responsiveScale) +
+        (_homeBottomPadding * responsiveScale);
+
+    return (viewportHeight / naturalHeight).clamp(0.84, 1.0).toDouble();
+  }
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -258,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           body: SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: entry(
@@ -284,77 +371,116 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                       ? ((emailFallback != null &&
                                               emailFallback.isNotEmpty)
                                           ? emailFallback
-                                          : 'User')
-                                      : 'Baran \u00d6ner';
+                                          : context.l10n.guestUser)
+                                      : context.l10n.guestUser;
                           return HeaderRow(
                             onLanguageTap: _openChangeLanguage,
+                            onProfileTap: _openProfile,
                             displayName: displayName,
                           );
                         },
                       )),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Column(
-                      children: [
-                        entry(
-                          a: .14,
-                          b: .48,
-                          dy: 16,
-                          ss: .972,
-                          c: Curves.easeOutExpo,
-                          child: GestureDetector(
-                            key: const Key('backToSchoolCard'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _openPaywall,
-                            child: BackToSchoolCard(
-                              h: 156 * s,
-                              phase: p,
-                              onTap: _openPaywall,
-                            ),
-                          ),
+                  child: LayoutBuilder(
+                    builder: (context, contentConstraints) {
+                      final hasStreak = _progressSnapshot != null;
+                      final baseFitScale = _homeContentFitScale(
+                        viewportHeight: contentConstraints.maxHeight,
+                        hasStreak: hasStreak,
+                        responsiveScale: s,
+                      );
+                      final fitScale = baseFitScale;
+                      final gap =
+                          (12 * s * fitScale).clamp(8.0, 14.0).toDouble();
+                      final bottomPadding = (_homeBottomPadding * fitScale)
+                          .clamp(10.0, 18.0)
+                          .toDouble();
+                      return SingleChildScrollView(
+                        key: const Key('homeScrollView'),
+                        padding: EdgeInsets.fromLTRB(
+                          18,
+                          0,
+                          18,
+                          bottomPadding,
                         ),
-                        SizedBox(height: 14 * s),
-                        entry(
-                          a: .30,
-                          b: .70,
-                          dy: 16,
-                          ss: .972,
-                          c: Curves.easeOutExpo,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _openFeynmanExplore,
-                            child: FeynmanCard(
-                              h: 166 * s,
-                              phase: p + .9,
-                              introT: st(.26, .9, c: Curves.easeOutBack),
-                              onTap: _openFeynmanExplore,
+                        child: Column(
+                          children: [
+                            if (_progressSnapshot != null) ...[
+                              entry(
+                                a: .08,
+                                b: .34,
+                                dy: 14,
+                                ss: .976,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: StreakSummaryCard(
+                                    snapshot: _progressSnapshot!,
+                                    onTap: _openGoalsStreak,
+                                    density: fitScale,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: gap),
+                            ],
+                            entry(
+                              a: .14,
+                              b: .48,
+                              dy: 16,
+                              ss: .972,
+                              c: Curves.easeOutExpo,
+                              child: GestureDetector(
+                                key: const Key('backToSchoolCard'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _openPaywall,
+                                child: BackToSchoolCard(
+                                  h: _backToSchoolBaseHeight * s * fitScale,
+                                  phase: p,
+                                  onTap: _openPaywall,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        SizedBox(height: 14 * s),
-                        entry(
-                          a: .46,
-                          b: .90,
-                          dy: 16,
-                          ss: .972,
-                          c: Curves.easeOutExpo,
-                          child: GestureDetector(
-                            key: const Key('createNotesCard'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _openCreateSheet,
-                            child: NotesCard(
-                              h: 160 * s,
-                              phase: p + 1.8,
-                              onActionTap: _openCreateSheet,
+                            SizedBox(height: gap),
+                            entry(
+                              a: .30,
+                              b: .70,
+                              dy: 16,
+                              ss: .972,
+                              c: Curves.easeOutExpo,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _openFeynmanExplore,
+                                child: FeynmanCard(
+                                  h: _feynmanBaseHeight * s * fitScale,
+                                  phase: p + .9,
+                                  introT: st(.26, .9, c: Curves.easeOutBack),
+                                  onTap: _openFeynmanExplore,
+                                ),
+                              ),
                             ),
-                          ),
+                            SizedBox(height: gap),
+                            entry(
+                              a: .46,
+                              b: .90,
+                              dy: 16,
+                              ss: .972,
+                              c: Curves.easeOutExpo,
+                              child: GestureDetector(
+                                key: const Key('createNotesCard'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _openCreateSheet,
+                                child: NotesCard(
+                                  h: _notesBaseHeight * s * fitScale,
+                                  phase: p + 1.8,
+                                  onActionTap: _openCreateSheet,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const Spacer(),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
               ],

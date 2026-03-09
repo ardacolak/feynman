@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/screens/library/library_folder_service.dart';
 
 class CreateFolderScreen extends StatefulWidget {
@@ -23,9 +24,7 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
     _nameController = TextEditingController();
     _nameController.addListener(() {
       if (!mounted) return;
-      setState(() {
-        _errorText = null;
-      });
+      setState(() => _errorText = null);
     });
   }
 
@@ -39,12 +38,14 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
 
   String? _validateName(String raw) {
     final name = raw.trim();
-    if (name.isEmpty) return 'Folder name is required';
-    if (name.length > 25) return 'Folder name must be 25 characters or less';
-    if (name.toLowerCase() == 'all notes') return 'All Notes is reserved';
+    if (name.isEmpty) return context.l10n.folderNameRequired;
+    if (name.length > 25) return context.l10n.folderNameTooLong;
+    if (name.toLowerCase() == 'all notes') {
+      return context.l10n.folderNameReserved;
+    }
     final lower = name.toLowerCase();
-    final exists = widget.existingNames.any((e) => e.toLowerCase() == lower);
-    if (exists) return 'Folder name already exists';
+    final exists = widget.existingNames.any((entry) => entry.toLowerCase() == lower);
+    if (exists) return context.l10n.folderNameExists;
     return null;
   }
 
@@ -61,7 +62,7 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
     final created = await LibraryFolderService.createFolder(_trimmedName);
     if (!mounted) return;
     if (!created) {
-      setState(() => _errorText = 'Folder name already exists');
+      setState(() => _errorText = context.l10n.folderNameExists);
       return;
     }
     Navigator.of(context).pop(_trimmedName);
@@ -122,7 +123,7 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  'Folder Name',
+                  context.l10n.folderNameLabel,
                   style: TextStyle(
                     fontSize: fs(18, min: 15, max: 20),
                     fontWeight: FontWeight.w700,
@@ -143,7 +144,7 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
                     color: const Color(0xFF1D2028),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Enter folder name',
+                    hintText: context.l10n.enterFolderName,
                     hintStyle: TextStyle(
                       fontSize: fs(16, min: 14, max: 17),
                       fontWeight: FontWeight.w600,
@@ -240,7 +241,7 @@ class _CreateFolderScreenState extends State<CreateFolderScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'Create Folder',
+                                    context.l10n.createFolderCta,
                                     style: TextStyle(
                                       fontSize: fs(16, min: 15, max: 17),
                                       fontWeight: FontWeight.w700,
