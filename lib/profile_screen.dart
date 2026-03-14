@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:ogrenme_ui_clone/app/app_version_info.dart';
 import 'package:ogrenme_ui_clone/auth/auth_service.dart';
 import 'package:ogrenme_ui_clone/auth/guest_session.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
@@ -126,21 +127,22 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> _signInWithGoogle() async {
     if (_authBusy) return;
+    final l10n = context.l10n;
     setState(() => _authBusy = true);
     try {
       final result = await _authService.signInWithGoogle();
       if (result == null) {
-        _showToast(context.l10n.googleSignInCancelled);
+        _showToast(l10n.googleSignInCancelled);
       } else {
         await _guestSession.clear();
       }
     } on StateError catch (_) {
-      _showToast(context.l10n.firebaseConfigHint);
+      _showToast(l10n.firebaseConfigHint);
     } catch (e) {
       final error = e.toString();
       final short =
           error.length > 120 ? '${error.substring(0, 120)}...' : error;
-      _showToast(context.l10n.googleSignInFailed(short));
+      _showToast(l10n.googleSignInFailed(short));
     } finally {
       if (mounted) setState(() => _authBusy = false);
     }
@@ -470,13 +472,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 onTap: () =>
                                     _pushScreen(const AccountStatusScreen()),
                               ),
-                              _settingRow(
-                                rowKey: const Key('versionRow'),
-                                icon: Icons.inventory_2_rounded,
-                                iconColor: const Color(0xFF6B707D),
-                                title: context.l10n.version,
-                                trailingText: '2.0.1',
-                                onTap: () => _pushScreen(const VersionScreen()),
+                              FutureBuilder<AppVersionInfo>(
+                                future: AppVersionInfo.load(),
+                                builder: (context, snapshot) {
+                                  final version = snapshot.data?.versionLabel ?? '-';
+                                  return _settingRow(
+                                    rowKey: const Key('versionRow'),
+                                    icon: Icons.inventory_2_rounded,
+                                    iconColor: const Color(0xFF6B707D),
+                                    title: context.l10n.version,
+                                    trailingText: version,
+                                    onTap: () =>
+                                        _pushScreen(const VersionScreen()),
+                                  );
+                                },
                               ),
                               _settingRow(
                                 rowKey: const Key('goalsStreakRow'),

@@ -814,4 +814,96 @@
   "changelogLineThree": "Leistungsverbesserungen und visuelle Optimierungen",
   "noUpdatesAvailable": "Keine Updates verfügbar",
   "checkForUpdates": "Nach Updates suchen"
+,
+  "flashcardsSwipeHint": "Wische nach links oder rechts, um zu wechseln. Nutze Anzeigen, um die Antwort zu pr?fen.",
+  "studyPrevious": "Zur?ck",
+  "studyNext": "Weiter",
+  "studyShowAnswer": "Antwort anzeigen",
+  "studyHideAnswer": "Antwort ausblenden",
+  "studyPromptLabel": "Frage",
+  "studyAnswerLabel": "Antwort",
+  "studyHintLabel": "Hinweis",
+  "studySourceSnippetLabel": "Quellausschnitt",
+  "studyThinkFirst": "Erst nachdenken",
+  "studyRecallComplete": "Abruf abgeschlossen",
+  "flashcardsLoadErrorTitle": "Lernkarten konnten nicht geladen werden",
+  "flashcardsEmptyTitle": "Noch keine Lernkarten",
+  "flashcardsEmptyMessage": "Erstelle oder erweitere zuerst eine Notiz und komm dann zur?ck, um sie mit Lernkarten zu wiederholen.",
+  "studyCardProgress": "Karte {current} / {total}",
+  "@studyCardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionsCount": "{count, plural, one {# Frage} other {# Fragen}}",
+  "@studyQuestionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studyCorrectCount": "{count} richtig",
+  "@studyCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLoadErrorTitle": "Quiz konnte nicht geladen werden",
+  "quizEmptyTitle": "Noch keine Quizfragen",
+  "quizEmptyMessage": "Erstelle oder erweitere zuerst eine Notiz und komm dann zur?ck, um sie als Quiz zu wiederholen.",
+  "studyCurrentStatus": "Aktuell",
+  "studyCompletedStatus": "Abgeschlossen",
+  "studyUpNextStatus": "Als N?chstes",
+  "studyCorrectStatus": "Richtig",
+  "studyReviewStatus": "Wiederholen",
+  "studyContinue": "Weiter",
+  "studyFinish": "Fertig",
+  "studyQuestionNumber": "Frage {number}",
+  "@studyQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionProgress": "Frage {current} von {total}",
+  "@studyQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHeroSubtitle": "{total} Fragen bereit, bisher {correct} richtig.",
+  "@quizHeroSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCompletionSummary": "{percentage}% richtig bei {title}",
+  "@quizCompletionSummary": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "quizCompletionFootnote": "Diese Punktzahl basiert auf lokal erzeugten Quizfragen aus deiner gespeicherten Notiz."
 }

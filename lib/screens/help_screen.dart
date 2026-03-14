@@ -167,6 +167,8 @@ class _HelpScreenState extends State<HelpScreen> {
                       child: ElevatedButton(
                         onPressed: () async {
                           final messenger = ScaffoldMessenger.of(context);
+                          final bugReportDraftOpened =
+                              context.l10n.bugReportDraftOpened;
                           final sent = await ExternalActions.openBugReport(
                             context,
                             description: _bugController.text,
@@ -175,7 +177,7 @@ class _HelpScreenState extends State<HelpScreen> {
                           _bugController.clear();
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text(context.l10n.bugReportDraftOpened),
+                              content: Text(bugReportDraftOpened),
                             ),
                           );
                         },

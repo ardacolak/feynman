@@ -30,11 +30,46 @@ void main() {
 
       final skipButton = find.byKey(const Key('skipForNowButton'));
       expect(skipButton, findsOneWidget);
+      expect(find.byKey(const Key('googleSignInButton')), findsOneWidget);
 
       await tester.tap(skipButton, warnIfMissed: false);
       await advance(tester, 250);
 
       expect(guestContinued, isTrue);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('legal links trigger their actions', (tester) async {
+      var termsTapped = false;
+      var privacyTapped = false;
+
+      await pumpRoute(
+        tester,
+        WelcomeLoginScreen(
+          authService: AuthService.instance,
+          onTermsTap: () {
+            termsTapped = true;
+          },
+          onPrivacyTap: () {
+            privacyTapped = true;
+          },
+        ),
+      );
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('termsOfServiceLink')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await advance(tester, 150);
+
+      await tester.tap(find.byKey(const Key('termsOfServiceLink')));
+      await advance(tester, 250);
+      expect(termsTapped, isTrue);
+
+      await tester.tap(find.byKey(const Key('privacyPolicyLink')));
+      await advance(tester, 250);
+      expect(privacyTapped, isTrue);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
   });

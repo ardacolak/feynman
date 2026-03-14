@@ -13,14 +13,27 @@ class AuthService {
 
   bool get isReady => FirebaseBootstrap.initialized;
 
+  User? get _visibleCurrentUser {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.isAnonymous) {
+      return null;
+    }
+    return user;
+  }
+
   User? get currentUser {
     if (!isReady) return null;
-    return FirebaseAuth.instance.currentUser;
+    return _visibleCurrentUser;
   }
 
   Stream<User?> authStateChanges() {
     if (!isReady) return const Stream<User?>.empty();
-    return FirebaseAuth.instance.authStateChanges();
+    return FirebaseAuth.instance.authStateChanges().map((user) {
+      if (user == null || user.isAnonymous) {
+        return null;
+      }
+      return user;
+    });
   }
 
   Future<UserCredential?> signInWithGoogle() async {
@@ -37,11 +50,18 @@ class AuthService {
     final GoogleSignInAuthentication authentication =
         await account.authentication;
     final String? idToken = authentication.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw StateError('Google Sign-In did not return an ID token.');
+    final String? accessToken = authentication.accessToken;
+    if ((idToken == null || idToken.isEmpty) &&
+        (accessToken == null || accessToken.isEmpty)) {
+      throw StateError(
+        'Google Sign-In did not return a usable authentication token.',
+      );
     }
 
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    final credential = GoogleAuthProvider.credential(
+      idToken: idToken,
+      accessToken: accessToken,
+    );
     return FirebaseAuth.instance.signInWithCredential(credential);
   }
 
@@ -51,5 +71,22 @@ class AuthService {
       FirebaseAuth.instance.signOut(),
       _googleSignIn.signOut(),
     ]);
+    await _ensureFirebaseAiGuestSession();
+  }
+
+  Future<void> _ensureFirebaseAiGuestSession() async {
+    const firebaseAiEnabled = bool.fromEnvironment(
+      'FIREBASE_AI_ENABLED',
+      defaultValue: false,
+    );
+    if (!firebaseAiEnabled) return;
+
+    try {
+      if (FirebaseAuth.instance.currentUser == null) {
+        await FirebaseAuth.instance.signInAnonymously();
+      }
+    } catch (_) {
+      // Keep sign-out resilient even if anonymous auth is not enabled.
+    }
   }
 }

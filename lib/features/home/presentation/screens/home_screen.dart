@@ -13,7 +13,7 @@ import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/profile_screen.dart';
 import 'package:ogrenme_ui_clone/screens/change_language_screen.dart';
-import 'package:ogrenme_ui_clone/screens/feynman/feynman_explore_screen.dart';
+import 'package:ogrenme_ui_clone/screens/feynman/feynman_topic_prompt_screen.dart';
 import 'package:ogrenme_ui_clone/screens/progress/goals_streak_screen.dart';
 import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
 import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
@@ -27,12 +27,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  static const double _streakSummaryEstimatedHeight = 220;
+  static const double _streakSummaryEstimatedHeight = 292;
   static const double _backToSchoolBaseHeight = 156;
   static const double _feynmanBaseHeight = 166;
   static const double _notesBaseHeight = 160;
-  static const double _homeCardGap = 14;
-  static const double _homeBottomPadding = 18;
+  static const double _homeCardGap = 12;
+  static const double _homeBottomPadding = 12;
 
   final AuthService _authService = AuthService.instance;
   final FocusSessionController _focusSessionController =
@@ -231,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 320),
         reverseTransitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (_, __, ___) => const FeynmanExploreScreen(),
+        pageBuilder: (_, __, ___) => const FeynmanTopicPromptScreen(),
         transitionsBuilder: (_, animation, __, child) {
           final curved = CurvedAnimation(
             parent: animation,
@@ -327,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         (gapCount * _homeCardGap * responsiveScale) +
         (_homeBottomPadding * responsiveScale);
 
-    return (viewportHeight / naturalHeight).clamp(0.84, 1.0).toDouble();
+    return (viewportHeight / naturalHeight).clamp(0.7, 1.0).toDouble();
   }
 
   @override
@@ -343,6 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final p = ambient.value * math.pi * 2;
         return Scaffold(
           body: SafeArea(
+            bottom: false,
             child: Column(
               children: [
                 const SizedBox(height: 6),
@@ -393,10 +394,34 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       );
                       final fitScale = baseFitScale;
                       final gap =
-                          (12 * s * fitScale).clamp(8.0, 14.0).toDouble();
+                          (10 * s * fitScale).clamp(6.0, 12.0).toDouble();
                       final bottomPadding = (_homeBottomPadding * fitScale)
-                          .clamp(10.0, 18.0)
+                          .clamp(8.0, 12.0)
                           .toDouble();
+                      final backToSchoolHeight =
+                          _backToSchoolBaseHeight * s * fitScale;
+                      final feynmanHeight = _feynmanBaseHeight * s * fitScale;
+                      final notesHeight = _notesBaseHeight * s * fitScale;
+                      final promoCardsHeight =
+                          backToSchoolHeight + feynmanHeight + notesHeight;
+                      final streakHeight = hasStreak
+                          ? _streakSummaryEstimatedHeight * fitScale
+                          : 0.0;
+                      final occupiedHeight = promoCardsHeight +
+                          streakHeight +
+                          ((hasStreak ? 3 : 2) * gap) +
+                          bottomPadding;
+                      final extraPromoHeight = math.max(
+                          0.0, contentConstraints.maxHeight - occupiedHeight);
+                      final promoHeightUnit = promoCardsHeight <= 0
+                          ? 0.0
+                          : extraPromoHeight / promoCardsHeight;
+                      final grownBackToSchoolHeight =
+                          backToSchoolHeight * (1 + promoHeightUnit);
+                      final grownFeynmanHeight =
+                          feynmanHeight * (1 + promoHeightUnit);
+                      final grownNotesHeight =
+                          notesHeight * (1 + promoHeightUnit);
                       return SingleChildScrollView(
                         key: const Key('homeScrollView'),
                         padding: EdgeInsets.fromLTRB(
@@ -435,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 behavior: HitTestBehavior.opaque,
                                 onTap: _openPaywall,
                                 child: BackToSchoolCard(
-                                  h: _backToSchoolBaseHeight * s * fitScale,
+                                  h: grownBackToSchoolHeight,
                                   phase: p,
                                   onTap: _openPaywall,
                                 ),
@@ -452,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 behavior: HitTestBehavior.opaque,
                                 onTap: _openFeynmanExplore,
                                 child: FeynmanCard(
-                                  h: _feynmanBaseHeight * s * fitScale,
+                                  h: grownFeynmanHeight,
                                   phase: p + .9,
                                   introT: st(.26, .9, c: Curves.easeOutBack),
                                   onTap: _openFeynmanExplore,
@@ -471,7 +496,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 behavior: HitTestBehavior.opaque,
                                 onTap: _openCreateSheet,
                                 child: NotesCard(
-                                  h: _notesBaseHeight * s * fitScale,
+                                  h: grownNotesHeight,
                                   phase: p + 1.8,
                                   onActionTap: _openCreateSheet,
                                 ),

@@ -369,8 +369,12 @@ class SubscriptionService extends ChangeNotifier {
 
     if (!_isAdaptyConfigured) {
       return SubscriptionActionResult(
-        status: SubscriptionActionStatus.previewOnly,
-        message: _currentL10n().adaptyConfigurePurchasesMessage,
+        status: kReleaseMode
+            ? SubscriptionActionStatus.unavailable
+            : SubscriptionActionStatus.previewOnly,
+        message: kReleaseMode
+            ? 'Billing is not configured for this release build.'
+            : _currentL10n().adaptyConfigurePurchasesMessage,
       );
     }
 
@@ -429,8 +433,12 @@ class SubscriptionService extends ChangeNotifier {
 
     if (!_isAdaptyConfigured) {
       return SubscriptionActionResult(
-        status: SubscriptionActionStatus.previewOnly,
-        message: _currentL10n().adaptyConfigureRestoreMessage,
+        status: kReleaseMode
+            ? SubscriptionActionStatus.unavailable
+            : SubscriptionActionStatus.previewOnly,
+        message: kReleaseMode
+            ? 'Billing is not configured for this release build.'
+            : _currentL10n().adaptyConfigureRestoreMessage,
       );
     }
 
@@ -469,11 +477,21 @@ class SubscriptionService extends ChangeNotifier {
   }
 
   @visibleForTesting
-  Future<void> resetForTesting() async {
+  Future<void> resetForTesting() => clearLocalState();
+
+  Future<void> clearLocalState() async {
     _profileSubscription?.cancel();
     _profileSubscription = null;
     _prefs = await SharedPreferences.getInstance();
-    await _prefs!.clear();
+    await Future.wait([
+      _prefs!.remove(_currentPlanKey),
+      _prefs!.remove(_selectedOfferKey),
+      _prefs!.remove(_lastRestoreRequestedAtKey),
+      _prefs!.remove(_lastCheckoutVisitAtKey),
+      _prefs!.remove(_restoreRequestCountKey),
+      _prefs!.remove(_checkoutVisitCountKey),
+      _prefs!.remove(_adaptyCustomerUserIdKey),
+    ]);
     _initialized = false;
     _loading = null;
     _adaptyListenersAttached = false;

@@ -1,3 +1,4 @@
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/create/generation_language.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
@@ -109,6 +110,18 @@ class PdfSourceIngestor implements SourceIngestor {
         ? 'Unknown size'
         : _formatMb(request.fileSizeBytes!);
     final extractedText = extracted?.text.trim() ?? '';
+    if (AppEnvironment.shouldRequireGroundedIngestion(request.inputType)) {
+      if (request.fileBytes == null || request.fileBytes!.isEmpty) {
+        throw const GenerationFailureException(
+          'Upload the PDF file itself so text can be extracted.',
+        );
+      }
+      if (extractedText.isEmpty) {
+        throw const GenerationFailureException(
+          'We could not extract text from this PDF. Try a text-based PDF export.',
+        );
+      }
+    }
     final transcript = extractedText.isNotEmpty
         ? extractedText
         : [
@@ -217,6 +230,10 @@ class YoutubeSourceIngestor implements SourceIngestor {
       videoId: videoId,
       preferredLanguageCode: preferredLanguageCode,
     );
+    if (AppEnvironment.shouldRequireGroundedIngestion(request.inputType) &&
+        transcriptResult == null) {
+      throw const TranscriptUnavailableException();
+    }
     final transcript = transcriptResult?.transcript ??
         [
           'YouTube ingestion scaffold initialized.',
@@ -314,6 +331,11 @@ class UploadedAudioSourceIngestor implements SourceIngestor {
         ? null
         : _formatDuration(request.audioDuration!);
     final transcript = request.text.trim();
+    if (AppEnvironment.isReleaseBuild && transcript.isEmpty) {
+      throw const GenerationFailureException(
+        'Uploaded audio transcription is not configured in this build.',
+      );
+    }
     final titleHint = transcript.isEmpty
         ? _headlineFromSlug(
             fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
@@ -394,6 +416,11 @@ class RecordedAudioSourceIngestor implements SourceIngestor {
         ? '00:00'
         : _formatDuration(request.audioDuration!);
     final transcript = request.text.trim();
+    if (AppEnvironment.isReleaseBuild && transcript.isEmpty) {
+      throw const GenerationFailureException(
+        'Record audio needs a live transcript before notes can be generated.',
+      );
+    }
     final titleHint = transcript.isEmpty
         ? 'Recorded Audio Study Note'
         : _headlineFromText(

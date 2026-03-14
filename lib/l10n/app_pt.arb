@@ -814,4 +814,96 @@
   "changelogLineThree": "Correções de desempenho e refinamento visual",
   "noUpdatesAvailable": "Nenhuma atualização disponível",
   "checkForUpdates": "Verificar atualizações"
+,
+  "flashcardsSwipeHint": "Deslize para a esquerda ou para a direita para mudar. Use mostrar para conferir a resposta.",
+  "studyPrevious": "Anterior",
+  "studyNext": "Pr?xima",
+  "studyShowAnswer": "Mostrar resposta",
+  "studyHideAnswer": "Ocultar resposta",
+  "studyPromptLabel": "Pergunta",
+  "studyAnswerLabel": "Resposta",
+  "studyHintLabel": "Dica",
+  "studySourceSnippetLabel": "Trecho da fonte",
+  "studyThinkFirst": "Pense primeiro",
+  "studyRecallComplete": "Recorda??o conclu?da",
+  "flashcardsLoadErrorTitle": "N?o foi poss?vel carregar os flashcards",
+  "flashcardsEmptyTitle": "Ainda n?o h? flashcards",
+  "flashcardsEmptyMessage": "Crie ou enrique?a uma nota primeiro e depois volte para revis?-la como flashcards.",
+  "studyCardProgress": "Cart?o {current} / {total}",
+  "@studyCardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+  "@studyQuestionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studyCorrectCount": "{count} corretas",
+  "@studyCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLoadErrorTitle": "N?o foi poss?vel carregar o quiz",
+  "quizEmptyTitle": "Ainda n?o h? perguntas de quiz",
+  "quizEmptyMessage": "Crie ou enrique?a uma nota primeiro e depois volte para revis?-la como quiz.",
+  "studyCurrentStatus": "Atual",
+  "studyCompletedStatus": "Conclu?do",
+  "studyUpNextStatus": "A seguir",
+  "studyCorrectStatus": "Correta",
+  "studyReviewStatus": "Revisar",
+  "studyContinue": "Continuar",
+  "studyFinish": "Finalizar",
+  "studyQuestionNumber": "Pergunta {number}",
+  "@studyQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionProgress": "Pergunta {current} de {total}",
+  "@studyQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHeroSubtitle": "{total} perguntas prontas, {correct} corretas at? agora.",
+  "@quizHeroSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCompletionSummary": "{percentage}% de acerto em {title}",
+  "@quizCompletionSummary": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "quizCompletionFootnote": "Esta pontua??o se baseia em perguntas de quiz geradas localmente a partir da sua nota salva."
 }

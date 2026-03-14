@@ -240,7 +240,9 @@ class FocusSessionController extends ChangeNotifier
   }
 
   @visibleForTesting
-  Future<void> resetForTesting() async {
+  Future<void> resetForTesting() => clearLocalData();
+
+  Future<void> clearLocalData() async {
     _ticker?.cancel();
     if (_observerRegistered) {
       WidgetsBinding.instance.removeObserver(this);

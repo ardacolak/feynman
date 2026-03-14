@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
 import 'package:ogrenme_ui_clone/screens/create/voice_upload_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/custom_text_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_from_text_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/pdf_screen.dart';
+import 'package:ogrenme_ui_clone/screens/create/generate_from_pdf_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
 
@@ -100,27 +100,27 @@ void main() {
     });
 
     testWidgets('PDF select and generate action is stable', (tester) async {
-      await pumpRoute(tester, const PdfScreen());
+      await pumpRoute(tester, const GenerateFromPdfScreen());
 
-      await tester.tap(find.byKey(const Key('pdfSelectButton')));
+      await tester.tap(find.byKey(const Key('generateFromPdfUploadCard')));
       await advance(tester, 250);
       expect(find.text('biology_notes.pdf'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('pdfGenerateButton')));
+      await tester.tap(find.byKey(const Key('generateFromPdfGenerateButton')));
       await advance(tester, 500);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
     testWidgets('Custom text enforces minimum and generate action is stable',
         (tester) async {
-      await pumpRoute(tester, const CustomTextScreen());
+      await pumpRoute(tester, const GenerateFromTextScreen());
 
-      final generateFinder = find.byKey(const Key('customGenerateButton'));
+      final generateFinder = find.byKey(const Key('generateFromTextButton'));
       final initialButton = tester.widget<ElevatedButton>(generateFinder);
       expect(initialButton.onPressed, isNull);
 
       await tester.enterText(
-        find.byKey(const Key('customTextField')),
+        find.byKey(const Key('generateFromTextInput')),
         'too short text',
       );
       await advance(tester, 160);
@@ -128,7 +128,7 @@ void main() {
       expect(shortButton.onPressed, isNull);
 
       await tester.enterText(
-        find.byKey(const Key('customTextField')),
+        find.byKey(const Key('generateFromTextInput')),
         'This is a long enough custom text for generation.',
       );
       await advance(tester, 220);

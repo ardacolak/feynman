@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ExternalActions {
-  static const String appUrl = 'https://feynman.ai/app';
-  static const String pricingUrl = 'https://feynman.ai/pricing';
-  static const String privacyPolicyUrl = 'https://feynman.ai/privacy';
-  static const String termsUrl = 'https://feynman.ai/terms';
-  static const String playStoreUrl =
-      'https://play.google.com/store/apps/details?id=com.example.ogrenme_ui_clone';
   static const String supportEmail = 'support@feynman.ai';
   static const String privacyEmail = 'privacy@feynman.ai';
   static const String legalEmail = 'legal@feynman.ai';
@@ -21,7 +16,7 @@ class ExternalActions {
         body: [
           'I have been using Feynman AI and thought you might like it.',
           '',
-          appUrl,
+          AppEnvironment.appUri.toString(),
         ].join('\n'),
       ),
       failureMessage: 'Could not open your mail app.',
@@ -61,7 +56,7 @@ class ExternalActions {
   static Future<bool> openPrivacyPolicy(BuildContext context) {
     return _launchUri(
       context,
-      Uri.parse(privacyPolicyUrl),
+      AppEnvironment.privacyUri,
       failureMessage: 'Could not open the privacy policy.',
     );
   }
@@ -69,7 +64,7 @@ class ExternalActions {
   static Future<bool> openTerms(BuildContext context) {
     return _launchUri(
       context,
-      Uri.parse(termsUrl),
+      AppEnvironment.termsUri,
       failureMessage: 'Could not open the terms page.',
     );
   }
@@ -77,7 +72,7 @@ class ExternalActions {
   static Future<bool> openStoreReview(BuildContext context) {
     return _launchUri(
       context,
-      Uri.parse(playStoreUrl),
+      AppEnvironment.playStoreUri,
       failureMessage: 'Could not open the store page.',
     );
   }
@@ -85,8 +80,16 @@ class ExternalActions {
   static Future<bool> openPricing(BuildContext context) {
     return _launchUri(
       context,
-      Uri.parse(pricingUrl),
+      AppEnvironment.pricingUri,
       failureMessage: 'Could not open the pricing page.',
+    );
+  }
+
+  static Future<bool> openSupportCenter(BuildContext context) {
+    return _launchUri(
+      context,
+      AppEnvironment.supportUri,
+      failureMessage: 'Could not open the support page.',
     );
   }
 
@@ -105,16 +108,8 @@ class ExternalActions {
   static Future<bool> requestAccountDeletion(BuildContext context) {
     return _launchUri(
       context,
-      _mailUri(
-        privacyEmail,
-        subject: 'Feynman AI Account Deletion Request',
-        body: [
-          'I want to request deletion of my Feynman AI account.',
-          '',
-          'Please confirm the next steps.',
-        ].join('\n'),
-      ),
-      failureMessage: 'Could not open your mail app.',
+      AppEnvironment.accountDeletionUri,
+      failureMessage: 'Could not open the account deletion page.',
     );
   }
 

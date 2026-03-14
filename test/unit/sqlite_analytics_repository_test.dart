@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/sqlite_analytics_repository.dart';
 import 'package:ogrenme_ui_clone/analytics/study_activity_service.dart';
@@ -14,6 +15,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('tr');
+  });
 
   late Directory tempDir;
   late StudyDatabase database;

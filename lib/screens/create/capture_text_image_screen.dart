@@ -95,6 +95,7 @@ class _CaptureTextImageScreenState extends State<CaptureTextImageScreen> {
 
   Future<void> _generate() async {
     final text = _textController.text.trim();
+    final generationFailedMessage = context.l10n.noteGenerationFailed;
     if ((!_capturedImage && text.isEmpty) || _isGenerating) {
       _snack(context.l10n.captureOrEnterTextFirst);
       return;
@@ -133,7 +134,7 @@ class _CaptureTextImageScreenState extends State<CaptureTextImageScreen> {
     } on GenerationFailureException catch (error) {
       _snack(error.message);
     } catch (_) {
-      _snack(context.l10n.noteGenerationFailed);
+      _snack(generationFailedMessage);
     } finally {
       if (mounted) {
         setState(() => _isGenerating = false);

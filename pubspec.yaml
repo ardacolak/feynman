@@ -1,5 +1,5 @@
 name: ogrenme_ui_clone
-description: "A new Flutter project."
+description: "Feynman AI closed-test build."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 2.0.1+20100
 
 environment:
   sdk: ^3.5.3
@@ -47,6 +47,7 @@ dependencies:
   http: ^1.2.2
   path: ^1.9.0
   path_provider: ^2.1.5
+  package_info_plus: ^8.1.2
   adapty_flutter: 3.15.4
   sqflite: 2.4.1
   sqflite_common_ffi: 2.3.4+4
@@ -93,6 +94,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/branding/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

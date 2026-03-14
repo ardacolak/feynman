@@ -1,13 +1,16 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/auth/firebase_bootstrap.dart';
 import 'package:ogrenme_ui_clone/firebase_options.dart';
 import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppEnvironment.assertReleaseReady();
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -17,6 +20,7 @@ Future<void> main() async {
     FirebaseBootstrap.initialized = false;
   }
   await _activateAppCheckIfConfigured();
+  await _ensureFirebaseAiGuestSession();
   await SubscriptionService.instance.ensureInitialized();
   runApp(const CloneApp());
 }
@@ -35,6 +39,23 @@ Future<void> _activateAppCheckIfConfigured() async {
   } catch (_) {
     // Keep Firebase initialization resilient on platforms where App Check
     // isn't configured yet.
+  }
+}
+
+Future<void> _ensureFirebaseAiGuestSession() async {
+  const firebaseAiEnabled = bool.fromEnvironment(
+    'FIREBASE_AI_ENABLED',
+    defaultValue: false,
+  );
+  if (!firebaseAiEnabled || !FirebaseBootstrap.initialized) return;
+
+  try {
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance.signInAnonymously();
+    }
+  } catch (_) {
+    // Firebase AI can still fall back to explicit user sign-in if
+    // anonymous auth is not enabled in the Firebase project yet.
   }
 }
 

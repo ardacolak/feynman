@@ -814,4 +814,96 @@
   "changelogLineThree": "Sửa lỗi hiệu suất và đánh bóng hình ảnh",
   "noUpdatesAvailable": "Không có bản cập nhật nào",
   "checkForUpdates": "Kiểm tra các bản cập nhật"
+,
+  "flashcardsSwipeHint": "Vu?t sang tr?i ho?c ph?i ?? chuy?n. D?ng hi?n ??p ?n ?? ki?m tra.",
+  "studyPrevious": "Tr??c",
+  "studyNext": "Ti?p theo",
+  "studyShowAnswer": "Hi?n ??p ?n",
+  "studyHideAnswer": "?n ??p ?n",
+  "studyPromptLabel": "C?u h?i",
+  "studyAnswerLabel": "??p ?n",
+  "studyHintLabel": "G?i ?",
+  "studySourceSnippetLabel": "Tr?ch ?o?n ngu?n",
+  "studyThinkFirst": "H?y ngh? tr??c",
+  "studyRecallComplete": "?? nh? xong",
+  "flashcardsLoadErrorTitle": "Kh?ng th? t?i flashcard",
+  "flashcardsEmptyTitle": "Ch?a c? flashcard",
+  "flashcardsEmptyMessage": "H?y t?o ho?c l?m gi?u ghi ch? tr??c, r?i quay l?i ?? ?n b?ng flashcard.",
+  "studyCardProgress": "Th? {current} / {total}",
+  "@studyCardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionsCount": "{count} c?u h?i",
+  "@studyQuestionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studyCorrectCount": "{count} c?u ??ng",
+  "@studyCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLoadErrorTitle": "Kh?ng th? t?i b?i quiz",
+  "quizEmptyTitle": "Ch?a c? c?u h?i quiz",
+  "quizEmptyMessage": "H?y t?o ho?c l?m gi?u ghi ch? tr??c, r?i quay l?i ?? ?n b?ng quiz.",
+  "studyCurrentStatus": "Hi?n t?i",
+  "studyCompletedStatus": "Ho?n th?nh",
+  "studyUpNextStatus": "Ti?p theo",
+  "studyCorrectStatus": "??ng",
+  "studyReviewStatus": "?n l?i",
+  "studyContinue": "Ti?p t?c",
+  "studyFinish": "K?t th?c",
+  "studyQuestionNumber": "C?u {number}",
+  "@studyQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionProgress": "C?u {current} / {total}",
+  "@studyQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHeroSubtitle": "?? s?n s?ng {total} c?u h?i, hi?n ??ng {correct} c?u.",
+  "@quizHeroSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCompletionSummary": "??ng {percentage}% cho {title}",
+  "@quizCompletionSummary": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "quizCompletionFootnote": "?i?m s? n?y d?a tr?n c?c c?u h?i quiz ???c t?o c?c b? t? ghi ch? ?? l?u c?a b?n."
 }

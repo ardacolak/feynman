@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_controller.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
+import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
 import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
+import 'package:ogrenme_ui_clone/screens/progress/widgets/kpi_card.dart';
 
 import '../support/test_utils.dart';
 
@@ -93,8 +95,7 @@ void main() {
       await LocaleController.instance.setLanguage('en');
     });
 
-    testWidgets('does not render weekly activity or insights sections',
-        (tester) async {
+    testWidgets('renders only KPI and line chart sections', (tester) async {
       final controller = AnalyticsController(
         repository: _FakeAnalyticsRepository(),
         reviewQueueService: _FakeReviewQueueService(),
@@ -106,10 +107,72 @@ void main() {
 
       expect(find.byKey(const Key('progressKpiRow')), findsOneWidget);
       expect(find.byKey(const Key('progressLineChart')), findsOneWidget);
-      expect(find.byKey(const Key('progressTopics')), findsOneWidget);
-      expect(find.byKey(const Key('progressTodayReview')), findsOneWidget);
+      expect(find.byKey(const Key('progressTitleHeading')), findsOneWidget);
+      expect(find.text('Last 7 days'), findsOneWidget);
+      expect(find.text('Time'), findsOneWidget);
+      expect(find.text('Notes'), findsOneWidget);
+      expect(find.text('Quizzes'), findsOneWidget);
+      expect(find.text('Flashcards'), findsOneWidget);
+      expect(find.text('4 days'), findsOneWidget);
+      expect(find.text('180 min'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget);
+      expect(find.byKey(const Key('progressTopics')), findsNothing);
+      expect(find.byKey(const Key('progressTodayReview')), findsNothing);
       expect(find.byKey(const Key('progressHeatmap')), findsNothing);
       expect(find.text('Insights'), findsNothing);
+    });
+
+    testWidgets('keeps Turkish progress labels within the visible layout', (
+      tester,
+    ) async {
+      final controller = AnalyticsController(
+        repository: _FakeAnalyticsRepository(),
+        reviewQueueService: _FakeReviewQueueService(),
+      );
+      addTearDown(controller.dispose);
+
+      await LocaleController.instance.setLanguage('tr');
+      await pumpRoute(
+        tester,
+        ProgressScreen(controller: controller),
+        languageCode: 'tr',
+      );
+      await advance(tester, 800);
+
+      final studyCardRect = tester.getRect(find.byType(ProgressKpiCard).at(1));
+      final notesCardRect = tester.getRect(find.byType(ProgressKpiCard).at(2));
+      final studyLabelRect = tester.getRect(find.text('Çalışma Süresi'));
+      final notesLabelRect = tester.getRect(find.text('Oluşturulan Not'));
+      final flashcardsRect = tester.getRect(find.text('Bilgi Kartları'));
+
+      expect(studyLabelRect.bottom, lessThan(studyCardRect.bottom - 6));
+      expect(notesLabelRect.bottom, lessThan(notesCardRect.bottom - 6));
+      expect(flashcardsRect.right, lessThanOrEqualTo(408));
+    });
+
+    testWidgets('fits above the bottom navigation without vertical scrolling', (
+      tester,
+    ) async {
+      final controller = AnalyticsController(
+        repository: _FakeAnalyticsRepository(),
+        reviewQueueService: _FakeReviewQueueService(),
+      );
+      addTearDown(controller.dispose);
+
+      await pumpRoute(
+        tester,
+        ProgressScreen(controller: controller),
+        size: const Size(390, 844),
+        languageCode: 'tr',
+      );
+      await advance(tester, 800);
+
+      final chartCardRect = tester.getRect(
+        find.byKey(const Key('progressLineChartCard')),
+      );
+      final navRect = tester.getRect(find.byType(ThemedBottomDockNav));
+
+      expect(chartCardRect.bottom, lessThanOrEqualTo(navRect.top));
     });
   });
 }

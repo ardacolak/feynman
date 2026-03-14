@@ -332,7 +332,7 @@ class StudyDatabase {
       final fallbackDir =
           Directory(p.join(Directory.systemTemp.path, 'feynman_ai'));
       await fallbackDir.create(recursive: true);
-      return p.join(fallbackDir.path, 'feynman_ai.sqlite');
+      return p.join(fallbackDir.path, 'feynman_ai_$pid.sqlite');
     }
   }
 }

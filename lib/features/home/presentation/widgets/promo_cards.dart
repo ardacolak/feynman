@@ -239,7 +239,7 @@ class BackToSchoolCard extends StatelessWidget {
                   child: Transform.scale(
                     scale: artScale,
                     alignment: Alignment.bottomRight,
-                    child: SchoolArt(phase: phase),
+                    child: BackToSchoolBearArt(phase: phase),
                   ),
                 )),
           ]);
@@ -263,102 +263,187 @@ class FeynmanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleAccent = context.l10n.appTaglineTitle.replaceAll('"', '');
+    final subtitleAccent = context.l10n.appTaglineSubtitle.replaceAll('"', '');
     return CardShell(
       h: h,
       g: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Color(0xFF4D4BE0), Color(0xFFD1CEF3)]),
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [
+          Color(0xFF4B63F3),
+          Color(0xFF79C4FF),
+          Color(0xFFE7F7FF),
+        ],
+        stops: [0.0, 0.58, 1.0],
+      ),
       child: LayoutBuilder(builder: (context, c) {
         final compact = c.maxWidth < 380 || h < 162;
         final scale = math.min(c.maxWidth / 390, h / 166).clamp(0.84, 1.0);
-        final left = c.maxWidth * (compact ? .58 : .54);
-        final artScale = compact ? 0.84 : 1.0;
-        return Stack(clipBehavior: Clip.none, children: [
-          Positioned(
-            left: 18,
-            top: compact ? 10 : 8,
-            bottom: compact ? 8 : 6,
-            width: left,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: left,
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Feynman AI',
+        final left = c.maxWidth * (compact ? .51 : .49);
+        final bob = math.sin(phase * 1.05) * 4;
+        final feynmanArtHeight = compact ? h + 52 : h + 64;
+        const feynmanArtVisibleRatio = .68;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withOpacity(0.06 + (introT * 0.04)),
+                          Colors.transparent,
+                          const Color(0x2251B4FF),
+                        ],
+                        stops: const [0.0, 0.48, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 18,
+                top: compact ? 10 : 8,
+                bottom: compact ? 10 : 10,
+                width: left,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: left,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Feynman AI',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 24 * scale,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -.35,
-                                height: 1)),
-                        SizedBox(height: compact ? 4 : 6),
-                        Text(context.l10n.appTaglineTitle.replaceAll('"', ''),
+                              color: Colors.white,
+                              fontSize: 27 * scale,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.5,
+                              height: 1.0,
+                            ),
+                          ),
+                          SizedBox(height: compact ? 2 : 4),
+                          Text(
+                            titleAccent,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14 * scale,
-                                fontWeight: FontWeight.w700,
-                                height: 1.1)),
-                        Text('to learn and memorize anything',
+                              color: Colors.white.withOpacity(.98),
+                              fontSize: 15.5 * scale,
+                              fontWeight: FontWeight.w700,
+                              height: 1.08,
+                            ),
+                          ),
+                          SizedBox(height: compact ? 4 : 6),
+                          Text(
+                            subtitleAccent,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                color: Colors.white.withOpacity(.95),
-                                fontSize: 12.8 * scale,
-                                fontWeight: FontWeight.w600,
-                                height: 1.2)),
-                        SizedBox(height: compact ? 10 : 14),
-                        CuteButton(
-                          w: math.min(compact ? 156 : 172, left - 6),
-                          h: compact ? 60 : 72,
-                          onTap: onTap,
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Text(AppStrings.of(context, 'start_learning'),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: const Color(0xFF35383D),
-                                    fontSize: 14.5 * scale,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.05)),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.auto_awesome_rounded,
-                                size: 21, color: Color(0xFF6656F0)),
-                          ]),
-                        ),
-                      ]),
+                              color: const Color(0xFFF4FBFF).withOpacity(.94),
+                              fontSize: 12.5 * scale,
+                              fontWeight: FontWeight.w600,
+                              height: 1.14,
+                            ),
+                          ),
+                          SizedBox(height: compact ? 12 : 16),
+                          CuteButton(
+                            key: const Key('feynmanStartLearningCardButton'),
+                            w: math.min(compact ? 170 : 186, left - 8),
+                            h: compact ? 58 : 64,
+                            onTap: onTap,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Start\nLearning',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: const Color(0xFF23253A),
+                                    fontSize: (compact ? 14.8 : 16.1) * scale,
+                                    fontWeight: FontWeight.w900,
+                                    height: .96,
+                                    letterSpacing: -.35,
+                                  ),
+                                ),
+                                SizedBox(width: compact ? 8 : 10),
+                                SizedBox(
+                                  width: compact ? 26 : 30,
+                                  height: compact ? 26 : 30,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        right: 0,
+                                        top: 0,
+                                        child: Icon(
+                                          Icons.auto_awesome,
+                                          size: compact ? 18 : 20,
+                                          color: const Color(0xFF6D4CFF),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        left: 1,
+                                        bottom: 2,
+                                        child: Icon(
+                                          Icons.auto_awesome,
+                                          size: compact ? 11 : 12,
+                                          color: const Color(0xFF57A7FF),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Positioned(
+                right: compact ? -18 : -16,
+                bottom: -8 + bob,
+                child: IgnorePointer(
+                  child: Transform.translate(
+                    offset: Offset(0, bob * .18),
+                    child: ClipRect(
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        heightFactor: feynmanArtVisibleRatio,
+                        child: Image.asset(
+                          'assets/branding/bottom_left_bear_variant (1).png',
+                          key: const Key('feynmanPosterArt'),
+                          height: feynmanArtHeight,
+                          fit: BoxFit.fitHeight,
+                          alignment: Alignment.topRight,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          Positioned(
-            left: left - 6,
-            top: 8 + math.sin(phase * 1.8) * 1.2,
-            child: Transform.rotate(
-              angle: -.24 + (1 - introT) * .24 + math.sin(phase * 1.7) * .035,
-              child: Transform.scale(
-                  scale: (.9 + introT * .1) * (compact ? .9 : 1),
-                  child: const APlusBadge()),
-            ),
-          ),
-          Positioned(
-              right: -16,
-              bottom: -28 + math.sin(phase * 1.1) * 2.8,
-              child: Transform.scale(
-                scale: artScale,
-                alignment: Alignment.bottomRight,
-                child: RaccoonArt(phase: phase, introT: introT),
-              )),
-        ]);
+        );
       }),
     );
   }
@@ -430,16 +515,22 @@ class NotesCard extends StatelessWidget {
                           w: math.min(compact ? 176 : 196, left - 4),
                           h: compact ? 44 : 48,
                           onTap: onActionTap,
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Text(AppStrings.of(context, 'create_notes'),
-                                style: TextStyle(
-                                    color: const Color(0xFF35383D),
-                                    fontSize: 15.5 * scale,
-                                    fontWeight: FontWeight.w800)),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.auto_awesome_rounded,
-                                size: 18, color: Color(0xFF7A46F1)),
-                          ]),
+                          child: Transform.translate(
+                            offset: const Offset(0, -1.5),
+                            child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(AppStrings.of(context, 'create_notes'),
+                                      style: TextStyle(
+                                          color: const Color(0xFF35383D),
+                                          fontSize: 15.5 * scale,
+                                          fontWeight: FontWeight.w800)),
+                                  const SizedBox(width: 8),
+                                  const Icon(Icons.auto_awesome_rounded,
+                                      size: 18, color: Color(0xFF7A46F1)),
+                                ]),
+                          ),
                         ),
                       ]),
                 ),
@@ -448,7 +539,7 @@ class NotesCard extends StatelessWidget {
           ),
           Positioned(
               right: -8,
-              bottom: -22 + math.sin(phase * 1.12) * 2.4,
+              bottom: -8 + math.sin(phase * 1.12) * 1.8,
               child: Transform.scale(
                 scale: artScale,
                 alignment: Alignment.bottomRight,
@@ -678,6 +769,77 @@ class SchoolArt extends StatelessWidget {
           borderRadius: BorderRadius.circular(8)));
 }
 
+class BackToSchoolBearArt extends StatelessWidget {
+  final double phase;
+
+  const BackToSchoolBearArt({super.key, required this.phase});
+
+  @override
+  Widget build(BuildContext context) {
+    final bob = math.sin(phase * 1.2) * 3.2;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    const artWidth = 220.0;
+    const artHeight = 228.0;
+    final cacheWidth = (artWidth * dpr).round();
+    final cacheHeight = (artHeight * dpr).round();
+    return SizedBox(
+      key: const Key('backToSchoolBearArt'),
+      width: 220,
+      height: 170,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: 16,
+            top: 28 + bob,
+            child: Container(
+              width: 132,
+              height: 132,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withOpacity(0.22),
+                    Colors.white.withOpacity(0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -4,
+            bottom: -28 + bob,
+            child: SizedBox(
+              width: artWidth,
+              height: artHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0x40FFFFFF),
+                      blurRadius: 28,
+                      spreadRadius: -14,
+                      offset: const Offset(-8, -6),
+                    ),
+                  ],
+                ),
+                child: Image.asset(
+                  'assets/branding/back_to_school_bear_school_supplies_optimized.png',
+                  cacheWidth: cacheWidth,
+                  cacheHeight: cacheHeight,
+                  fit: BoxFit.fitHeight,
+                  alignment: Alignment.bottomRight,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class RaccoonArt extends StatelessWidget {
   final double phase;
   final double introT;
@@ -873,24 +1035,20 @@ class AvocadoArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final slowPhase = phase * .72;
-    final bob = math.sin(slowPhase * 1.02) * 2.1;
-    final tilt = -0.08 + math.sin(slowPhase * 1.14) * 0.022;
-    final blink = math.sin(slowPhase * 2.05) > .955 ? .16 : 1.0;
-    final seedScale = 1 + math.sin(slowPhase * 1.1) * .025;
-    final sparkle = .52 + .48 * ((math.sin(slowPhase * 1.48) + 1) / 2);
-    final blushLift = math.sin(slowPhase * 1.0) * .45;
-    final armWave = math.sin(slowPhase * 1.08) * .055;
+    final bob = math.sin(phase * 1.08) * 2.8;
+    const artWidth = 238.0;
+    const artHeight = 182.0;
     return SizedBox(
-      width: 186,
-      height: 170,
+      key: const Key('createNotesBearArt'),
+      width: 214,
+      height: 174,
       child: Stack(clipBehavior: Clip.none, children: [
         Positioned(
-          left: 34,
-          bottom: 8,
+          right: 20,
+          bottom: 9,
           child: Container(
-            width: 112,
-            height: 14,
+            width: 136,
+            height: 20,
             decoration: BoxDecoration(
               color: const Color(0x290E2E35),
               borderRadius: BorderRadius.circular(999),
@@ -898,291 +1056,52 @@ class AvocadoArt extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: 54,
-          top: 2 + bob * .3,
-          child: Transform.rotate(
-            angle: -.28 + armWave * .4,
-            child: SizedBox(
-              width: 48,
-              height: 32,
-              child: CustomPaint(painter: _AvocadoLeafPainter()),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 104,
-          top: 8 + bob * .15,
-          child: Transform.rotate(
-            angle: .16,
-            child: Container(
-              width: 11,
-              height: 26,
-              decoration: BoxDecoration(
-                color: const Color(0xFF9B5A2D),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF123B35), width: 2),
+          right: 4,
+          top: 2,
+          child: Container(
+            width: 142,
+            height: 142,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  Colors.white.withOpacity(0.22),
+                  Colors.white.withOpacity(0),
+                ],
               ),
             ),
           ),
         ),
         Positioned(
-          right: 10,
-          bottom: 14 + bob,
-          child: Transform.rotate(
-            angle: tilt,
-            child: SizedBox(
-              width: 146,
-              height: 156,
-              child: Stack(clipBehavior: Clip.none, children: [
-                Positioned(
-                  left: -8,
-                  top: 82 + armWave * 8,
-                  child: Transform.rotate(
-                    angle: -.4 + armWave,
-                    child: SizedBox(
-                      width: 20,
-                      height: 38,
-                      child: CustomPaint(painter: _AvocadoLimbPainter()),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: -10,
-                  top: 86 - armWave * 10,
-                  child: Transform.rotate(
-                    angle: .38 - armWave,
-                    child: SizedBox(
-                      width: 20,
-                      height: 40,
-                      child: CustomPaint(painter: _AvocadoLimbPainter()),
-                    ),
-                  ),
-                ),
-                CustomPaint(
-                  size: const Size(146, 156),
-                  painter: _AvocadoBodyPainter(),
-                ),
-                Positioned(
-                  left: 36,
-                  top: 28,
-                  child: Container(
-                    width: 40,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: const Color(0x44FFFFFF),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 30,
-                  top: 46,
-                  child: Opacity(
-                    opacity: .5 + sparkle * .2,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: const BoxDecoration(
-                        color: Color(0x55FFF6A8),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 43,
-                  top: 54,
-                  child: _avocadoEye(blink),
-                ),
-                Positioned(
-                  right: 43,
-                  top: 54,
-                  child: _avocadoEye(blink),
-                ),
-                Positioned(
-                  left: 61,
-                  top: 74,
-                  child: SizedBox(
-                    width: 26,
-                    height: 16,
-                    child: CustomPaint(painter: _AvocadoMouthPainter()),
-                  ),
-                ),
-                Positioned(
-                  left: 31,
-                  top: 71 + blushLift,
-                  child: _avocadoCheek(),
-                ),
-                Positioned(
-                  right: 31,
-                  top: 71 + blushLift,
-                  child: _avocadoCheek(),
-                ),
-                Positioned(
-                  left: 44,
-                  top: 90,
-                  child: Transform.scale(
-                    scale: seedScale,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const RadialGradient(
-                          center: Alignment(-0.2, -0.25),
-                          radius: 1.0,
-                          colors: [
-                            Color(0xFFC77B26),
-                            Color(0xFF9A461F),
-                            Color(0xFF713019),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: const Color(0xFF123B35),
-                          width: 4,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x22000000),
-                            blurRadius: 10,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Stack(children: [
-                        Positioned(
-                          left: 10,
-                          top: 10,
-                          child: Container(
-                            width: 20,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: const Color(0x99FFF8D9),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 18,
-                          top: 15,
-                          child: Container(
-                            width: 9,
-                            height: 9,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 44,
-                  bottom: 1,
-                  child: Transform.rotate(
-                    angle: -.12,
-                    child: SizedBox(
-                      width: 18,
-                      height: 32,
-                      child: CustomPaint(painter: _AvocadoLimbPainter()),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 44,
-                  bottom: 0,
-                  child: Transform.rotate(
-                    angle: .1,
-                    child: SizedBox(
-                      width: 18,
-                      height: 32,
-                      child: CustomPaint(painter: _AvocadoLimbPainter()),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 16,
-          top: 30,
-          child: Opacity(
-            opacity: sparkle,
-            child: Transform.scale(
-              scale: .85 + sparkle * .2,
-              child: const Icon(
-                Icons.auto_awesome_rounded,
-                size: 13,
-                color: Colors.white,
+          right: -30,
+          bottom: -2 + bob,
+          child: SizedBox(
+            width: artWidth,
+            height: artHeight,
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.transparent,
+                  Colors.white,
+                  Colors.white,
+                ],
+                stops: [0.0, 0.24, 1.0],
+              ).createShader(bounds),
+              child: Image.asset(
+                'assets/branding/create_notes_study_scene.png',
+                fit: BoxFit.fitHeight,
+                alignment: Alignment.centerRight,
+                filterQuality: FilterQuality.high,
               ),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 28,
-          top: 56,
-          child: Opacity(
-            opacity: .4 + sparkle * .35,
-            child: const Icon(
-              Icons.auto_awesome_rounded,
-              size: 9,
-              color: Color(0xE8FFFFFF),
             ),
           ),
         ),
       ]),
     );
   }
-
-  Widget _avocadoEye(double blink) => Transform.scale(
-        scaleY: blink,
-        child: Container(
-          width: 20,
-          height: 20,
-          decoration: const BoxDecoration(
-            color: Color(0xFF11363C),
-            shape: BoxShape.circle,
-          ),
-          child: Stack(children: [
-            Positioned(
-              left: 3,
-              top: 3,
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Positioned(
-              right: 3,
-              bottom: 4,
-              child: Container(
-                width: 4,
-                height: 4,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ]),
-        ),
-      );
-
-  Widget _avocadoCheek() => Container(
-        width: 15,
-        height: 10,
-        decoration: BoxDecoration(
-          color: const Color(0xFFFF8AA4),
-          borderRadius: BorderRadius.circular(999),
-        ),
-      );
 }
 
 class _AvocadoBodyPainter extends CustomPainter {

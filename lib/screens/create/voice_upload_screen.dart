@@ -130,6 +130,7 @@ class _UploadAudioScreenState extends State<UploadAudioScreen> {
 
   Future<void> _generate() async {
     final file = _audioFile;
+    final generationFailedMessage = context.l10n.noteGenerationFailed;
     if (file == null || _isGenerating || _isTranscribing) {
       return;
     }
@@ -172,7 +173,7 @@ class _UploadAudioScreenState extends State<UploadAudioScreen> {
     } on GenerationFailureException catch (error) {
       _snack(error.message);
     } catch (_) {
-      _snack(context.l10n.noteGenerationFailed);
+      _snack(generationFailedMessage);
     } finally {
       if (mounted) {
         setState(() {

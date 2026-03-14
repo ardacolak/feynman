@@ -1,6 +1,9 @@
 # Feynman AI Backend
 
-This service exposes the generation endpoint used by the Flutter app.
+This service exposes the grounded note-generation endpoint used by the Flutter
+app. The closed-test Android build should point to this API only when the
+backend is backed by a real generation provider and returns transcript-grounded
+results.
 
 ## Local run
 
@@ -20,6 +23,14 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8080
+```
+
+## Contract checks
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
 ```
 
 Health check:
@@ -46,3 +57,12 @@ C:\Users\baran\OneDrive\Desktop\flutter-stable\bin\flutter.bat run -d emulator-5
 ```
 
 For Cloud Run, point the same variable to the deployed HTTPS endpoint.
+
+## Closed-test contract
+
+- `/healthz` must return `{"status":"ok"}`.
+- `/v1/generate/note` must return grounded content for valid transcript/chunk
+  payloads.
+- Metadata-only payloads are rejected with `422`; this prevents empty PDF or
+  missing-transcript YouTube requests from silently generating placeholder
+  notes.

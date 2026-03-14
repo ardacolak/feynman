@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/create/generation_language.dart';
 import 'package:ogrenme_ui_clone/create/generation_language_options.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
@@ -8,6 +9,7 @@ import 'package:ogrenme_ui_clone/localization/formatters.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/screens/library/flashcards_screen.dart';
 import 'package:ogrenme_ui_clone/screens/library/folder_picker_screen.dart';
+import 'package:ogrenme_ui_clone/screens/library/mind_map_screen.dart';
 import 'package:ogrenme_ui_clone/screens/library/note_quiz_screen.dart';
 import 'package:ogrenme_ui_clone/subscription/premium_feature_gate.dart';
 
@@ -39,6 +41,13 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   ];
   List<LibraryAiChatMessage> _askAiMessages = const <LibraryAiChatMessage>[];
   bool _feynmanMode = true;
+
+  bool get _premiumAiActionsVisible {
+    final service = widget.aiService ?? LibraryAiService.instance;
+    return AppEnvironment.shouldExposePremiumNoteActions(
+      runtimeConfigured: service.isConfigured,
+    );
+  }
 
   @override
   void initState() {
@@ -139,12 +148,14 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                 ListTile(
                   leading: const Icon(Icons.edit_note_rounded),
                   title: Text(context.l10n.editNotesAction),
-                  onTap: () => Navigator.of(sheetContext).pop(_DetailAction.edit),
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(_DetailAction.edit),
                 ),
                 ListTile(
                   leading: const Icon(Icons.folder_open_rounded),
                   title: Text(context.l10n.moveToFolderAction),
-                  onTap: () => Navigator.of(sheetContext).pop(_DetailAction.move),
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(_DetailAction.move),
                 ),
                 ListTile(
                   leading: const Icon(
@@ -210,9 +221,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   }
 
   Future<void> _openAskAi() async {
-    final allowed = await (widget.premiumFeatureAccessHandler ??
-            ensurePremiumFeatureAccess)
-        .call(context, PremiumFeature.askAi);
+    final allowed =
+        await (widget.premiumFeatureAccessHandler ?? ensurePremiumFeatureAccess)
+            .call(context, PremiumFeature.askAi);
     if (!allowed || !mounted) return;
 
     final result = await showModalBottomSheet<List<LibraryAiChatMessage>>(
@@ -235,9 +246,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   }
 
   Future<void> _openTranslate() async {
-    final allowed = await (widget.premiumFeatureAccessHandler ??
-            ensurePremiumFeatureAccess)
-        .call(context, PremiumFeature.noteTranslation);
+    final allowed =
+        await (widget.premiumFeatureAccessHandler ?? ensurePremiumFeatureAccess)
+            .call(context, PremiumFeature.noteTranslation);
     if (!allowed || !mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -263,7 +274,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                   child: _DetailBody(
                     note: _note,
-                    dateText: AppFormatters.shortDateTime(context, _note.dateTime),
+                    dateText:
+                        AppFormatters.shortDateTime(context, _note.dateTime),
                     folderName: _folderNameById(_note.folderId),
                     feynmanMode: _feynmanMode,
                     onBack: () => Navigator.of(context).pop(),
@@ -281,16 +293,19 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                     ),
                     onMindMap: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => _MindMapScreen(note: _note),
+                        builder: (_) => MindMapScreen(note: _note),
                       ),
                     ),
                     onTranscript: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => _TranscriptScreen(text: _note.transcript),
+                        builder: (_) =>
+                            _TranscriptScreen(text: _note.transcript),
                       ),
                     ),
-                    onTranslate: _openTranslate,
+                    onTranslate:
+                        _premiumAiActionsVisible ? _openTranslate : null,
                     onEdit: _openEdit,
+                    showPremiumAiActions: _premiumAiActionsVisible,
                   ),
                 ),
               ),
@@ -298,6 +313,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                 top: false,
                 child: _BottomModes(
                   feynmanMode: _feynmanMode,
+                  showAskAi: _premiumAiActionsVisible,
                   onAskAi: _openAskAi,
                   onFeynman: () => setState(() => _feynmanMode = true),
                 ),
@@ -324,8 +340,9 @@ class _DetailBody extends StatelessWidget {
   final VoidCallback onQuiz;
   final VoidCallback onMindMap;
   final VoidCallback onTranscript;
-  final VoidCallback onTranslate;
+  final VoidCallback? onTranslate;
   final VoidCallback onEdit;
+  final bool showPremiumAiActions;
 
   const _DetailBody({
     required this.note,
@@ -341,6 +358,7 @@ class _DetailBody extends StatelessWidget {
     required this.onTranscript,
     required this.onTranslate,
     required this.onEdit,
+    required this.showPremiumAiActions,
   });
 
   @override
@@ -442,15 +460,15 @@ class _DetailBody extends StatelessWidget {
             _ActionCard(
               key: const Key('noteActionFlashcards'),
               title: context.l10n.flashcardsFeature,
-              icon: Icons.style_rounded,
-              color: const Color(0xFFBEEBFA),
+              palette: _ActionCardPalette.flashcards,
+              artwork: const _FlashcardsActionArtwork(),
               onTap: onFlashcards,
             ),
             _ActionCard(
               key: const Key('noteActionQuiz'),
               title: context.l10n.quizFeature,
-              icon: Icons.quiz_outlined,
-              color: const Color(0xFFF7BFD2),
+              palette: _ActionCardPalette.quiz,
+              artwork: const _QuizActionArtwork(),
               onTap: onQuiz,
             ),
           ],
@@ -462,15 +480,15 @@ class _DetailBody extends StatelessWidget {
             _ActionCard(
               key: const Key('noteActionMindMap'),
               title: context.l10n.mindMapFeature,
-              icon: Icons.account_tree_outlined,
-              color: const Color(0xFFF8E9B2),
+              palette: _ActionCardPalette.visual,
+              artwork: const _MindMapActionArtwork(),
               onTap: onMindMap,
             ),
             _ActionCard(
               key: const Key('noteActionTranscript'),
               title: context.l10n.transcriptFeature,
-              icon: Icons.description_outlined,
-              color: const Color(0xFFF7E2A5),
+              palette: _ActionCardPalette.visual,
+              artwork: const _TranscriptActionArtwork(),
               onTap: onTranscript,
             ),
           ],
@@ -479,18 +497,19 @@ class _DetailBody extends StatelessWidget {
         _SectionActions(
           title: context.l10n.actionsSection,
           children: [
-            _ActionCard(
-              key: const Key('noteActionTranslate'),
-              title: context.l10n.translateFeatureLabel,
-              icon: Icons.translate_rounded,
-              color: const Color(0xFFE5DDFB),
-              onTap: onTranslate,
-            ),
+            if (showPremiumAiActions)
+              _ActionCard(
+                key: const Key('noteActionTranslate'),
+                title: context.l10n.translateFeatureLabel,
+                palette: _ActionCardPalette.actions,
+                artwork: const _TranslateActionArtwork(),
+                onTap: onTranslate ?? () {},
+              ),
             _ActionCard(
               key: const Key('noteActionEdit'),
               title: context.l10n.editNotesAction,
-              icon: Icons.edit_note_rounded,
-              color: const Color(0xFFE9E3FB),
+              palette: _ActionCardPalette.actions,
+              artwork: const _EditActionArtwork(),
               onTap: onEdit,
             ),
           ],
@@ -725,21 +744,61 @@ class _SectionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heading = _ActionSectionHeading(title: title);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+        heading,
+        const SizedBox(height: 14),
+        if (children.length == 1)
+          children.first
+        else if (children.length == 2)
+          Row(
+            children: [
+              Expanded(child: children[0]),
+              const SizedBox(width: 12),
+              Expanded(child: children[1]),
+            ],
+          )
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: children,
+          ),
+        const SizedBox(height: 2),
+      ],
+    );
+  }
+}
+
+class _ActionSectionHeading extends StatelessWidget {
+  final String title;
+
+  const _ActionSectionHeading({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const _HeadingSparkles(alignLeft: true),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: compact ? 22 : 24,
+              fontWeight: FontWeight.w900,
+              height: 1,
+              letterSpacing: -0.5,
+              color: const Color(0xFF232331),
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: children[0]),
-            const SizedBox(width: 8),
-            Expanded(child: children[1]),
-          ],
-        ),
+        const _HeadingSparkles(alignLeft: false),
       ],
     );
   }
@@ -747,51 +806,845 @@ class _SectionActions extends StatelessWidget {
 
 class _ActionCard extends StatelessWidget {
   final String title;
-  final IconData icon;
-  final Color color;
+  final _ActionCardPalette palette;
+  final Widget artwork;
   final VoidCallback onTap;
 
   const _ActionCard({
     super.key,
     required this.title,
-    required this.icon,
-    required this.color,
+    required this.palette,
+    required this.artwork,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFD4D9E4), width: 1.4),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 170;
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(28),
+            splashColor: palette.border.withOpacity(0.18),
+            highlightColor: Colors.white.withOpacity(0.04),
+            child: Ink(
+              height: compact ? 84 : 92,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: palette.gradient,
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: palette.border, width: 1.6),
+                boxShadow: [
+                  BoxShadow(
+                    color: palette.shadow.withOpacity(0.28),
+                    blurRadius: 18,
+                    offset: const Offset(0, 9),
+                  ),
+                  BoxShadow(
+                    color: palette.shadow.withOpacity(0.14),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    top: 7,
+                    child: IgnorePointer(
+                      child: Container(
+                        height: compact ? 22 : 26,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withOpacity(0.62),
+                              Colors.white.withOpacity(0.16),
+                              Colors.white.withOpacity(0.0),
+                            ],
+                            stops: const [0.0, 0.58, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.62),
+                            width: 0.9,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: 7,
+                    child: _CardSparkles(color: palette.sparkle),
+                  ),
+                  Positioned(
+                    left: 13,
+                    right: 13,
+                    bottom: 7,
+                    child: IgnorePointer(
+                      child: Container(
+                        height: 1.2,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          color: Colors.white.withOpacity(0.30),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 12 : 14,
+                      vertical: compact ? 10 : 12,
+                    ),
+                    child: Row(
+                      children: [
+                        _ActionArtworkFrame(
+                          palette: palette,
+                          size: compact ? 52 : 58,
+                          child: artwork,
+                        ),
+                        SizedBox(width: compact ? 8 : 12),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.visible,
+                                style: TextStyle(
+                                  fontSize: compact ? 16.0 : 17.4,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.0,
+                                  letterSpacing: -0.35,
+                                  color: const Color(0xFF262433),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: const Color(0xFF363E50)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+        );
+      },
+    );
+  }
+}
+
+class _ActionCardPalette {
+  final List<Color> gradient;
+  final Color border;
+  final Color shadow;
+  final List<Color> artworkFrame;
+  final Color artworkBorder;
+  final Color sparkle;
+
+  const _ActionCardPalette({
+    required this.gradient,
+    required this.border,
+    required this.shadow,
+    required this.artworkFrame,
+    required this.artworkBorder,
+    required this.sparkle,
+  });
+
+  static const flashcards = _ActionCardPalette(
+    gradient: <Color>[
+      Color(0xFFD7F5FF),
+      Color(0xFFBDEBFF),
+      Color(0xFFAFE4FF),
+    ],
+    border: Color(0xFF8ED6F5),
+    shadow: Color(0xFF7AC8EB),
+    artworkFrame: <Color>[
+      Color(0xFFEFFFFF),
+      Color(0xFFC6EEFF),
+    ],
+    artworkBorder: Color(0xFF8FD7F6),
+    sparkle: Color(0xFFFFE79C),
+  );
+
+  static const quiz = _ActionCardPalette(
+    gradient: <Color>[
+      Color(0xFFFFE2F0),
+      Color(0xFFFFCFE7),
+      Color(0xFFFFC3E1),
+    ],
+    border: Color(0xFFF2A8CB),
+    shadow: Color(0xFFE8A1C6),
+    artworkFrame: <Color>[
+      Color(0xFFFFF0F8),
+      Color(0xFFF9D0E6),
+    ],
+    artworkBorder: Color(0xFFE4A3C5),
+    sparkle: Color(0xFFFFE6A6),
+  );
+
+  static const visual = _ActionCardPalette(
+    gradient: <Color>[
+      Color(0xFFFFF4CA),
+      Color(0xFFFFEEB1),
+      Color(0xFFFFE7A0),
+    ],
+    border: Color(0xFFF3CD6F),
+    shadow: Color(0xFFE3BF69),
+    artworkFrame: <Color>[
+      Color(0xFFFFF9E5),
+      Color(0xFFFFE9A9),
+    ],
+    artworkBorder: Color(0xFFF0CC78),
+    sparkle: Color(0xFFFFE9AA),
+  );
+
+  static const actions = _ActionCardPalette(
+    gradient: <Color>[
+      Color(0xFFF0E7FF),
+      Color(0xFFE8DBFF),
+      Color(0xFFE2D0FF),
+    ],
+    border: Color(0xFFD2B8F5),
+    shadow: Color(0xFFC7ADEE),
+    artworkFrame: <Color>[
+      Color(0xFFF8F3FF),
+      Color(0xFFE7DBFF),
+    ],
+    artworkBorder: Color(0xFFD7C0F7),
+    sparkle: Color(0xFFFFE7A7),
+  );
+}
+
+class _HeadingSparkles extends StatelessWidget {
+  final bool alignLeft;
+
+  const _HeadingSparkles({required this.alignLeft});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 38,
+      height: 24,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: alignLeft ? 1 : null,
+            right: alignLeft ? null : 1,
+            top: 2,
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              size: 18,
+              color: Color(0xFFFAD18B),
+            ),
+          ),
+          Positioned(
+            left: alignLeft ? 16 : null,
+            right: alignLeft ? null : 16,
+            top: 10,
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              size: 10,
+              color: Color(0xFFFFDF9E),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardSparkles extends StatelessWidget {
+  final Color color;
+
+  const _CardSparkles({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 38,
+      height: 24,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: 0,
+            top: 0,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 18,
+              color: color,
+            ),
+          ),
+          Positioned(
+            left: 2,
+            top: 8,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 10,
+              color: color.withOpacity(0.92),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionArtworkFrame extends StatelessWidget {
+  final _ActionCardPalette palette;
+  final double size;
+  final Widget child;
+
+  const _ActionArtworkFrame({
+    required this.palette,
+    required this.size,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: palette.artworkFrame,
+        ),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: palette.artworkBorder, width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadow.withOpacity(0.18),
+            blurRadius: 9,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(child: child),
+    );
+  }
+}
+
+class _FlashcardsActionArtwork extends StatelessWidget {
+  const _FlashcardsActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 4,
+            top: 18,
+            child: Transform.rotate(
+              angle: 0.30,
+              child: const _MiniFlashcard(backLayer: true),
+            ),
+          ),
+          Positioned(
+            left: 8,
+            top: 8,
+            child: Transform.rotate(
+              angle: -0.24,
+              child: const _MiniFlashcard(),
+            ),
+          ),
+          const Positioned(
+            right: 3,
+            top: 13,
+            child: Icon(
+              Icons.bolt_rounded,
+              size: 24,
+              color: Color(0xFFFFE14A),
+              shadows: [
+                Shadow(
+                  color: Color(0x66FFB31A),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniFlashcard extends StatelessWidget {
+  final bool backLayer;
+
+  const _MiniFlashcard({this.backLayer = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 34,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: backLayer
+              ? const <Color>[
+                  Color(0xFF8FDEFF),
+                  Color(0xFF5DB9F1),
+                ]
+              : const <Color>[
+                  Color(0xFFA8E7FF),
+                  Color(0xFF5EBEF5),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: const Color(0xFF2D92CC), width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x330C6FA4),
+            blurRadius: 5,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Container(
+          width: 16,
+          height: 2.2,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.84),
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizActionArtwork extends StatelessWidget {
+  const _QuizActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 44,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Color(0xFFFFFBFF),
+            Color(0xFFFFD7EA),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFFC85A8A), width: 2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x26AD4F79),
+            blurRadius: 6,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 7,
+            right: 7,
+            top: 7,
+            bottom: 7,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: const Color(0xFFD36B99),
+                  width: 1.8,
+                ),
+              ),
+              child: const Icon(
+                Icons.check_box_rounded,
+                size: 18,
+                color: Color(0xFFB54C7A),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MindMapActionArtwork extends StatelessWidget {
+  const _MindMapActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: Stack(
+        children: const [
+          Positioned(
+            left: 10,
+            top: 23,
+            child: _MapLink(width: 12, angle: 0.18),
+          ),
+          Positioned(
+            left: 16,
+            top: 14,
+            child: _MapLink(width: 11, angle: -0.42),
+          ),
+          Positioned(
+            left: 25,
+            top: 16,
+            child: _MapLink(width: 11, angle: 0.52),
+          ),
+          Positioned(
+            left: 19,
+            top: 28,
+            child: _MapLink(width: 10, angle: -0.52),
+          ),
+          Positioned(
+              left: 3, top: 15, child: _MapNode(color: Color(0xFFFFC15A))),
+          Positioned(
+              left: 15, top: 4, child: _MapNode(color: Color(0xFF54D5F0))),
+          Positioned(
+              left: 15,
+              top: 18,
+              child: _MapNode(color: Color(0xFFF2D85B), center: true)),
+          Positioned(
+              left: 32, top: 18, child: _MapNode(color: Color(0xFFFF7C9B))),
+          Positioned(
+              left: 8, top: 31, child: _MapNode(color: Color(0xFF7DCB57))),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapLink extends StatelessWidget {
+  final double width;
+  final double angle;
+
+  const _MapLink({
+    required this.width,
+    required this.angle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.rotate(
+      angle: angle,
+      child: Container(
+        width: width,
+        height: 3,
+        decoration: BoxDecoration(
+          color: const Color(0xFFE4BF68),
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapNode extends StatelessWidget {
+  final Color color;
+  final bool center;
+
+  const _MapNode({
+    required this.color,
+    this.center = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: center ? 16 : 14,
+      height: center ? 16 : 14,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withOpacity(0.72),
+            color,
+          ],
+        ),
+        border: Border.all(color: const Color(0xA0A87D2B), width: 1.1),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1FA56E22),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TranscriptActionArtwork extends StatelessWidget {
+  const _TranscriptActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 34,
+          height: 42,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFCF0),
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: const Color(0xFF94581F), width: 2),
+          ),
+        ),
+        Positioned(
+          right: 0,
+          top: 0,
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFEAB8),
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(7),
+                bottomLeft: Radius.circular(6),
+              ),
+            ),
+          ),
+        ),
+        const Positioned(
+          left: 8,
+          top: 12,
+          child: _DocumentLine(width: 16),
+        ),
+        const Positioned(
+          left: 8,
+          top: 20,
+          child: _DocumentLine(width: 18),
+        ),
+        const Positioned(
+          left: 8,
+          top: 28,
+          child: _DocumentLine(width: 13),
+        ),
+      ],
+    );
+  }
+}
+
+class _DocumentLine extends StatelessWidget {
+  final double width;
+
+  const _DocumentLine({required this.width});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 2.6,
+      decoration: BoxDecoration(
+        color: const Color(0xFFC38A42),
+        borderRadius: BorderRadius.circular(999),
+      ),
+    );
+  }
+}
+
+class _TranslateActionArtwork extends StatelessWidget {
+  const _TranslateActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: const [
+          Positioned(
+            left: 1,
+            top: 3,
+            child: Text(
+              'A',
+              style: TextStyle(
+                color: Color(0xFF5F467A),
+                fontSize: 27,
+                fontWeight: FontWeight.w700,
+                height: 1,
+              ),
+            ),
+          ),
+          Positioned(
+            right: 1,
+            bottom: 0,
+            child: Text(
+              '文',
+              style: TextStyle(
+                color: Color(0xFF6A5290),
+                fontSize: 23,
+                fontWeight: FontWeight.w700,
+                height: 1,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 3,
+            top: 8,
+            child: _TranslateStroke(width: 21, angle: 0.0),
+          ),
+          Positioned(
+            left: 10,
+            top: 28,
+            child: _TranslateStroke(width: 22, angle: 0.0),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TranslateStroke extends StatelessWidget {
+  final double width;
+  final double angle;
+
+  const _TranslateStroke({
+    required this.width,
+    required this.angle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.rotate(
+      angle: angle,
+      child: Container(
+        width: width,
+        height: 2.2,
+        decoration: BoxDecoration(
+          color: const Color(0xFF7F66A5),
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditActionArtwork extends StatelessWidget {
+  const _EditActionArtwork();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 46,
+      height: 46,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 3,
+            top: 4,
+            child: Container(
+              width: 29,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBFF),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: const Color(0xFF6E557F), width: 1.8),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  _EditLine(),
+                  SizedBox(height: 4),
+                  _EditLine(width: 12),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            right: 1,
+            bottom: 2,
+            child: Transform.rotate(
+              angle: -0.46,
+              child: Container(
+                width: 20,
+                height: 8,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: <Color>[
+                      Color(0xFFF4C23D),
+                      Color(0xFFFFA93A),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0xFFC36C33), width: 1),
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    width: 5,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFF6F7B),
+                      borderRadius: BorderRadius.horizontal(
+                        right: Radius.circular(999),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditLine extends StatelessWidget {
+  final double width;
+
+  const _EditLine({this.width = 15});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 2.5,
+      decoration: BoxDecoration(
+        color: const Color(0xFF8A6EA0),
+        borderRadius: BorderRadius.circular(999),
       ),
     );
   }
@@ -889,11 +1742,13 @@ class _InfoEmptyState extends StatelessWidget {
 
 class _BottomModes extends StatelessWidget {
   final bool feynmanMode;
+  final bool showAskAi;
   final VoidCallback onAskAi;
   final VoidCallback onFeynman;
 
   const _BottomModes({
     required this.feynmanMode,
+    required this.showAskAi,
     required this.onAskAi,
     required this.onFeynman,
   });
@@ -910,17 +1765,19 @@ class _BottomModes extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: _ModeButton(
-              key: const Key('noteBottomAskAi'),
-              text: context.l10n.askAiFeatureLabel,
-              icon: Icons.auto_awesome_rounded,
-              active: !feynmanMode,
-              color: const Color(0xFFF5EEDB),
-              onTap: onAskAi,
+          if (showAskAi) ...[
+            Expanded(
+              child: _ModeButton(
+                key: const Key('noteBottomAskAi'),
+                text: context.l10n.askAiFeatureLabel,
+                icon: Icons.auto_awesome_rounded,
+                active: !feynmanMode,
+                color: const Color(0xFFF5EEDB),
+                onTap: onAskAi,
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: _ModeButton(
               key: const Key('noteBottomFeynman'),
@@ -982,211 +1839,6 @@ class _ModeButton extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MindMapScreen extends StatelessWidget {
-  final LibraryWork note;
-
-  const _MindMapScreen({
-    required this.note,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final nodes = _buildMindMapNodes(context, note);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.mindMapFeature),
-      ),
-      body: InteractiveViewer(
-        constrained: false,
-        boundaryMargin: const EdgeInsets.all(120),
-        minScale: 0.7,
-        maxScale: 2.1,
-        child: SizedBox(
-          width: 920,
-          height: 760,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _MindMapPainter(nodes: nodes),
-                ),
-              ),
-              for (final node in nodes)
-                Positioned(
-                  left: node.offset.dx,
-                  top: node.offset.dy,
-                  child: _MindMapCard(node: node),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MindMapNode {
-  final int id;
-  final int? parentId;
-  final Offset offset;
-  final String label;
-  final Color color;
-  final Size size;
-
-  const _MindMapNode({
-    required this.id,
-    required this.parentId,
-    required this.offset,
-    required this.label,
-    required this.color,
-    required this.size,
-  });
-}
-
-List<_MindMapNode> _buildMindMapNodes(BuildContext context, LibraryWork note) {
-  final summary = _resolvedSummary(context, note);
-  final keyPoints = _resolvedKeyPoints(note).take(4).toList();
-  final citations = note.citations.take(2).map((entry) => entry.label).toList();
-
-  const rootSize = Size(220, 84);
-  const childSize = Size(190, 76);
-  const leafSize = Size(170, 68);
-  final nodes = <_MindMapNode>[
-    _MindMapNode(
-      id: 0,
-      parentId: null,
-      offset: const Offset(350, 320),
-      label: note.title,
-      color: const Color(0xFFDDE9FF),
-      size: rootSize,
-    ),
-    _MindMapNode(
-      id: 1,
-      parentId: 0,
-      offset: const Offset(350, 120),
-      label: summary,
-      color: const Color(0xFFF9E7D1),
-      size: childSize,
-    ),
-  ];
-
-  final pointOffsets = <Offset>[
-    const Offset(90, 230),
-    const Offset(600, 230),
-    const Offset(90, 470),
-    const Offset(600, 470),
-  ];
-  for (int index = 0; index < keyPoints.length; index++) {
-    nodes.add(
-      _MindMapNode(
-        id: 2 + index,
-        parentId: 0,
-        offset: pointOffsets[index],
-        label: keyPoints[index],
-        color: const Color(0xFFE0F7E8),
-        size: childSize,
-      ),
-    );
-  }
-
-  for (int index = 0; index < citations.length; index++) {
-    nodes.add(
-      _MindMapNode(
-        id: 10 + index,
-        parentId: 1,
-        offset: Offset(220 + (index * 260), 620),
-        label: citations[index],
-        color: const Color(0xFFEDE4FF),
-        size: leafSize,
-      ),
-    );
-  }
-
-  return nodes;
-}
-
-class _MindMapPainter extends CustomPainter {
-  final List<_MindMapNode> nodes;
-
-  const _MindMapPainter({
-    required this.nodes,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFCFD7EA)
-      ..strokeWidth = 2.2
-      ..style = PaintingStyle.stroke;
-
-    final byId = <int, _MindMapNode>{for (final node in nodes) node.id: node};
-    for (final node in nodes) {
-      final parentId = node.parentId;
-      if (parentId == null) continue;
-      final parent = byId[parentId];
-      if (parent == null) continue;
-      final start =
-          parent.offset + Offset(parent.size.width / 2, parent.size.height / 2);
-      final end =
-          node.offset + Offset(node.size.width / 2, node.size.height / 2);
-      final midX = (start.dx + end.dx) / 2;
-      final path = Path()
-        ..moveTo(start.dx, start.dy)
-        ..cubicTo(midX, start.dy, midX, end.dy, end.dx, end.dy);
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MindMapPainter oldDelegate) {
-    return oldDelegate.nodes != nodes;
-  }
-}
-
-class _MindMapCard extends StatelessWidget {
-  final _MindMapNode node;
-
-  const _MindMapCard({
-    required this.node,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: node.size.width,
-      height: node.size.height,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: node.color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD1D7E7), width: 1.4),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 16,
-            offset: Offset(0, 8),
-            spreadRadius: -10,
-          ),
-        ],
-      ),
-      child: Center(
-        child: Text(
-          node.label,
-          maxLines: 4,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 14.5,
-            height: 1.35,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF283041),
-          ),
         ),
       ),
     );
@@ -1494,7 +2146,8 @@ class _EditNotesScreenState extends State<_EditNotesScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+                onPressed: () =>
+                    Navigator.of(context).pop(_controller.text.trim()),
                 child: Text(context.l10n.save),
               ),
             ),
@@ -1674,9 +2327,8 @@ class _AskAiSheetState extends State<_AskAiSheet> {
                           maxWidth: MediaQuery.sizeOf(context).width * 0.78,
                         ),
                         decoration: BoxDecoration(
-                          color: isUser
-                              ? const Color(0xFF2F3542)
-                              : Colors.white,
+                          color:
+                              isUser ? const Color(0xFF2F3542) : Colors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: isUser

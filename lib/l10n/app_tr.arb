@@ -23,7 +23,7 @@
     }
   },
   "guestUser": "Misafir Kullanıcı",
-  "backToSchool": "Okula dönüş",
+  "backToSchool": "Okula Dönüş",
   "sale50Off": "%50 indirim",
   "getNow": "Hemen Al",
   "startLearning": "Öğrenmeye\nBaşla",
@@ -129,8 +129,8 @@
   "allCaughtUpToday": "Bugünlük her şey tamam. Harika iş!",
   "insights": "İçgörüler",
   "insightsEmpty": "Not oluşturup quiz çözüp kartları gözden geçirdikçe içgörüler güncellenecek.",
-  "dayStreak": "günlük seri",
-  "openStreakDetails": "Seri ayrıntılarını aç",
+  "dayStreak": "Günlük Seri",
+  "openStreakDetails": "Seri Ayrıntılarını Aç",
   "quickAddMinutes": "Hızlı Dakika Ekle",
   "todaySection": "Bugün",
   "weeklyGoal": "Haftalık Hedef",
@@ -906,5 +906,96 @@
     "placeholders": {
       "title": {}
     }
-  }
+  },
+  "flashcardsSwipeHint": "Ge\u00e7mek i\u00e7in sa\u011fa veya sola kayd\u0131r. Cevab\u0131 kontrol etmek i\u00e7in g\u00f6ster butonunu kullan.",
+  "studyPrevious": "\u00d6nceki",
+  "studyNext": "Sonraki",
+  "studyShowAnswer": "Cevab\u0131 g\u00f6ster",
+  "studyHideAnswer": "Cevab\u0131 gizle",
+  "studyPromptLabel": "Soru",
+  "studyAnswerLabel": "Cevap",
+  "studyHintLabel": "\u0130pucu",
+  "studySourceSnippetLabel": "Kaynak par\u00e7as\u0131",
+  "studyThinkFirst": "\u00d6nce d\u00fc\u015f\u00fcn",
+  "studyRecallComplete": "Hat\u0131rlama tamam",
+  "flashcardsLoadErrorTitle": "Bilgi kartlar\u0131 y\u00fcklenemedi",
+  "flashcardsEmptyTitle": "Hen\u00fcz bilgi kart\u0131 yok",
+  "flashcardsEmptyMessage": "\u00d6nce not olu\u015ftur ya da notu zenginle\u015ftir, sonra kart olarak tekrar gel.",
+  "studyCardProgress": "Kart {current} / {total}",
+  "@studyCardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionsCount": "{count, plural, one {# Soru} other {# Soru}}",
+  "@studyQuestionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studyCorrectCount": "{count} Do\u011fru",
+  "@studyCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLoadErrorTitle": "Quiz y\u00fcklenemedi",
+  "quizEmptyTitle": "Hen\u00fcz quiz sorusu yok",
+  "quizEmptyMessage": "\u00d6nce not olu\u015ftur ya da notu zenginle\u015ftir, sonra quiz olarak tekrar gel.",
+  "studyCurrentStatus": "Aktif",
+  "studyCompletedStatus": "Tamamland\u0131",
+  "studyUpNextStatus": "S\u0131rada",
+  "studyCorrectStatus": "Do\u011fru",
+  "studyReviewStatus": "G\u00f6zden ge\u00e7ir",
+  "studyContinue": "Devam et",
+  "studyFinish": "Bitir",
+  "studyQuestionNumber": "Soru {number}",
+  "@studyQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionProgress": "{total} sorudan {current}. soru",
+  "@studyQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHeroSubtitle": "{total} soru haz\u0131r, \u015fu ana kadar {correct} do\u011fru.",
+  "@quizHeroSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCompletionSummary": "{title} i\u00e7in %{percentage} do\u011fru",
+  "@quizCompletionSummary": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "quizCompletionFootnote": "Bu puan, kaydedilen notundan yerel olarak \u00fcretilen quiz sorular\u0131na g\u00f6re hesapland\u0131."
 }

@@ -532,7 +532,7 @@ class _GoalsStreakScreenState extends State<GoalsStreakScreen> {
               const spacing = 10.0;
               final tileWidth =
                   (constraints.maxWidth - (spacing * (columns - 1))) / columns;
-              final tileHeight = columns == 3 ? 146.0 : 154.0;
+              final tileHeight = columns == 3 ? 152.0 : 168.0;
 
               return GridView.builder(
                 key: const Key('badgesGrid'),
@@ -985,8 +985,8 @@ class _BadgeTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -1018,26 +1018,35 @@ class _BadgeTile extends StatelessWidget {
                       progress.definition.icon,
                       color:
                           unlocked ? Colors.white : baseColor.withOpacity(0.72),
-                      size: 20,
+                      size: 18,
                     ),
                   ),
-                  const Spacer(),
-                  _BadgeStateChip(
-                    unlocked: unlocked,
-                    accentColor: baseColor,
-                    label: unlocked
-                        ? context.l10n.badgeUnlocked
-                        : '${progress.currentValue}/${progress.definition.target}',
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topRight,
+                        child: _BadgeStateChip(
+                          unlocked: unlocked,
+                          accentColor: baseColor,
+                          label: unlocked
+                              ? context.l10n.badgeUnlocked
+                              : '${progress.currentValue}/${progress.definition.target}',
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 _badgeTitle(context, progress.definition.id),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   height: 1.05,
                   fontWeight: FontWeight.w900,
                   color: unlocked
@@ -1045,7 +1054,7 @@ class _BadgeTile extends StatelessWidget {
                       : const Color(0xFF505A6E),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(

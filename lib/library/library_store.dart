@@ -240,7 +240,9 @@ class LibraryStore {
   }
 
   @visibleForTesting
-  Future<void> resetForTesting() async {
+  Future<void> resetForTesting() => clearLocalData();
+
+  Future<void> clearLocalData() async {
     final pending = _pendingInitialization;
     if (pending != null) {
       try {

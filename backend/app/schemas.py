@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class CitationPayload(BaseModel):
@@ -36,6 +36,17 @@ class SourcePayload(BaseModel):
     citations: list[CitationPayload] = Field(default_factory=list)
     chunks: list[ChunkPayload] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def validate_grounded_content(self) -> "SourcePayload":
+        has_transcript = bool(self.transcript.strip())
+        has_chunks = any(chunk.text.strip() for chunk in self.chunks)
+        if has_transcript or has_chunks:
+            return self
+
+        raise ValueError(
+            "Source transcript or chunks are required for note generation."
+        )
+
 
 class GenerateNoteRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
@@ -58,5 +69,8 @@ class GenerateNoteResponse(BaseModel):
         alias="sourceMetadata",
     )
     citations: list[CitationPayload] = Field(default_factory=list)
-    model: str = "backend-scaffold"
-    pipeline_version: str = Field(default="note-v1", alias="pipelineVersion")
+    model: str = "feynman-backend-v1"
+    pipeline_version: str = Field(
+        default="feynman-note-pipeline-v1",
+        alias="pipelineVersion",
+    )

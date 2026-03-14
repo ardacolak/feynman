@@ -906,5 +906,96 @@
     "placeholders": {
       "title": {}
     }
-  }
+  },
+  "flashcardsSwipeHint": "Swipe left or right to move. Use reveal to check the answer.",
+  "studyPrevious": "Previous",
+  "studyNext": "Next",
+  "studyShowAnswer": "Show answer",
+  "studyHideAnswer": "Hide answer",
+  "studyPromptLabel": "Prompt",
+  "studyAnswerLabel": "Answer",
+  "studyHintLabel": "Hint",
+  "studySourceSnippetLabel": "Source snippet",
+  "studyThinkFirst": "Think first",
+  "studyRecallComplete": "Recall complete",
+  "flashcardsLoadErrorTitle": "Flashcards could not load",
+  "flashcardsEmptyTitle": "No flashcards yet",
+  "flashcardsEmptyMessage": "Create or enrich a note first, then come back to review it as cards.",
+  "studyCardProgress": "Card {current} / {total}",
+  "@studyCardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionsCount": "{count, plural, one {# Question} other {# Questions}}",
+  "@studyQuestionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studyCorrectCount": "{count} Correct",
+  "@studyCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLoadErrorTitle": "Quiz could not load",
+  "quizEmptyTitle": "No quiz questions yet",
+  "quizEmptyMessage": "Create or enrich a note first, then come back to review it as a quiz.",
+  "studyCurrentStatus": "Current",
+  "studyCompletedStatus": "Completed",
+  "studyUpNextStatus": "Up next",
+  "studyCorrectStatus": "Correct",
+  "studyReviewStatus": "Review",
+  "studyContinue": "Continue",
+  "studyFinish": "Finish",
+  "studyQuestionNumber": "Question {number}",
+  "@studyQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "studyQuestionProgress": "Question {current} of {total}",
+  "@studyQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizHeroSubtitle": "{total} questions ready, {correct} correct so far.",
+  "@quizHeroSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCompletionSummary": "{percentage}% correct on {title}",
+  "@quizCompletionSummary": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "quizCompletionFootnote": "This score is based on locally generated quiz questions from your saved note."
 }

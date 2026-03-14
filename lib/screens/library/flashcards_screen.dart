@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/library/flashcard_service.dart';
 import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/localization/l10n.dart';
+import 'package:ogrenme_ui_clone/screens/library/study_review_ui.dart';
 
 class FlashcardsScreen extends StatefulWidget {
   final LibraryWork note;
@@ -17,6 +21,8 @@ class FlashcardsScreen extends StatefulWidget {
 }
 
 class _FlashcardsScreenState extends State<FlashcardsScreen> {
+  late final PageController _pageController;
+
   bool _loading = true;
   bool _showAnswer = false;
   int _index = 0;
@@ -26,7 +32,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(viewportFraction: 0.88);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -48,778 +61,580 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   }
 
   void _toggleAnswer() {
+    if (_cards.isEmpty) return;
     setState(() => _showAnswer = !_showAnswer);
   }
 
-  void _nextCard() {
-    if (_cards.isEmpty) return;
+  Future<void> _goToCard(int nextIndex) async {
+    if (nextIndex < 0 || nextIndex >= _cards.length || nextIndex == _index) {
+      return;
+    }
+    if (_pageController.hasClients) {
+      await _pageController.animateToPage(
+        nextIndex,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
     setState(() {
+      _index = nextIndex;
       _showAnswer = false;
-      _index = (_index + 1) % _cards.length;
+    });
+  }
+
+  void _handlePageChanged(int nextIndex) {
+    setState(() {
+      _index = nextIndex;
+      _showAnswer = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final card = _cards.isEmpty ? null : _cards[_index];
-    final progress =
-        _cards.isEmpty ? 0.0 : ((_index + 1) / _cards.length).clamp(0.0, 1.0);
-
+    final activeCard = _cards.isEmpty ? null : _cards[_index];
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F4EE),
+      backgroundColor: const Color(0xFFF2F0FA),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFFBF6),
-              Color(0xFFF5EFE6),
+              Color(0xFFEDEAF9),
+              Color(0xFFF8F5EF),
             ],
           ),
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                    ? _StateCard(
-                        icon: Icons.error_outline_rounded,
-                        tint: const Color(0xFFFFF1F1),
-                        iconColor: const Color(0xFFCF6670),
-                        title: 'Flashcards could not load',
-                        message: _error!,
-                      )
-                    : card == null
-                        ? const _StateCard(
-                            icon: Icons.style_outlined,
-                            tint: Color(0xFFFFF7EC),
-                            iconColor: Color(0xFFC98B2D),
-                            title: 'No flashcards yet',
-                            message:
-                                'Create or enrich a note first, then come back to review it as cards.',
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _FlashcardsTopBar(note: widget.note),
-                              const SizedBox(height: 14),
-                              _FlashcardsHero(
-                                note: widget.note,
-                                currentIndex: _index,
-                                totalCards: _cards.length,
-                                progress: progress,
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            child: Column(
+              children: [
+                _FlashcardsHero(note: widget.note),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error != null
+                          ? Center(
+                              child: StudyStateSurface(
+                                icon: Icons.error_outline_rounded,
+                                tint: const Color(0xFFFFF0F1),
+                                iconColor: const Color(0xFFD45B69),
+                                title: context.l10n.flashcardsLoadErrorTitle,
+                                message: _error!,
                               ),
-                              const SizedBox(height: 16),
-                              Expanded(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 260),
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeInCubic,
-                                  transitionBuilder: (child, animation) {
-                                    return FadeTransition(
-                                      opacity: animation,
-                                      child: ScaleTransition(
-                                        scale: Tween<double>(
-                                          begin: 0.985,
-                                          end: 1,
-                                        ).animate(animation),
-                                        child: child,
-                                      ),
+                            )
+                          : activeCard == null
+                              ? Center(
+                                  child: StudyStateSurface(
+                                    icon: Icons.style_rounded,
+                                    tint: const Color(0xFFFFF6E5),
+                                    iconColor: const Color(0xFFCC8B34),
+                                    title: context.l10n.flashcardsEmptyTitle,
+                                    message:
+                                        context.l10n.flashcardsEmptyMessage,
+                                  ),
+                                )
+                              : LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    return Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        IgnorePointer(
+                                          child: _FlashcardBackdropStack(
+                                            height: constraints.maxHeight,
+                                          ),
+                                        ),
+                                        PageView.builder(
+                                          key: const Key(
+                                            'flashcardsDeckPageView',
+                                          ),
+                                          controller: _pageController,
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          itemCount: _cards.length,
+                                          onPageChanged: _handlePageChanged,
+                                          itemBuilder: (context, cardIndex) {
+                                            return AnimatedBuilder(
+                                              animation: _pageController,
+                                              builder: (context, child) {
+                                                final page = _pageController
+                                                            .hasClients &&
+                                                        _pageController.position
+                                                            .hasContentDimensions
+                                                    ? (_pageController.page ??
+                                                        _index.toDouble())
+                                                    : _index.toDouble();
+                                                final distance =
+                                                    (page - cardIndex).abs();
+                                                final scale =
+                                                    (1 - (distance * 0.08))
+                                                        .clamp(0.9, 1.0)
+                                                        .toDouble();
+                                                final translateY = math
+                                                    .min(distance * 22, 34)
+                                                    .toDouble();
+                                                return Transform.translate(
+                                                  offset: Offset(0, translateY),
+                                                  child: Transform.scale(
+                                                    scale: scale,
+                                                    child: child,
+                                                  ),
+                                                );
+                                              },
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                        4, 12, 4, 14),
+                                                child: _FlashcardDeckCard(
+                                                  key: cardIndex == _index
+                                                      ? const Key(
+                                                          'flashcardsPrimaryCard')
+                                                      : ValueKey<String>(
+                                                          _cards[cardIndex].id),
+                                                  note: widget.note,
+                                                  card: _cards[cardIndex],
+                                                  showAnswer:
+                                                      cardIndex == _index &&
+                                                          _showAnswer,
+                                                  currentIndex: cardIndex,
+                                                  totalCards: _cards.length,
+                                                  onTap: cardIndex == _index
+                                                      ? _toggleAnswer
+                                                      : null,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     );
                                   },
-                                  child: _FlashcardSurface(
-                                    key: ValueKey<String>(
-                                        '${card.id}_$_showAnswer'),
-                                    note: widget.note,
-                                    card: card,
-                                    showAnswer: _showAnswer,
-                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _SecondaryActionButton(
-                                      onTap: _toggleAnswer,
-                                      icon: _showAnswer
-                                          ? Icons.visibility_off_rounded
-                                          : Icons.visibility_rounded,
-                                      label: _showAnswer
-                                          ? 'Hide answer'
-                                          : 'Show answer',
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _PrimaryActionButton(
-                                      onTap: _nextCard,
-                                      icon: Icons.arrow_forward_rounded,
-                                      label: 'Next card',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                ),
+                if (!_loading && _error == null && activeCard != null) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    key: const Key('flashcardsStudyDock'),
+                    children: [
+                      Expanded(
+                        child: StudyDockButton(
+                          key: const Key('flashcardsPreviousButton'),
+                          label: context.l10n.studyPrevious,
+                          icon: Icons.arrow_back_rounded,
+                          enabled: _index > 0,
+                          onTap: () => _goToCard(_index - 1),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StudyDockButton(
+                          key: const Key('flashcardsToggleAnswerButton'),
+                          label: _showAnswer
+                              ? context.l10n.studyHideAnswer
+                              : context.l10n.studyShowAnswer,
+                          icon: _showAnswer
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          emphasized: true,
+                          onTap: _toggleAnswer,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StudyDockButton(
+                          key: const Key('flashcardsNextButton'),
+                          label: context.l10n.studyNext,
+                          icon: Icons.arrow_forward_rounded,
+                          enabled: _index < _cards.length - 1,
+                          onTap: () => _goToCard(_index + 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _FlashcardsTopBar extends StatelessWidget {
-  final LibraryWork note;
-
-  const _FlashcardsTopBar({required this.note});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _CircleIconButton(
-          icon: Icons.arrow_back_ios_new_rounded,
-          onTap: () => Navigator.of(context).pop(),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Flashcards',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF7B6E63),
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                note.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF171A24),
-                  height: 1.05,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
 
 class _FlashcardsHero extends StatelessWidget {
   final LibraryWork note;
-  final int currentIndex;
-  final int totalCards;
-  final double progress;
 
-  const _FlashcardsHero({
-    required this.note,
-    required this.currentIndex,
-    required this.totalCards,
-    required this.progress,
-  });
+  const _FlashcardsHero({required this.note});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFFFF4E6),
-            Color(0xFFFBE7FF),
-          ],
-        ),
-        border: Border.all(color: const Color(0xFFF0DED1)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 16,
-            offset: Offset(0, 8),
-          ),
+    return StudyReviewHeroShell(
+      key: const Key('flashcardsHero'),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xFF245BE3),
+          Color(0xFF7290F8),
+          Color(0xFFF1DBC8),
         ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _HeroPill(
-                      label: note.source,
-                      tint: const Color(0xFFFFF7EC),
-                      textColor: const Color(0xFF94601A),
-                    ),
-                    _HeroPill(
-                      label: 'Card ${currentIndex + 1} / $totalCards',
-                      tint: const Color(0xFFEAF1FF),
-                      textColor: const Color(0xFF4865B6),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Review this note in short, focused recall cycles.',
-                  style: TextStyle(
-                    fontSize: 18,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A1D28),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    minHeight: 10,
-                    value: progress,
-                    backgroundColor: const Color(0xFFEADCCB),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      Color(0xFF7D60F3),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          const _DeckBadge(),
-        ],
-      ),
-    );
-  }
-}
-
-class _FlashcardSurface extends StatelessWidget {
-  final LibraryWork note;
-  final StudyFlashcard card;
-  final bool showAnswer;
-
-  const _FlashcardSurface({
-    super.key,
-    required this.note,
-    required this.card,
-    required this.showAnswer,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final label = showAnswer ? 'Answer' : 'Prompt';
-    final accent =
-        showAnswer ? const Color(0xFF257D58) : const Color(0xFF4A63C7);
-    final chipTint =
-        showAnswer ? const Color(0xFFE8F6EE) : const Color(0xFFEAF0FF);
-    final cardGradient = showAnswer
-        ? const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFFCF8),
-              Color(0xFFF3FAF4),
-            ],
-          )
-        : const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFFCF8),
-              Color(0xFFF6F1FF),
-            ],
-          );
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-      decoration: BoxDecoration(
-        gradient: cardGradient,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFFE7DED6)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 10),
-          ),
-        ],
+        stops: [0.0, 0.56, 1.0],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: chipTint,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: accent,
-                  ),
-                ),
+              StudyReviewIconButton(
+                icon: Icons.arrow_back_rounded,
+                onTap: () => Navigator.of(context).pop(),
               ),
               const Spacer(),
-              _CardSignalDot(color: accent),
+              StudyReviewChip(
+                label: note.source,
+                backgroundColor: Colors.white.withOpacity(0.18),
+                textColor: Colors.white,
+              ),
             ],
           ),
+          const SizedBox(height: 18),
+          Text(
+            context.l10n.flashcardsFeature,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.82),
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            note.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              fontWeight: FontWeight.w900,
+              height: 1.04,
+              letterSpacing: -0.5,
+            ),
+          ),
           const SizedBox(height: 16),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Text(
-                showAnswer ? card.answer : card.prompt,
-                style: const TextStyle(
-                  fontSize: 28,
-                  height: 1.2,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1B2030),
-                  letterSpacing: -0.4,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0x255A658F),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              context.l10n.flashcardsSwipeHint,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.92),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlashcardBackdropStack extends StatelessWidget {
+  final double height;
+
+  const _FlashcardBackdropStack({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    final cardHeight = math.min(height * 0.82, 520.0);
+    return Center(
+      child: SizedBox(
+        width: double.infinity,
+        height: cardHeight,
+        child: Stack(
+          alignment: Alignment.center,
+          children: const [
+            _BackdropDeckCard(offsetY: 42, rotation: 0.0, opacity: 0.32),
+            _BackdropDeckCard(offsetY: 22, rotation: -0.02, opacity: 0.55),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BackdropDeckCard extends StatelessWidget {
+  final double offsetY;
+  final double rotation;
+  final double opacity;
+
+  const _BackdropDeckCard({
+    required this.offsetY,
+    required this.rotation,
+    required this.opacity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.translate(
+      offset: Offset(0, offsetY),
+      child: Transform.rotate(
+        angle: rotation,
+        child: Opacity(
+          opacity: opacity,
+          child: FractionallySizedBox(
+            widthFactor: 0.78,
+            child: AspectRatio(
+              aspectRatio: 0.72,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 16),
+                      spreadRadius: -12,
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.72),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE7E2DA)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  showAnswer ? 'Source snippet' : 'Hint',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.25,
-                    color: Color(0xFF7B7489),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  showAnswer ? card.sourceSnippet : card.hint,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.4,
-                    color: Color(0xFF535C70),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
+        ),
+      ),
+    );
+  }
+}
+
+class _FlashcardDeckCard extends StatelessWidget {
+  final LibraryWork note;
+  final StudyFlashcard card;
+  final bool showAnswer;
+  final int currentIndex;
+  final int totalCards;
+  final VoidCallback? onTap;
+
+  const _FlashcardDeckCard({
+    super.key,
+    required this.note,
+    required this.card,
+    required this.showAnswer,
+    required this.currentIndex,
+    required this.totalCards,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = showAnswer
+        ? context.l10n.studyAnswerLabel
+        : context.l10n.studyPromptLabel;
+    final footerLabel = showAnswer
+        ? context.l10n.studySourceSnippetLabel
+        : context.l10n.studyHintLabel;
+    final accent =
+        showAnswer ? const Color(0xFF2E8B65) : const Color(0xFF4A63D1);
+    final progressText = context.l10n.studyCardProgress(
+      currentIndex + 1,
+      totalCards,
+    );
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(32),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.98),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: const Color(0xFFF0E8DE)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1A172243),
+                blurRadius: 26,
+                offset: Offset(0, 16),
+                spreadRadius: -16,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
-                        card.sourceLabel.trim().isEmpty
-                            ? note.source
-                            : card.sourceLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF7C8092),
-                        ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          StudyReviewChip(
+                            label: card.sourceLabel.trim().isEmpty
+                                ? note.source
+                                : card.sourceLabel,
+                            backgroundColor: const Color(0xFFE9F0FF),
+                            textColor: const Color(0xFF4C66C4),
+                          ),
+                          StudyReviewChip(
+                            label: progressText,
+                            backgroundColor: const Color(0xFFF5F1FF),
+                            textColor: const Color(0xFF7B5ADF),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
+                      width: 46,
+                      height: 46,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8EEDF),
-                        borderRadius: BorderRadius.circular(999),
+                        color: accent.withOpacity(0.08),
+                        shape: BoxShape.circle,
                       ),
-                      child: Text(
-                        showAnswer ? 'Recall complete' : 'Think first',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF9A6A1E),
-                        ),
+                      child: Icon(
+                        showAnswer
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.psychology_alt_rounded,
+                        color: accent,
+                        size: 22,
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PrimaryActionButton extends StatelessWidget {
-  final VoidCallback onTap;
-  final IconData icon;
-  final String label;
-
-  const _PrimaryActionButton({
-    required this.onTap,
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Ink(
-          height: 58,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                Color(0xFF4D71F2),
-                Color(0xFF7D60F3),
-              ],
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x224D71F2),
-                blurRadius: 16,
-                offset: Offset(0, 8),
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 20, color: Colors.white),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SecondaryActionButton extends StatelessWidget {
-  final VoidCallback onTap;
-  final IconData icon;
-  final String label;
-
-  const _SecondaryActionButton({
-    required this.onTap,
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Ink(
-          height: 58,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE4DCCF)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 20, color: const Color(0xFF4967BB)),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF46536F),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.04),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Column(
+                      key: ValueKey<bool>(showAnswer),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.35,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Text(
+                              showAnswer ? card.answer : card.prompt,
+                              style: const TextStyle(
+                                fontSize: 31,
+                                height: 1.22,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF202535),
+                                letterSpacing: -0.7,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+                padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFBF7),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFF0E5DA)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      footerLabel,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF8C7E73),
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      showAnswer ? card.sourceSnippet : card.hint,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14.2,
+                        height: 1.42,
+                        color: Color(0xFF5A6172),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            card.sourceLabel.trim().isEmpty
+                                ? note.source
+                                : card.sourceLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF7E8495),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        StudyReviewChip(
+                          label: showAnswer
+                              ? context.l10n.studyRecallComplete
+                              : context.l10n.studyThinkFirst,
+                          backgroundColor: showAnswer
+                              ? const Color(0xFFE9F7EF)
+                              : const Color(0xFFF8EEDA),
+                          textColor: showAnswer
+                              ? const Color(0xFF2F8A65)
+                              : const Color(0xFFA1701E),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroPill extends StatelessWidget {
-  final String label;
-  final Color tint;
-  final Color textColor;
-
-  const _HeroPill({
-    required this.label,
-    required this.tint,
-    required this.textColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: tint,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: textColor,
-        ),
-      ),
-    );
-  }
-}
-
-class _CardSignalDot extends StatelessWidget {
-  final Color color;
-
-  const _CardSignalDot({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        Icons.auto_awesome_rounded,
-        size: 17,
-        color: color,
-      ),
-    );
-  }
-}
-
-class _CircleIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _CircleIconButton({
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Ink(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE4DBD0)),
-          ),
-          child: Icon(icon, size: 18, color: const Color(0xFF232939)),
-        ),
-      ),
-    );
-  }
-}
-
-class _DeckBadge extends StatelessWidget {
-  const _DeckBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 76,
-      height: 76,
-      child: CustomPaint(
-        painter: _DeckBadgePainter(),
-        child: const Center(
-          child: Icon(
-            Icons.style_rounded,
-            size: 30,
-            color: Color(0xFF4A63C7),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DeckBadgePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final shadow = Paint()
-      ..color = const Color(0x1B000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.drawCircle(
-      Offset(size.width / 2, size.height / 2 + 6),
-      size.width * 0.34,
-      shadow,
-    );
-
-    final cardPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color(0xFFFFFFFF),
-          Color(0xFFF6EDFF),
-        ],
-      ).createShader(Offset.zero & size);
-    final border = Paint()
-      ..color = const Color(0xFFD9CEE7)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
-
-    for (final angle in <double>[-0.18, 0, 0.18]) {
-      canvas.save();
-      canvas.translate(size.width / 2, size.height / 2);
-      canvas.rotate(angle);
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset.zero, width: 34, height: 44),
-        const Radius.circular(12),
-      );
-      canvas.drawRRect(rect, cardPaint);
-      canvas.drawRRect(rect, border);
-      canvas.restore();
-    }
-
-    final sparkle = Paint()..color = const Color(0xFFFFCB67);
-    canvas.drawCircle(
-      Offset(size.width * 0.23, size.height * 0.22),
-      3.2,
-      sparkle,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.78, size.height * 0.28),
-      2.2,
-      sparkle,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _StateCard extends StatelessWidget {
-  final IconData icon;
-  final Color tint;
-  final Color iconColor;
-  final String title;
-  final String message;
-
-  const _StateCard({
-    required this.icon,
-    required this.tint,
-    required this.iconColor,
-    required this.title,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFE7DDD2)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x12000000),
-              blurRadius: 18,
-              offset: Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: tint,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 28, color: iconColor),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A1D28),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                height: 1.45,
-                color: Color(0xFF62697A),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
       ),
     );

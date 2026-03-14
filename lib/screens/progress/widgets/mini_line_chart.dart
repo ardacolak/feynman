@@ -6,12 +6,14 @@ class MiniLineChart extends StatelessWidget {
   final List<double> values;
   final Color lineColor;
   final Color fillColor;
+  final Color gridColor;
 
   const MiniLineChart({
     super.key,
     required this.values,
     required this.lineColor,
     required this.fillColor,
+    this.gridColor = const Color(0xFFE8EBF3),
   });
 
   @override
@@ -21,6 +23,7 @@ class MiniLineChart extends StatelessWidget {
         values: values,
         lineColor: lineColor,
         fillColor: fillColor,
+        gridColor: gridColor,
       ),
       child: const SizedBox.expand(),
     );
@@ -31,11 +34,13 @@ class _MiniLineChartPainter extends CustomPainter {
   final List<double> values;
   final Color lineColor;
   final Color fillColor;
+  final Color gridColor;
 
   _MiniLineChartPainter({
     required this.values,
     required this.lineColor,
     required this.fillColor,
+    required this.gridColor,
   });
 
   @override
@@ -43,30 +48,28 @@ class _MiniLineChartPainter extends CustomPainter {
     if (values.isEmpty) return;
 
     final paintGrid = Paint()
-      ..color = const Color(0xFFEDEFF5)
+      ..color = gridColor
       ..strokeWidth = 1;
 
     for (int i = 0; i < 4; i++) {
-      final y = (size.height - 20) * (i / 3);
+      final y = 18 + ((size.height - 74) * (i / 3));
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paintGrid);
     }
 
-    final minValue = values.reduce(math.min);
     final maxValue = values.reduce(math.max);
-    final span =
-        (maxValue - minValue).abs() < 0.001 ? 1.0 : maxValue - minValue;
+    final baselineMax = maxValue <= 0 ? 1.0 : maxValue;
 
-    const left = 8.0;
-    final right = size.width - 8;
-    const top = 10.0;
-    final bottom = size.height - 22;
+    const left = 26.0;
+    final right = size.width - 26;
+    const top = 18.0;
+    final bottom = size.height - 26;
 
     final points = <Offset>[];
     for (int i = 0; i < values.length; i++) {
       final x = values.length == 1
           ? (left + right) / 2
           : left + (right - left) * (i / (values.length - 1));
-      final normalized = (values[i] - minValue) / span;
+      final normalized = (values[i] / baselineMax).clamp(0.0, 1.0);
       final y = bottom - (bottom - top) * normalized;
       points.add(Offset(x, y));
     }
@@ -90,13 +93,21 @@ class _MiniLineChartPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [fillColor.withOpacity(0.24), fillColor.withOpacity(0.02)],
+        colors: [fillColor.withOpacity(0.12), fillColor.withOpacity(0.015)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawPath(fillPath, fillPaint);
 
+    final glowPaint = Paint()
+      ..color = lineColor.withOpacity(0.14)
+      ..strokeWidth = 9
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    canvas.drawPath(linePath, glowPaint);
+
     final linePaint = Paint()
       ..color = lineColor
-      ..strokeWidth = 3
+      ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(linePath, linePaint);
@@ -104,8 +115,13 @@ class _MiniLineChartPainter extends CustomPainter {
     final dotPaint = Paint()..color = lineColor;
     final ringPaint = Paint()..color = Colors.white;
     for (final point in points) {
-      canvas.drawCircle(point, 4.2, ringPaint);
-      canvas.drawCircle(point, 2.6, dotPaint);
+      canvas.drawCircle(
+        point.translate(0, 1.5),
+        9,
+        Paint()..color = lineColor.withOpacity(0.14),
+      );
+      canvas.drawCircle(point, 7.6, ringPaint);
+      canvas.drawCircle(point, 5.6, dotPaint);
     }
   }
 
@@ -113,6 +129,7 @@ class _MiniLineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _MiniLineChartPainter oldDelegate) {
     return oldDelegate.values != values ||
         oldDelegate.lineColor != lineColor ||
-        oldDelegate.fillColor != fillColor;
+        oldDelegate.fillColor != fillColor ||
+        oldDelegate.gridColor != gridColor;
   }
 }

@@ -86,14 +86,14 @@ void main() {
       await advance(tester, 500);
 
       await tester.enterText(
-        find.byKey(const Key('customTextField')),
+        find.byKey(const Key('generateFromTextInput')),
         'Integration keyboard scenario with enough text for generation.',
       );
-      await tester.showKeyboard(find.byKey(const Key('customTextField')));
+      await tester.showKeyboard(find.byKey(const Key('generateFromTextInput')));
       await advance(tester, 260);
       expect(drainWidgetExceptions(tester), isEmpty);
 
-      await tester.tap(find.byKey(const Key('customGenerateButton')));
+      await tester.tap(find.byKey(const Key('generateFromTextButton')));
       await advance(tester, 500);
       expect(find.text('Generated Topic'), findsOneWidget);
 

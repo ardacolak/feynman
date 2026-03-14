@@ -1,3 +1,4 @@
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/create/firebase_ai_generation_gateway.dart';
 import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/create/generation_language.dart';
@@ -46,6 +47,12 @@ class GenerationService {
   final StudyRepository _repository;
 
   Future<GenerationResult> generate(GenerationRequest request) async {
+    if (!AppEnvironment.shouldExposeCreateFlow(request.inputType)) {
+      throw const GenerationFailureException(
+        'This source type is not enabled in the current build.',
+      );
+    }
+
     final source = await _ingestionRegistry.ingest(request);
     final archivedSource = await _repository.upsertSourceArtifact(
       request: request,
@@ -100,7 +107,8 @@ class GenerationService {
     GenerationRequest request,
     GenerationGateway preferredGateway,
   ) {
-    return !identical(preferredGateway, _localGateway) &&
+    return AppEnvironment.allowLocalGenerationFallback &&
+        !identical(preferredGateway, _localGateway) &&
         request.backendPreference != GenerationBackendPreference.localOnly;
   }
 
@@ -113,10 +121,7 @@ class GenerationService {
       return _firebaseAiGateway;
     }
 
-    final remoteCapable = request.inputType == GenerationInputType.pdf ||
-        request.inputType == GenerationInputType.youtube;
-    final canUseRemote = _backendGateway.isConfigured && remoteCapable;
-    if (canUseRemote) return _backendGateway;
+    if (_backendGateway.isConfigured) return _backendGateway;
 
     return _localGateway;
   }

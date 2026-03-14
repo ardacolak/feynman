@@ -66,6 +66,7 @@ class _RecordAudioScreenState extends State<RecordAudioScreen> {
 
   Future<void> _toggleRecord() async {
     if (_isGenerating) return;
+    final l10n = context.l10n;
     if (_isRecording) {
       await _stopRecording();
       return;
@@ -80,7 +81,7 @@ class _RecordAudioScreenState extends State<RecordAudioScreen> {
       await _initializeSpeech();
     }
     if (!_speechReady) {
-      _snack(_lastError ?? context.l10n.speechRecognitionUnavailable);
+      _snack(_lastError ?? l10n.speechRecognitionUnavailable);
       return;
     }
 
@@ -109,7 +110,7 @@ class _RecordAudioScreenState extends State<RecordAudioScreen> {
       );
     } catch (_) {
       await _stopRecording(stopRecognizer: false);
-      _snack(context.l10n.couldNotStartSpeechRecognition);
+      _snack(l10n.couldNotStartSpeechRecognition);
     }
   }
 
@@ -182,6 +183,7 @@ class _RecordAudioScreenState extends State<RecordAudioScreen> {
     }
     if (!mounted) return;
     final transcript = _recognizedText.trim();
+    final generationFailedMessage = context.l10n.noteGenerationFailed;
     if (transcript.isEmpty || _isGenerating) {
       _snack(context.l10n.recordSpeechFirst);
       return;
@@ -212,7 +214,7 @@ class _RecordAudioScreenState extends State<RecordAudioScreen> {
     } on GenerationFailureException catch (error) {
       _snack(error.message);
     } catch (_) {
-      _snack(context.l10n.noteGenerationFailed);
+      _snack(generationFailedMessage);
     } finally {
       if (mounted) {
         setState(() => _isGenerating = false);

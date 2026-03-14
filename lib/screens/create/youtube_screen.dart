@@ -132,8 +132,9 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
   Future<void> _generateTopic() async {
     final url = _urlController.text.trim();
     final id = _extractVideoId(url);
+    final l10n = context.l10n;
     if (id == null) {
-      _setError(context.l10n.validYoutubeUrlError);
+      _setError(l10n.validYoutubeUrlError);
       return;
     }
     final allowed = await ensureGenerationAccess(
@@ -168,11 +169,11 @@ class _YouTubeTopicScreenState extends State<YouTubeTopicScreen> {
         ),
       );
     } on TranscriptUnavailableException {
-      _setError(context.l10n.transcriptUnavailableForVideo);
+      _setError(l10n.transcriptUnavailableForVideo);
     } on GenerationFailureException catch (error) {
       _setError(error.message);
     } catch (_) {
-      _setError(context.l10n.videoAnalysisFailed);
+      _setError(l10n.videoAnalysisFailed);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

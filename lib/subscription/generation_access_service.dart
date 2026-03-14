@@ -183,13 +183,15 @@ class GenerationAccessService extends ChangeNotifier {
   }
 
   @visibleForTesting
-  Future<void> resetForTesting() async {
+  Future<void> resetForTesting() => clearLocalData();
+
+  Future<void> clearLocalData() async {
     _prefs = await SharedPreferences.getInstance();
     await _prefs!.remove(_cycleDateKey);
     await _prefs!.remove(_freeUsedKey);
     _cycleDate = _today();
     _freeGenerationsUsedToday = 0;
-    _initialized = true;
+    _initialized = false;
     _loading = null;
     notifyListeners();
   }

@@ -5,6 +5,9 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
 import 'package:ogrenme_ui_clone/library/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
+import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
+import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 bool _overflowFilterInstalled = false;
@@ -47,6 +50,9 @@ List<Object> drainWidgetExceptions(WidgetTester tester) {
 Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
   SharedPreferences.setMockInitialValues(values);
   LocaleController.instance.resetForTesting();
+  await FocusSessionController.instance.clearLocalData();
+  await GenerationAccessService.instance.clearLocalData();
+  await SubscriptionService.instance.clearLocalState();
   await LibraryStore.instance.resetForTesting();
   await Future<void>.delayed(Duration.zero);
 }
@@ -58,6 +64,12 @@ Future<void> pumpCloneApp(
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() async {
+    if (tester.testTextInput.isRegistered) {
+      tester.testTextInput.hide();
+      tester.testTextInput.closeConnection();
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     await tester.binding.setSurfaceSize(null);
   });
 
@@ -76,6 +88,12 @@ Future<void> pumpRoute(
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() async {
+    if (tester.testTextInput.isRegistered) {
+      tester.testTextInput.hide();
+      tester.testTextInput.closeConnection();
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     await tester.binding.setSurfaceSize(null);
   });
 

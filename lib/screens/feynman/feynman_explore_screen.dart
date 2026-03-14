@@ -10,7 +10,14 @@ import 'package:ogrenme_ui_clone/feynman/feynman_widgets.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
 
 class FeynmanExploreScreen extends StatefulWidget {
-  const FeynmanExploreScreen({super.key});
+  const FeynmanExploreScreen({
+    super.key,
+    this.initialTopic,
+    this.autoStart = false,
+  });
+
+  final String? initialTopic;
+  final bool autoStart;
 
   @override
   State<FeynmanExploreScreen> createState() => _FeynmanExploreScreenState();
@@ -69,6 +76,20 @@ class _FeynmanExploreScreenState extends State<FeynmanExploreScreen>
     _topicController.addListener(_refresh);
     _firstExplanationController.addListener(_refresh);
     _rewriteController.addListener(_refresh);
+    final initialTopic = widget.initialTopic?.trim();
+    if (initialTopic != null && initialTopic.isNotEmpty) {
+      final topic = _coach.buildTopic(initialTopic);
+      _selectedTopic = topic;
+      _topicController.text = topic.title;
+      if (widget.autoStart) {
+        _viewState = FeynmanViewState.writing;
+        _sessionStartedAt = DateTime.now();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _firstExplanationFocusNode.requestFocus();
+        });
+      }
+    }
   }
 
   @override
@@ -477,7 +498,8 @@ class _FeynmanExploreScreenState extends State<FeynmanExploreScreen>
     if (_viewState == FeynmanViewState.analyzing) {
       widgets
         ..add(const SizedBox(height: 16))
-        ..add(FeynmanAnalyzingCard(title: _loadingTitle, detail: _loadingDetail));
+        ..add(
+            FeynmanAnalyzingCard(title: _loadingTitle, detail: _loadingDetail));
     }
 
     if (_analysis != null &&
@@ -590,7 +612,8 @@ class _FeynmanExploreScreenState extends State<FeynmanExploreScreen>
           child: AnimatedBuilder(
             animation: Listenable.merge([_floatController, _introController]),
             builder: (context, _) {
-              final intro = Curves.easeOutCubic.transform(_introController.value);
+              final intro =
+                  Curves.easeOutCubic.transform(_introController.value);
               final bob = math.sin(_floatController.value * math.pi * 2) * 5.5;
               return Opacity(
                 opacity: intro,

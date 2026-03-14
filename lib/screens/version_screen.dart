@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_version_info.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 
 class VersionScreen extends StatelessWidget {
@@ -57,66 +58,87 @@ class VersionScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: Color(0xFF252732)),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-          child: Column(
-            children: [
-              _tile(label: context.l10n.appVersion, value: '2.0.1'),
-              const SizedBox(height: 10),
-              _tile(label: context.l10n.buildNumber, value: '20100'),
-              const SizedBox(height: 10),
-              _tile(label: context.l10n.releaseChannel, value: context.l10n.stable),
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE6E8EE)),
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  '${context.l10n.changelogPreview}\n\n'
-                  '- ${context.l10n.changelogLineOne}\n'
-                  '- ${context.l10n.changelogLineTwo}\n'
-                  '- ${context.l10n.changelogLineThree}',
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    color: Color(0xFF2A2D38),
-                    height: 1.4,
-                    fontWeight: FontWeight.w500,
+        child: FutureBuilder<AppVersionInfo>(
+          future: AppVersionInfo.load(),
+          builder: (context, snapshot) {
+            final versionInfo = snapshot.data ??
+                const AppVersionInfo(
+                  appName: 'Feynman AI',
+                  version: '-',
+                  buildNumber: '-',
+                  releaseChannelLabel: 'Closed Test',
+                );
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+              child: Column(
+                children: [
+                  _tile(
+                    label: context.l10n.appVersion,
+                    value: versionInfo.versionLabel,
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.l10n.noUpdatesAvailable)),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2F343C),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                  const SizedBox(height: 10),
+                  _tile(
+                    label: context.l10n.buildNumber,
+                    value: versionInfo.buildLabel,
+                  ),
+                  const SizedBox(height: 10),
+                  _tile(
+                    label: context.l10n.releaseChannel,
+                    value: versionInfo.releaseChannelLabel,
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE6E8EE)),
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    context.l10n.checkForUpdates,
-                    style: const TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      '${context.l10n.changelogPreview}\n\n'
+                      '- ${context.l10n.changelogLineOne}\n'
+                      '- ${context.l10n.changelogLineTwo}\n'
+                      '- ${context.l10n.changelogLineThree}',
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        color: Color(0xFF2A2D38),
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(context.l10n.noUpdatesAvailable)),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2F343C),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        context.l10n.checkForUpdates,
+                        style: const TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

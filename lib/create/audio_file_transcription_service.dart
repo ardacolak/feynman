@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/create/generation_language.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
 import 'package:whisper_ggml/whisper_ggml.dart';
@@ -36,6 +37,11 @@ class AudioFileTranscriptionService {
   bool _modelReady = false;
 
   bool get supportsOnDeviceTranscription {
+    if (!AppEnvironment.shouldExposeCreateFlow(
+      GenerationInputType.uploadedAudio,
+    )) {
+      return false;
+    }
     if (kIsWeb) return false;
     return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
   }
@@ -43,6 +49,11 @@ class AudioFileTranscriptionService {
   String get modelName => _model.modelName;
 
   Future<void> ensureModelReady() async {
+    if (!supportsOnDeviceTranscription) {
+      throw const GenerationFailureException(
+        'Uploaded audio transcription is not available in this build.',
+      );
+    }
     if (_modelReady) return;
     _prepareFuture ??= _downloadModel();
     try {

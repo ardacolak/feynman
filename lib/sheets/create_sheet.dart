@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
+import 'package:ogrenme_ui_clone/create/generation_models.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import '../screens/create/voice_upload_screen.dart';
 import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
@@ -31,6 +33,7 @@ class _CreateSheet extends StatelessWidget {
     final options = <_CreateOption>[
       _CreateOption(
         key: const Key('optionRecord'),
+        inputType: GenerationInputType.recordedAudio,
         title: context.l10n.recordAudio,
         subtitle: context.l10n.recordAudioSubtitle,
         background: const Color(0xFFCFD1DC),
@@ -42,6 +45,7 @@ class _CreateSheet extends StatelessWidget {
       ),
       _CreateOption(
         key: const Key('optionUpload'),
+        inputType: GenerationInputType.uploadedAudio,
         title: context.l10n.uploadAudio,
         subtitle: context.l10n.uploadAudioSubtitle,
         background: const Color(0xFFA7D3FA),
@@ -53,6 +57,7 @@ class _CreateSheet extends StatelessWidget {
       ),
       _CreateOption(
         key: const Key('optionCapture'),
+        inputType: GenerationInputType.capturedTextImage,
         title: context.l10n.captureTextOrImage,
         subtitle: context.l10n.captureTextOrImageSubtitle,
         background: const Color(0xFFC7AEF3),
@@ -63,6 +68,7 @@ class _CreateSheet extends StatelessWidget {
       ),
       _CreateOption(
         key: const Key('optionYoutube'),
+        inputType: GenerationInputType.youtube,
         title: context.l10n.youtubeVideo,
         subtitle: context.l10n.youtubeSubtitle,
         background: const Color(0xFFF4B9C8),
@@ -74,6 +80,7 @@ class _CreateSheet extends StatelessWidget {
       ),
       _CreateOption(
         key: const Key('optionPdf'),
+        inputType: GenerationInputType.pdf,
         title: context.l10n.pdfBookOrDocument,
         subtitle: context.l10n.pdfSubtitle,
         background: const Color(0xFFA7DEC7),
@@ -85,6 +92,7 @@ class _CreateSheet extends StatelessWidget {
       ),
       _CreateOption(
         key: const Key('optionCustom'),
+        inputType: GenerationInputType.text,
         title: context.l10n.customText,
         subtitle: context.l10n.customTextSubtitle,
         background: const Color(0xFFABE0AB),
@@ -93,7 +101,11 @@ class _CreateSheet extends StatelessWidget {
         iconColor: const Color(0xFF4D9D53),
         destination: const GenerateFromTextScreen(),
       ),
-    ];
+    ]
+        .where(
+          (option) => AppEnvironment.shouldExposeCreateFlow(option.inputType),
+        )
+        .toList(growable: false);
 
     final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
 
@@ -198,22 +210,42 @@ class _CreateSheet extends StatelessWidget {
                   ),
                 ),
                 Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding),
-                    itemBuilder: (context, index) {
-                      final option = options[index];
-                      return _CreateTile(
-                        key: option.key,
-                        option: option,
-                        showPremiumBadge:
-                            option.premiumOnly && !snapshot.hasPremium,
-                        onTap: () => _openFlow(option.destination),
-                      );
-                    },
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemCount: options.length,
-                  ),
+                  child: options.isEmpty
+                      ? Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            18,
+                            20,
+                            bottomPadding,
+                          ),
+                          child: const Text(
+                            'Live AI generation is not configured for this build yet.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF61697A),
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          padding:
+                              EdgeInsets.fromLTRB(16, 10, 16, bottomPadding),
+                          itemBuilder: (context, index) {
+                            final option = options[index];
+                            return _CreateTile(
+                              key: option.key,
+                              option: option,
+                              showPremiumBadge:
+                                  option.premiumOnly && !snapshot.hasPremium,
+                              onTap: () => _openFlow(option.destination),
+                            );
+                          },
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemCount: options.length,
+                        ),
                 ),
               ],
             ),
@@ -387,6 +419,7 @@ class _CreateTile extends StatelessWidget {
 
 class _CreateOption {
   final Key key;
+  final GenerationInputType inputType;
   final String title;
   final String subtitle;
   final Color background;
@@ -397,6 +430,7 @@ class _CreateOption {
   final bool premiumOnly;
   const _CreateOption({
     required this.key,
+    required this.inputType,
     required this.title,
     required this.subtitle,
     required this.background,

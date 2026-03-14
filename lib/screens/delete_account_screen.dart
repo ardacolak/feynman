@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/auth/account_deletion_service.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/support/external_actions.dart';
 
@@ -11,6 +12,7 @@ class DeleteAccountScreen extends StatefulWidget {
 
 class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   final TextEditingController _controller = TextEditingController();
+  bool _isDeleting = false;
 
   bool get _canDelete => _controller.text.trim().toUpperCase() == 'DELETE';
 
@@ -47,16 +49,27 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     );
 
     if (!mounted || confirmed != true) return;
-    final sent = await ExternalActions.requestAccountDeletion(context);
-    if (!mounted) return;
-    if (sent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.deletionRequestDraftOpened),
-        ),
-      );
+    setState(() => _isDeleting = true);
+    try {
+      final result = await AccountDeletionService.instance.deleteCurrentAccount();
+      if (!mounted) return;
+
+      if (result.message != null && result.message!.trim().isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.message!)),
+        );
+      }
+
+      if (result.requiresManualFollowUp) {
+        await ExternalActions.requestAccountDeletion(context);
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } finally {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+      }
     }
-    Navigator.of(context).pop();
   }
 
   @override
@@ -158,7 +171,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: _canDelete ? _confirmDelete : null,
+                  onPressed: _canDelete && !_isDeleting ? _confirmDelete : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFE2686E),
                     disabledBackgroundColor: const Color(0xFFF0C8CB),
@@ -169,7 +182,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    context.l10n.deleteAccount,
+                    _isDeleting ? 'Deleting...' : context.l10n.deleteAccount,
                     style: const TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w800,
