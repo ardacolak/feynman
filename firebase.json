@@ -3,16 +3,16 @@
     "platforms": {
       "android": {
         "default": {
-          "projectId": "planning-with-ai-6e4b5",
-          "appId": "1:909927755659:android:c26390d9226fb72c76898e",
+          "projectId": "faymenai-d9f12",
+          "appId": "1:970024396460:android:d94afa4cc9b72fc0962109",
           "fileOutput": "android/app/google-services.json"
         }
       },
       "dart": {
         "lib/firebase_options.dart": {
-          "projectId": "planning-with-ai-6e4b5",
+          "projectId": "faymenai-d9f12",
           "configurations": {
-            "android": "1:909927755659:android:c26390d9226fb72c76898e"
+            "android": "1:970024396460:android:d94afa4cc9b72fc0962109"
           }
         }
       }

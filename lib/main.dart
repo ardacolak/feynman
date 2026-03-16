@@ -11,13 +11,24 @@ import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppEnvironment.assertReleaseReady();
+  FirebaseBootstrap.failureReason = null;
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
     FirebaseBootstrap.initialized = true;
-  } catch (_) {
+    FirebaseBootstrap.failureReason = null;
+  } catch (error, stackTrace) {
     FirebaseBootstrap.initialized = false;
+    FirebaseBootstrap.failureReason = error.toString();
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'firebase bootstrap',
+        context: ErrorDescription('while initializing Firebase'),
+      ),
+    );
   }
   await _activateAppCheckIfConfigured();
   await _ensureFirebaseAiGuestSession();

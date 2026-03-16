@@ -39,7 +39,8 @@ class AuthService {
   Future<UserCredential?> signInWithGoogle() async {
     if (!isReady) {
       throw StateError(
-        'Firebase is not initialized. Add google-services.json and restart.',
+        FirebaseBootstrap.failureReason ??
+            'Firebase is not initialized. Check the Firebase configuration and restart.',
       );
     }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ogrenme_ui_clone/app/app_version_info.dart';
 import 'package:ogrenme_ui_clone/auth/auth_service.dart';
+import 'package:ogrenme_ui_clone/auth/firebase_bootstrap.dart';
 import 'package:ogrenme_ui_clone/auth/guest_session.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/promo_cards.dart';
@@ -136,8 +137,12 @@ class _ProfileScreenState extends State<ProfileScreen>
       } else {
         await _guestSession.clear();
       }
-    } on StateError catch (_) {
-      _showToast(l10n.firebaseConfigHint);
+    } on StateError catch (error) {
+      if (!mounted) return;
+      final message = error.message.toString().trim();
+      _showToast(
+        message.isEmpty ? _firebaseConfigMessage(context) : message,
+      );
     } catch (e) {
       final error = e.toString();
       final short =
@@ -153,6 +158,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+
+  String _firebaseConfigMessage(BuildContext context) {
+    final reason = FirebaseBootstrap.failureReason?.trim();
+    if (reason != null && reason.isNotEmpty) {
+      return reason;
+    }
+    return context.l10n.firebaseConfigHint;
   }
 
   String _formatJoinedDate(User? user) {
@@ -377,7 +390,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  context.l10n.firebaseConfigHint,
+                                  _firebaseConfigMessage(context),
                                   style: const TextStyle(
                                     color: Color(0xFFB56A0D),
                                     fontWeight: FontWeight.w600,
@@ -475,7 +488,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                               FutureBuilder<AppVersionInfo>(
                                 future: AppVersionInfo.load(),
                                 builder: (context, snapshot) {
-                                  final version = snapshot.data?.versionLabel ?? '-';
+                                  final version =
+                                      snapshot.data?.versionLabel ?? '-';
                                   return _settingRow(
                                     rowKey: const Key('versionRow'),
                                     icon: Icons.inventory_2_rounded,
