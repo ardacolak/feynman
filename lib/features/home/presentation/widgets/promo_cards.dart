@@ -813,13 +813,13 @@ class BackToSchoolBearArt extends StatelessWidget {
               width: artWidth,
               height: artHeight,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0x40FFFFFF),
+                      color: Color(0x40FFFFFF),
                       blurRadius: 28,
                       spreadRadius: -14,
-                      offset: const Offset(-8, -6),
+                      offset: Offset(-8, -6),
                     ),
                   ],
                 ),
@@ -1104,6 +1104,7 @@ class AvocadoArt extends StatelessWidget {
   }
 }
 
+// ignore: unused_element
 class _AvocadoBodyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -1252,6 +1253,7 @@ class _AvocadoBodyPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// ignore: unused_element
 class _AvocadoLeafPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -1308,6 +1310,7 @@ class _AvocadoLeafPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// ignore: unused_element
 class _AvocadoLimbPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -1352,6 +1355,7 @@ class _AvocadoLimbPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+// ignore: unused_element
 class _AvocadoMouthPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

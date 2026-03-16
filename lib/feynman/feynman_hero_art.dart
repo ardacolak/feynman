@@ -161,7 +161,7 @@ class _PromptIntegratedPainter extends CustomPainter {
     final sweepPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment(-1 + math.sin(spin * 0.34) * 0.18, -0.95),
-        end: Alignment(1, 0.9),
+        end: const Alignment(1, 0.9),
         colors: [
           Colors.transparent,
           Colors.white.withOpacity(0.10),

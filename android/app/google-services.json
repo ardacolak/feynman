@@ -1,26 +1,81 @@
 {
   "project_info": {
-    "project_number": "909927755659",
-    "project_id": "planning-with-ai-6e4b5",
-    "storage_bucket": "planning-with-ai-6e4b5.firebasestorage.app"
+    "project_number": "970024396460",
+    "project_id": "faymenai-d9f12",
+    "storage_bucket": "faymenai-d9f12.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:909927755659:android:c26390d9226fb72c76898e",
+        "mobilesdk_app_id": "1:970024396460:android:d94afa4cc9b72fc0962109",
         "android_client_info": {
           "package_name": "ai.feynman.mobile"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "970024396460-8113c86u17kj05bndh0r2ia7gvqfuk16.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ai.feynman.mobile",
+            "certificate_hash": "ef5fcd3ae90255f5b799cbf31a890e53e9d96e26"
+          }
+        },
+        {
+          "client_id": "970024396460-sjck0e7ukop6t87i78bf2i36c195s4df.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyCow4-qU9scp6wBXsE3gDoS8ox7rd01YRA"
+          "current_key": "AIzaSyDvUSo8UCU8qVv9xsYTC4cSMn96baaob1s"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "970024396460-sjck0e7ukop6t87i78bf2i36c195s4df.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:970024396460:android:571549d8214d050a962109",
+        "android_client_info": {
+          "package_name": "com.example.ogrenme_ui_clone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "970024396460-f2n1k26bccr29l6pmnl4bj457e9jd717.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.ogrenme_ui_clone",
+            "certificate_hash": "1d50853768ea01fe347eb3b008bfa11fb1632735"
+          }
+        },
+        {
+          "client_id": "970024396460-sjck0e7ukop6t87i78bf2i36c195s4df.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvUSo8UCU8qVv9xsYTC4cSMn96baaob1s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "970024396460-sjck0e7ukop6t87i78bf2i36c195s4df.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

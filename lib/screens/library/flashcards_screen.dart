@@ -357,9 +357,9 @@ class _FlashcardBackdropStack extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         height: cardHeight,
-        child: Stack(
+        child: const Stack(
           alignment: Alignment.center,
-          children: const [
+          children: [
             _BackdropDeckCard(offsetY: 42, rotation: 0.0, opacity: 0.32),
             _BackdropDeckCard(offsetY: 22, rotation: -0.02, opacity: 0.55),
           ],

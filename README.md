@@ -1,39 +1,35 @@
 # Feynman AI
 
 Feynman AI is a Flutter study app prepared for an Android closed test on Google
-Play. The release build is intentionally strict: if live generation, billing,
-or account-deletion configuration is missing, the app fails fast instead of
-shipping preview behavior.
+Play. The release build is intentionally strict about the flows that are
+actually enabled in the current build: live generation and public legal/account
+links must be configured, while billing and optional release-only flows can be
+left disabled until they are needed.
 
 ## Closed-test scope
 
 - Android only
 - Google Play closed testing track
 - Live generation required for every visible create flow
-- Adapty-backed premium access required for release billing
+- Billing is optional until live subscriptions are enabled in this build
 
 ## Release environment contract
 
-The Android release build validates these compile-time values at startup:
+The Android release build always validates these compile-time values:
 
-- `ADAPTY_PUBLIC_SDK_KEY`
-- `ADAPTY_PAYWALL_PLACEMENT_ID`
-- `ADAPTY_ACCESS_LEVEL_PREMIUM`
 - `FIREBASE_AI_ENABLED`
-- `FIREBASE_AI_MODEL`
-- `FIREBASE_AI_BACKEND`
-- `FIREBASE_AI_LOCATION`
-- `FEYNMAN_REMOTE_GENERATION_ENDPOINT`
 - `FEYNMAN_ACCOUNT_DELETION_URL`
 - `FEYNMAN_PUBLIC_BASE_URL`
 - `FEYNMAN_PLAY_STORE_PACKAGE_ID`
 - `FEYNMAN_RELEASE_CHANNEL`
-- `FEYNMAN_ENABLE_UPLOADED_AUDIO_FLOW`
-- `FEYNMAN_ENABLE_RECORDED_AUDIO_FLOW`
 
-Use either Firebase AI or a production backend for note generation. Do not
-enable audio flows in release unless the corresponding transcription path is
-production-ready.
+Then it validates only the active flow:
+
+- If `FIREBASE_AI_ENABLED=true`: `FIREBASE_AI_MODEL`, `FIREBASE_AI_BACKEND`, `FIREBASE_AI_LOCATION`
+- If `FIREBASE_AI_ENABLED=false`: `FEYNMAN_REMOTE_GENERATION_ENDPOINT`
+- If live billing is enabled: `ADAPTY_PUBLIC_SDK_KEY`, `ADAPTY_PAYWALL_PLACEMENT_ID`, `ADAPTY_ACCESS_LEVEL_PREMIUM` together
+- If release audio flows are enabled: `FEYNMAN_ENABLE_UPLOADED_AUDIO_FLOW`, `FEYNMAN_ENABLE_RECORDED_AUDIO_FLOW`
+- If App Check is enabled: `FIREBASE_APP_CHECK_ENABLED`, `FIREBASE_APP_CHECK_ANDROID_PROVIDER`
 
 ## Android release setup
 
@@ -55,8 +51,32 @@ storeFile=../app/feynman-release.jks
    - terms
    - support
    - account deletion
-5. Configure Adapty products, placement, and premium access-level mapping for
-   the closed-test package.
+5. Configure Adapty products, placement, and premium access-level mapping only
+   if live subscriptions are part of this release.
+6. Copy `scripts/release.env.example` to `scripts/release.env` and fill in the
+   required values for the flows you are actually shipping.
+7. Build from an ASCII path outside OneDrive. The release script fails fast if
+   the project still lives under a path like `OneDrive\Desktop\Yeni klasör`.
+8. Re-download `android/app/google-services.json` after you add the release
+   SHA-1 and SHA-256 fingerprints. The checked-in file must contain
+   `oauth_client` entries for `ai.feynman.mobile`.
+
+## Release app bundle
+
+The release script validates signing, compile-time env values, `google-services`
+coverage, App Check provider, and bundle output before it invokes Flutter.
+
+```powershell
+Copy-Item scripts\release.env.example scripts\release.env
+# edit scripts\release.env with your production values first
+pwsh -File scripts\build_release_appbundle.ps1
+```
+
+The script writes the signed bundle to:
+
+```text
+build/app/outputs/bundle/release/app-release.aab
+```
 
 ## Local development
 

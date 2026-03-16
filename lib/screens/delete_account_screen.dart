@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/auth/account_deletion_service.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/support/external_actions.dart';
@@ -136,6 +137,71 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     _DangerItem(text: context.l10n.dangerItemNotes),
                     _DangerItem(text: context.l10n.dangerItemProgress),
                     _DangerItem(text: context.l10n.dangerItemSubscription),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFE0E5EF)),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Public deletion page',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF202433),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'If the in-app deletion flow needs a manual follow-up, you can complete the request on the public account deletion page below.',
+                      style: TextStyle(
+                        fontSize: 13.8,
+                        height: 1.35,
+                        color: Color(0xFF5E6574),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      AppEnvironment.accountDeletionUri.toString(),
+                      style: const TextStyle(
+                        fontSize: 12.8,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF687286),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton(
+                        key: const Key('openAccountDeletionPortalButton'),
+                        onPressed: () async {
+                          await ExternalActions.requestAccountDeletion(context);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Color(0xFFD9DDE8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          context.l10n.openInBrowser,
+                          style: const TextStyle(
+                            color: Color(0xFF2F3442),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

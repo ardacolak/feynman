@@ -580,9 +580,9 @@ class SubscriptionService extends ChangeNotifier {
             AdaptyConfiguration(apiKey: _adaptyPublicSdkKey.trim())
               ..withObserverMode(false)
               ..withActivateUI(false)
-              ..withIpAddressCollectionDisabled(false)
+              ..withIpAddressCollectionDisabled(true)
               ..withAppleIdfaCollectionDisabled(false)
-              ..withGoogleAdvertisingIdCollectionDisabled(false)
+              ..withGoogleAdvertisingIdCollectionDisabled(true)
               ..withGoogleEnablePendingPrepaidPlans(false);
         if (kDebugMode) {
           configuration.withLogLevel(AdaptyLogLevel.debug);

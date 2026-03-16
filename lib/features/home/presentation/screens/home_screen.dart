@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  static const double _streakSummaryEstimatedHeight = 292;
+  static const double _streakSummaryConservativeHeight = 400;
   static const double _backToSchoolBaseHeight = 156;
   static const double _feynmanBaseHeight = 166;
   static const double _notesBaseHeight = 160;
@@ -320,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         (_backToSchoolBaseHeight + _feynmanBaseHeight + _notesBaseHeight) *
             responsiveScale;
     final streakHeight =
-        hasStreak ? _streakSummaryEstimatedHeight * responsiveScale : 0;
+        hasStreak ? _streakSummaryConservativeHeight * responsiveScale : 0;
     final gapCount = hasStreak ? 3 : 2;
     final naturalHeight = baseCardsHeight +
         streakHeight +
@@ -405,14 +405,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       final promoCardsHeight =
                           backToSchoolHeight + feynmanHeight + notesHeight;
                       final streakHeight = hasStreak
-                          ? _streakSummaryEstimatedHeight * fitScale
+                          ? _streakSummaryConservativeHeight * fitScale
                           : 0.0;
                       final occupiedHeight = promoCardsHeight +
                           streakHeight +
                           ((hasStreak ? 3 : 2) * gap) +
                           bottomPadding;
+                      final allowPromoGrowth = !hasStreak && baseFitScale >= .99;
                       final extraPromoHeight = math.max(
-                          0.0, contentConstraints.maxHeight - occupiedHeight);
+                        0.0,
+                        allowPromoGrowth
+                            ? contentConstraints.maxHeight - occupiedHeight
+                            : 0.0,
+                      );
                       final promoHeightUnit = promoCardsHeight <= 0
                           ? 0.0
                           : extraPromoHeight / promoCardsHeight;

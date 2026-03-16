@@ -1308,11 +1308,11 @@ class _MindMapActionArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return const SizedBox(
       width: 48,
       height: 48,
       child: Stack(
-        children: const [
+        children: [
           Positioned(
             left: 10,
             top: 23,
@@ -1488,12 +1488,12 @@ class _TranslateActionArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return const SizedBox(
       width: 44,
       height: 44,
       child: Stack(
         clipBehavior: Clip.none,
-        children: const [
+        children: [
           Positioned(
             left: 1,
             top: 3,
@@ -1583,9 +1583,9 @@ class _EditActionArtwork extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(color: const Color(0xFF6E557F), width: 1.8),
               ),
-              child: Column(
+              child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   _EditLine(),
                   SizedBox(height: 4),
                   _EditLine(width: 12),
