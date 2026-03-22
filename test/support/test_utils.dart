@@ -6,6 +6,7 @@ import 'package:ogrenme_ui_clone/app/app.dart';
 import 'package:ogrenme_ui_clone/library/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
+import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_store.dart';
 import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
 import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +52,7 @@ Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
   SharedPreferences.setMockInitialValues(values);
   LocaleController.instance.resetForTesting();
   await FocusSessionController.instance.clearLocalData();
+  await StudyRoomProgressStore.instance.clearLocalData();
   await GenerationAccessService.instance.clearLocalData();
   await SubscriptionService.instance.clearLocalState();
   await LibraryStore.instance.resetForTesting();

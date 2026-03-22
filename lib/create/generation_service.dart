@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/create/firebase_ai_generation_gateway.dart';
 import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
@@ -27,6 +28,23 @@ class GenerationService {
   );
 
   static final GenerationService instance = GenerationService._();
+
+  @visibleForTesting
+  factory GenerationService.test({
+    SourceIngestionRegistry? ingestionRegistry,
+    GenerationGateway? localGateway,
+    FirebaseAiGenerationGateway? firebaseAiGateway,
+    BackendGenerationGateway? backendGateway,
+    StudyRepository? repository,
+  }) {
+    return GenerationService._(
+      ingestionRegistry: ingestionRegistry,
+      localGateway: localGateway,
+      firebaseAiGateway: firebaseAiGateway,
+      backendGateway: backendGateway,
+      repository: repository,
+    );
+  }
 
   static final SourceIngestionRegistry _defaultIngestionRegistry =
       SourceIngestionRegistry(
@@ -58,11 +76,9 @@ class GenerationService {
       request: request,
       source: source,
     );
-    final gateway = _selectGateway(request);
-    final payload = await _generateWithFallback(
+    final payload = await _generateAcrossGatewayChain(
       request: request,
       source: source,
-      preferredGateway: gateway,
     );
     final result = _result(
       source: source.source,
@@ -84,46 +100,65 @@ class GenerationService {
     );
   }
 
-  Future<GatewayGenerationPayload> _generateWithFallback({
+  Future<GatewayGenerationPayload> _generateAcrossGatewayChain({
     required GenerationRequest request,
     required IngestedSource source,
-    required GenerationGateway preferredGateway,
   }) async {
-    try {
-      return await preferredGateway.generate(
-        request: request,
-        source: source,
-      );
-    } on GenerationFailureException {
-      if (!_canFallBack(request, preferredGateway)) rethrow;
-      return _localGateway.generate(
-        request: request,
-        source: source,
-      );
+    final gateways = _buildGatewayChain(request);
+    GenerationFailureException? lastFailure;
+
+    for (int index = 0; index < gateways.length; index++) {
+      final gateway = gateways[index];
+      try {
+        return await gateway.generate(
+          request: request,
+          source: source,
+        );
+      } on GenerationFailureException catch (error) {
+        lastFailure = error;
+        final hasAnotherLiveGateway = gateways
+            .skip(index + 1)
+            .any((candidate) => !identical(candidate, _localGateway));
+        if (!hasAnotherLiveGateway) rethrow;
+      }
     }
+
+    throw lastFailure ??
+        const GenerationFailureException('Note generation failed.');
   }
 
-  bool _canFallBack(
-    GenerationRequest request,
-    GenerationGateway preferredGateway,
-  ) {
-    return AppEnvironment.allowLocalGenerationFallback &&
-        !identical(preferredGateway, _localGateway) &&
-        request.backendPreference != GenerationBackendPreference.localOnly;
-  }
-
-  GenerationGateway _selectGateway(GenerationRequest request) {
+  List<GenerationGateway> _buildGatewayChain(GenerationRequest request) {
     if (request.backendPreference == GenerationBackendPreference.localOnly) {
-      return _localGateway;
+      return <GenerationGateway>[_localGateway];
     }
 
+    final chain = <GenerationGateway>[];
+
+    void addGateway(GenerationGateway gateway) {
+      if (chain.any((existing) => identical(existing, gateway))) return;
+      chain.add(gateway);
+    }
+
+    // Firebase is the primary live path. Remote stays available as an
+    // explicit secondary route and as the primary target when requested.
+    if (request.backendPreference ==
+            GenerationBackendPreference.remotePreferred &&
+        _backendGateway.isConfigured) {
+      addGateway(_backendGateway);
+    }
     if (_firebaseAiGateway.isConfigured) {
-      return _firebaseAiGateway;
+      addGateway(_firebaseAiGateway);
+    }
+    if (_backendGateway.isConfigured) {
+      addGateway(_backendGateway);
+    }
+    if (chain.isEmpty ||
+        (AppEnvironment.allowLocalGenerationFallback &&
+            chain.every((gateway) => identical(gateway, _localGateway)))) {
+      addGateway(_localGateway);
     }
 
-    if (_backendGateway.isConfigured) return _backendGateway;
-
-    return _localGateway;
+    return chain;
   }
 
   GenerationResult _result({

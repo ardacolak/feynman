@@ -21,11 +21,13 @@ class _FeynmanTopicPromptScreenState extends State<FeynmanTopicPromptScreen> {
   void initState() {
     super.initState();
     _topicController.addListener(_refresh);
+    _topicFocusNode.addListener(_refresh);
   }
 
   @override
   void dispose() {
     _topicController.removeListener(_refresh);
+    _topicFocusNode.removeListener(_refresh);
     _topicController.dispose();
     _topicFocusNode.dispose();
     super.dispose();
@@ -85,8 +87,13 @@ class _FeynmanTopicPromptScreenState extends State<FeynmanTopicPromptScreen> {
     final mq = MediaQuery.of(context);
     final width = mq.size.width;
     final bottomInset = mq.viewInsets.bottom;
-    final heroWidth = (width * 0.58).clamp(210.0, 278.0).toDouble();
+    final composerEngaged =
+        _topicFocusNode.hasFocus || _canSubmit || bottomInset > 0;
+    final heroWidth = (width * (composerEngaged ? 0.52 : 0.58))
+        .clamp(196.0, 278.0)
+        .toDouble();
     final middleGap = (mq.size.height * 0.24).clamp(130.0, 230.0).toDouble();
+    final collapsedGap = (middleGap * 0.48).clamp(72.0, 132.0).toDouble();
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -106,41 +113,101 @@ class _FeynmanTopicPromptScreenState extends State<FeynmanTopicPromptScreen> {
                     ),
                     child: Column(
                       children: [
-                        SizedBox(height: width < 380 ? 32 : 50),
-                        FeynmanPromptHeroBadge(width: heroWidth),
-                        const SizedBox(height: 34),
-                        const Text(
-                          'What topic do you\nwant to explore\ntoday?',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Color(0xFF121216),
-                            fontSize: 34,
-                            fontWeight: FontWeight.w900,
-                            height: 1.08,
-                            letterSpacing: -0.8,
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          height: width < 380
+                              ? (composerEngaged ? 20 : 32)
+                              : (composerEngaged ? 28 : 50),
+                        ),
+                        AnimatedSlide(
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          offset: Offset(0, composerEngaged ? -0.045 : 0),
+                          child: AnimatedScale(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            scale: composerEngaged ? 0.94 : 1,
+                            child: FeynmanPromptHeroBadge(width: heroWidth),
                           ),
                         ),
-                        SizedBox(height: middleGap),
-                        _PromptNotesShortcut(onTap: _openFromNotes),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          height: composerEngaged ? 20 : 34,
+                        ),
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          style: TextStyle(
+                            color: const Color(0xFF121216),
+                            fontSize: composerEngaged ? 30 : 34,
+                            fontWeight: FontWeight.w900,
+                            height: 1.08,
+                            letterSpacing: composerEngaged ? -0.55 : -0.8,
+                          ),
+                          textAlign: TextAlign.center,
+                          child: const Text(
+                            'What topic do you\nwant to explore\ntoday?',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          height: composerEngaged ? collapsedGap : middleGap,
+                        ),
+                        ClipRect(
+                          child: AnimatedAlign(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            heightFactor: composerEngaged ? 0 : 1,
+                            child: AnimatedOpacity(
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOut,
+                              opacity: composerEngaged ? 0 : 1,
+                              child: AnimatedSlide(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                offset: composerEngaged
+                                    ? const Offset(0, -0.08)
+                                    : Offset.zero,
+                                child:
+                                    _PromptNotesShortcut(onTap: _openFromNotes),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
               ),
               AnimatedPadding(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
                 padding: EdgeInsets.fromLTRB(
                   24,
                   0,
                   24,
-                  bottomInset > 0 ? bottomInset + 14 : 18,
+                  bottomInset > 0
+                      ? bottomInset + 14
+                      : composerEngaged
+                          ? 22
+                          : 18,
                 ),
-                child: _PromptComposer(
-                  controller: _topicController,
-                  focusNode: _topicFocusNode,
-                  enabled: _canSubmit,
-                  onSubmit: _submitTopic,
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  offset: Offset(0, composerEngaged ? -0.015 : 0),
+                  child: _PromptComposer(
+                    controller: _topicController,
+                    focusNode: _topicFocusNode,
+                    enabled: _canSubmit,
+                    focused: _topicFocusNode.hasFocus,
+                    onSubmit: _submitTopic,
+                  ),
                 ),
               ),
             ],
@@ -229,78 +296,147 @@ class _PromptComposer extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.enabled,
+    required this.focused,
     required this.onSubmit,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool enabled;
+  final bool focused;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
+    final actionTint = Color.lerp(
+      const Color(0xFFD0D5D7),
+      const Color(0xFFA6C6C4),
+      enabled ? 1 : (focused ? 0.48 : 0),
+    )!;
+    final shellColor =
+        focused ? const Color(0xFFFFFEFF) : const Color(0xFFF3F3F4);
+    final shellBorder = focused ? const Color(0xFFE5D9FB) : Colors.transparent;
+
     return GestureDetector(
       key: const Key('feynmanPromptComposer'),
       behavior: HitTestBehavior.opaque,
       onTap: () => FocusScope.of(context).requestFocus(focusNode),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3F3F4),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Row(
-          children: [
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF6E72FF), Color(0xFF9E57FF)],
-              ).createShader(bounds),
-              child: const Icon(
-                Icons.auto_awesome_rounded,
-                size: 28,
-                color: Colors.white,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        scale: focused ? 1.01 : 1,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.symmetric(
+            horizontal: focused ? 20 : 18,
+            vertical: focused ? 12 : 10,
+          ),
+          decoration: BoxDecoration(
+            color: shellColor,
+            gradient: focused
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFFFFFEFF),
+                      Color(0xFFF8F5FF),
+                    ],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(focused ? 26 : 22),
+            border: Border.all(color: shellBorder, width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color:
+                    focused ? const Color(0x1C9E57FF) : const Color(0x0D000000),
+                blurRadius: focused ? 28 : 14,
+                spreadRadius: focused ? -8 : -10,
+                offset: Offset(0, focused ? 14 : 8),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                key: const Key('feynmanPromptTopicInput'),
-                controller: controller,
-                focusNode: focusNode,
-                onTap: () => FocusScope.of(context).requestFocus(focusNode),
-                onSubmitted: (_) => onSubmit(),
-                style: const TextStyle(
-                  color: Color(0xFF17181E),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+            ],
+          ),
+          child: Row(
+            children: [
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                offset: Offset(0, focused ? -0.06 : 0),
+                child: AnimatedScale(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  scale: focused ? 1.06 : 1,
+                  child: ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF6E72FF), Color(0xFF9E57FF)],
+                    ).createShader(bounds),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 28,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-                decoration: const InputDecoration(
-                  hintText: 'Enter any topic',
-                  hintStyle: TextStyle(
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  key: const Key('feynmanPromptTopicInput'),
+                  controller: controller,
+                  focusNode: focusNode,
+                  onTap: () => FocusScope.of(context).requestFocus(focusNode),
+                  onSubmitted: (_) => onSubmit(),
+                  style: const TextStyle(
                     color: Color(0xFF17181E),
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
-                  border: InputBorder.none,
-                  isDense: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter any topic',
+                    hintStyle: TextStyle(
+                      color: Color(0xFF17181E),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              key: const Key('feynmanPromptSubmitButton'),
-              onPressed: enabled ? onSubmit : null,
-              icon: Icon(
-                Icons.arrow_forward_rounded,
-                size: 34,
-                color:
-                    enabled ? const Color(0xFFA6C6C4) : const Color(0xFFD0D5D7),
+              const SizedBox(width: 8),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: enabled
+                      ? const Color(0xFFE9F3F1)
+                      : focused
+                          ? const Color(0xFFF2F3F7)
+                          : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: IconButton(
+                  key: const Key('feynmanPromptSubmitButton'),
+                  onPressed: enabled ? onSubmit : null,
+                  splashRadius: 22,
+                  icon: AnimatedRotation(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    turns: enabled ? 0 : (focused ? -0.015 : 0),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 28,
+                      color: actionTint,
+                    ),
+                  ),
+                ),
               ),
-              splashRadius: 22,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

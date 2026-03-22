@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/analytics/study_activity_service.dart';
 import 'package:ogrenme_ui_clone/feynman/feynman_coach_service.dart';
 import 'package:ogrenme_ui_clone/feynman/feynman_hero_art.dart';
+import 'package:ogrenme_ui_clone/feynman/live_feynman_coach_service.dart';
 import 'package:ogrenme_ui_clone/feynman/feynman_models.dart';
 import 'package:ogrenme_ui_clone/feynman/feynman_widgets.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
@@ -14,10 +15,12 @@ class FeynmanExploreScreen extends StatefulWidget {
     super.key,
     this.initialTopic,
     this.autoStart = false,
+    this.coach,
   });
 
   final String? initialTopic;
   final bool autoStart;
+  final FeynmanCoachService? coach;
 
   @override
   State<FeynmanExploreScreen> createState() => _FeynmanExploreScreenState();
@@ -33,10 +36,10 @@ class _FeynmanExploreScreenState extends State<FeynmanExploreScreen>
   final FocusNode _firstExplanationFocusNode = FocusNode();
   final FocusNode _rewriteFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
-  final DummyFeynmanCoachService _coach = DummyFeynmanCoachService.instance;
   final StudyActivityService _activityService = StudyActivityService.instance;
   late final AnimationController _floatController;
   late final AnimationController _introController;
+  late final FeynmanCoachService _coach;
 
   late List<FeynmanTopic> _suggestedTopics;
   FeynmanViewState _viewState = FeynmanViewState.empty;
@@ -64,6 +67,7 @@ class _FeynmanExploreScreenState extends State<FeynmanExploreScreen>
   @override
   void initState() {
     super.initState();
+    _coach = widget.coach ?? LiveFeynmanCoachService.instance;
     _suggestedTopics = _coach.suggestedTopics();
     _floatController = AnimationController(
       vsync: this,

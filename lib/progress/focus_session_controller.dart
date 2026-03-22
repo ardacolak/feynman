@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
+import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_models.dart';
+import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum FocusSessionStatus { idle, running, paused }
@@ -115,6 +117,9 @@ class FocusSessionController extends ChangeNotifier
       await ProgressTracker.addStudyMinutes(
         earnedMinutes,
         source: 'focus_session',
+      );
+      await StudyRoomProgressStore.recordMeaningfulAction(
+        MeaningfulLearningAction.learningSessionCompleted,
       );
       await _clearSession();
       return earnedMinutes;

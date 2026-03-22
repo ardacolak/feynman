@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/create/generate_result_actions.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/library_screen.dart';
 import 'package:ogrenme_ui_clone/progress/progress_tracker.dart';
+import 'package:ogrenme_ui_clone/screens/library/note_quiz_screen.dart';
 
 class GenerateResultScreen extends StatelessWidget {
   final GenerationResult result;
@@ -191,19 +192,7 @@ class GenerateResultScreen extends StatelessWidget {
                     1,
                     source: 'result_create_notes',
                   );
-                  await addGeneratedLibraryWork(
-                    title: result.title,
-                    source: result.source,
-                    seedText: result.summary,
-                    transcript: result.transcript,
-                    editableBody: result.noteBody,
-                    summary: result.summary,
-                    keyPoints: result.keyPoints,
-                    sourceMetadata: result.sourceMetadata,
-                    citations: result.citations,
-                    sourceArtifactId: result.sourceArtifactId,
-                    generationRecordId: result.generationRecordId,
-                  );
+                  await persistGeneratedResultAsNote(result);
                   if (!context.mounted) return;
                   Navigator.of(context).pushAndRemoveUntil(
                     _buildRoute(const LibraryScreen()),
@@ -223,8 +212,13 @@ class GenerateResultScreen extends StatelessWidget {
                     1,
                     source: 'result_create_quiz',
                   );
+                  final note = await persistGeneratedResultAsNote(result);
                   if (!context.mounted) return;
-                  _showSnack(context, context.l10n.createQuizStarted);
+                  await Navigator.of(context).push(
+                    _buildRoute(
+                      NoteQuizScreen(note: note),
+                    ),
+                  );
                 },
                 child: Text(context.l10n.createQuiz),
               ),
@@ -242,12 +236,6 @@ class GenerateResultScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  void _showSnack(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
     );
   }
 

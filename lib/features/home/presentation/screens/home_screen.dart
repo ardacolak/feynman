@@ -161,27 +161,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Future<void> _openProgress() async {
     await Navigator.of(context).push(
-      PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 320),
-        reverseTransitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (_, __, ___) => const ProgressScreen(),
-        transitionsBuilder: (_, animation, __, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.025),
-                end: Offset.zero,
-              ).animate(curved),
-              child: child,
-            ),
-          );
-        },
+      MaterialPageRoute<void>(
+        builder: (_) => const ProgressScreen(),
       ),
     );
     if (!mounted) return;
@@ -297,14 +278,39 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       required double a,
       required double b,
       double dy = 14,
+      double dx = 0,
       double ss = .975,
+      double tilt = 0,
       Curve c = Curves.easeOutCubic}) {
-    final t = st(a, b, c: c);
+    final raw = st(a, b, c: c);
+    final settle = st(a, b, c: Curves.easeOutBack);
+    final introStuck = !intro.isAnimating && intro.value < 0.08;
+    final t = introStuck ? 1.0 : raw;
+    final settleT = introStuck ? 1.0 : settle;
+    final overshoot = math.max(0.0, settleT - 1.0);
+    final idleActive = intro.value > b;
+    final idleWave = idleActive
+        ? math.sin(((ambient.value + (a * 0.73)) * math.pi * 2)) * 0.9
+        : 0.0;
+    final idleTilt = idleActive
+        ? math.sin(((ambient.value * 0.6) + (a * 0.4)) * math.pi * 2) *
+            tilt *
+            0.16
+        : 0.0;
     return Opacity(
-      opacity: t,
+      opacity: t.clamp(0.0, 1.0),
       child: Transform.translate(
-        offset: Offset(0, (1 - t) * dy),
-        child: Transform.scale(scale: ss + (1 - ss) * t, child: child),
+        offset: Offset(
+          (1 - t) * dx,
+          ((1 - t) * dy) - (overshoot * dy * 0.55) + idleWave,
+        ),
+        child: Transform.rotate(
+          angle: ((1 - t) * tilt) + idleTilt,
+          child: Transform.scale(
+            scale: ss + (1 - ss) * settleT,
+            child: child,
+          ),
+        ),
       ),
     );
   }
@@ -353,7 +359,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       a: 0,
                       b: .22,
                       dy: 10,
+                      dx: -8,
                       ss: .985,
+                      tilt: -.01,
                       child: StreamBuilder<User?>(
                         stream: _authService.authStateChanges(),
                         initialData: _authService.currentUser,
@@ -411,7 +419,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           streakHeight +
                           ((hasStreak ? 3 : 2) * gap) +
                           bottomPadding;
-                      final allowPromoGrowth = !hasStreak && baseFitScale >= .99;
+                      final allowPromoGrowth =
+                          !hasStreak && baseFitScale >= .99;
                       final extraPromoHeight = math.max(
                         0.0,
                         allowPromoGrowth
@@ -442,7 +451,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 a: .08,
                                 b: .34,
                                 dy: 14,
+                                dx: -14,
                                 ss: .976,
+                                tilt: -.012,
                                 child: SizedBox(
                                   width: double.infinity,
                                   child: StreakSummaryCard(
@@ -457,8 +468,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             entry(
                               a: .14,
                               b: .48,
-                              dy: 16,
+                              dy: 20,
+                              dx: -24,
                               ss: .972,
+                              tilt: -.02,
                               c: Curves.easeOutExpo,
                               child: GestureDetector(
                                 key: const Key('backToSchoolCard'),
@@ -475,8 +488,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             entry(
                               a: .30,
                               b: .70,
-                              dy: 16,
+                              dy: 22,
+                              dx: 26,
                               ss: .972,
+                              tilt: .018,
                               c: Curves.easeOutExpo,
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
@@ -493,8 +508,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             entry(
                               a: .46,
                               b: .90,
-                              dy: 16,
+                              dy: 20,
+                              dx: -18,
                               ss: .972,
+                              tilt: -.015,
                               c: Curves.easeOutExpo,
                               child: GestureDetector(
                                 key: const Key('createNotesCard'),
