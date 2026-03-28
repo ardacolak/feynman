@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
 import 'package:ogrenme_ui_clone/progress/focus_session_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';

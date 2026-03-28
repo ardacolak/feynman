@@ -100,117 +100,173 @@ class _FeynmanTopicPromptScreenState extends State<FeynmanTopicPromptScreen> {
       child: Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: mq.size.height - mq.padding.top - 132,
-                    ),
-                    child: Column(
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
-                          height: width < 380
-                              ? (composerEngaged ? 20 : 32)
-                              : (composerEngaged ? 28 : 50),
+              Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: mq.size.height - mq.padding.top - 132,
                         ),
-                        AnimatedSlide(
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
-                          offset: Offset(0, composerEngaged ? -0.045 : 0),
-                          child: AnimatedScale(
-                            duration: const Duration(milliseconds: 320),
-                            curve: Curves.easeOutCubic,
-                            scale: composerEngaged ? 0.94 : 1,
-                            child: FeynmanPromptHeroBadge(width: heroWidth),
-                          ),
-                        ),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
-                          height: composerEngaged ? 20 : 34,
-                        ),
-                        AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutCubic,
-                          style: TextStyle(
-                            color: const Color(0xFF121216),
-                            fontSize: composerEngaged ? 30 : 34,
-                            fontWeight: FontWeight.w900,
-                            height: 1.08,
-                            letterSpacing: composerEngaged ? -0.55 : -0.8,
-                          ),
-                          textAlign: TextAlign.center,
-                          child: const Text(
-                            'What topic do you\nwant to explore\ntoday?',
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
-                          height: composerEngaged ? collapsedGap : middleGap,
-                        ),
-                        ClipRect(
-                          child: AnimatedAlign(
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                            alignment: Alignment.topCenter,
-                            heightFactor: composerEngaged ? 0 : 1,
-                            child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOut,
-                              opacity: composerEngaged ? 0 : 1,
-                              child: AnimatedSlide(
-                                duration: const Duration(milliseconds: 240),
+                        child: Column(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 320),
+                              curve: Curves.easeOutCubic,
+                              height: width < 380
+                                  ? (composerEngaged ? 20 : 32)
+                                  : (composerEngaged ? 28 : 50),
+                            ),
+                            AnimatedSlide(
+                              duration: const Duration(milliseconds: 320),
+                              curve: Curves.easeOutCubic,
+                              offset: Offset(0, composerEngaged ? -0.045 : 0),
+                              child: AnimatedScale(
+                                duration: const Duration(milliseconds: 320),
                                 curve: Curves.easeOutCubic,
-                                offset: composerEngaged
-                                    ? const Offset(0, -0.08)
-                                    : Offset.zero,
-                                child:
-                                    _PromptNotesShortcut(onTap: _openFromNotes),
+                                scale: composerEngaged ? 0.94 : 1,
+                                child: FeynmanPromptHeroBadge(width: heroWidth),
                               ),
                             ),
-                          ),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 320),
+                              curve: Curves.easeOutCubic,
+                              height: composerEngaged ? 20 : 34,
+                            ),
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeOutCubic,
+                              style: TextStyle(
+                                color: const Color(0xFF121216),
+                                fontSize: composerEngaged ? 30 : 34,
+                                fontWeight: FontWeight.w900,
+                                height: 1.08,
+                                letterSpacing: composerEngaged ? -0.55 : -0.8,
+                              ),
+                              textAlign: TextAlign.center,
+                              child: const Text(
+                                'What topic do you\nwant to explore\ntoday?',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 320),
+                              curve: Curves.easeOutCubic,
+                              height:
+                                  composerEngaged ? collapsedGap : middleGap,
+                            ),
+                            ClipRect(
+                              child: AnimatedAlign(
+                                duration: const Duration(milliseconds: 260),
+                                curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
+                                heightFactor: composerEngaged ? 0 : 1,
+                                child: AnimatedOpacity(
+                                  duration: const Duration(milliseconds: 180),
+                                  curve: Curves.easeOut,
+                                  opacity: composerEngaged ? 0 : 1,
+                                  child: AnimatedSlide(
+                                    duration: const Duration(milliseconds: 240),
+                                    curve: Curves.easeOutCubic,
+                                    offset: composerEngaged
+                                        ? const Offset(0, -0.08)
+                                        : Offset.zero,
+                                    child: _PromptNotesShortcut(
+                                      onTap: _openFromNotes,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-              AnimatedPadding(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  0,
-                  24,
-                  bottomInset > 0
-                      ? bottomInset + 14
-                      : composerEngaged
-                          ? 22
-                          : 18,
-                ),
-                child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  offset: Offset(0, composerEngaged ? -0.015 : 0),
-                  child: _PromptComposer(
-                    controller: _topicController,
-                    focusNode: _topicFocusNode,
-                    enabled: _canSubmit,
-                    focused: _topicFocusNode.hasFocus,
-                    onSubmit: _submitTopic,
+                  AnimatedPadding(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      0,
+                      24,
+                      bottomInset > 0
+                          ? bottomInset + 14
+                          : composerEngaged
+                              ? 22
+                              : 18,
+                    ),
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      offset: Offset(0, composerEngaged ? -0.015 : 0),
+                      child: _PromptComposer(
+                        controller: _topicController,
+                        focusNode: _topicFocusNode,
+                        enabled: _canSubmit,
+                        focused: _topicFocusNode.hasFocus,
+                        onSubmit: _submitTopic,
+                      ),
+                    ),
                   ),
+                ],
+              ),
+              Positioned(
+                left: 16,
+                top: 10,
+                child: _PromptBackButton(
+                  onTap: () => Navigator.of(context).maybePop(),
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PromptBackButton extends StatelessWidget {
+  const _PromptBackButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const Key('feynmanPromptBackButton'),
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Ink(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7F7FA),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: const Color(0xFFF0E9FF),
+              width: 1.1,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x12000000),
+                blurRadius: 22,
+                spreadRadius: -12,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.arrow_back_rounded,
+            size: 24,
+            color: Color(0xFF22242C),
           ),
         ),
       ),

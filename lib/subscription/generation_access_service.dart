@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/create/generation_models.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';

@@ -21,7 +21,7 @@ def isReleaseTask = gradle.startParameter.taskNames.any { taskName ->
 
 android {
     namespace = "ai.feynman.mobile"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = "29.0.13113456"
 
     compileOptions {
@@ -36,7 +36,7 @@ android {
 
     defaultConfig {
         applicationId = "ai.feynman.mobile"
-        minSdk = 23
+        minSdkVersion = flutter.minSdkVersion
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
