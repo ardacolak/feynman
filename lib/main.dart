@@ -10,7 +10,7 @@ import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppEnvironment.assertReleaseReady();
+  _reportReleaseReadinessIssues();
   FirebaseBootstrap.failureReason = null;
   try {
     await Firebase.initializeApp(
@@ -34,6 +34,24 @@ Future<void> main() async {
   await _ensureFirebaseAiGuestSession();
   await SubscriptionService.instance.ensureInitialized();
   runApp(const CloneApp());
+}
+
+void _reportReleaseReadinessIssues() {
+  final issues = AppEnvironment.releaseReadinessIssues;
+  if (issues.isEmpty) return;
+
+  FlutterError.reportError(
+    FlutterErrorDetails(
+      exception: StateError(
+        [
+          'Feynman AI release build is not ready for distribution.',
+          ...issues.map((issue) => '- $issue'),
+        ].join('\n'),
+      ),
+      library: 'release bootstrap',
+      context: ErrorDescription('while checking release configuration'),
+    ),
+  );
 }
 
 Future<void> _activateAppCheckIfConfigured() async {
