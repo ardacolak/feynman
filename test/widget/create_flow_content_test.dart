@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/screens/create/voice_upload_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/capture_text_image_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/generate_from_text_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/generate_result_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/generate_from_pdf_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/record_audio_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
+import 'package:ogrenme_ui_clone/app/premium_access_policy.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/voice_upload_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/capture_text_image_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/generate_from_text_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/generate_result_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/generate_from_pdf_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/record_audio_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/youtube_screen.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 
 import '../support/test_utils.dart';
 
@@ -76,6 +78,17 @@ void main() {
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
+    testWidgets('Capture Text or Image blocks empty generation',
+        (tester) async {
+      await pumpRoute(tester, const CaptureTextImageScreen());
+
+      await tester.tap(find.byKey(const Key('captureGenerateButton')));
+      await advance(tester, 220);
+
+      expect(find.text('Capture an image or enter text first'), findsOneWidget);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
     testWidgets('YouTube validates invalid URL and handles valid URL',
         (tester) async {
       await pumpRoute(tester, const YouTubeScreen());
@@ -96,6 +109,32 @@ void main() {
       await advance(tester, 120);
       await advance(tester, 700);
       expect(find.text('Please enter a valid YouTube URL'), findsNothing);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('premium generation shows paywall gate when locks are enabled',
+        (tester) async {
+      if (!PremiumAccessPolicy.locksEnabled) return;
+
+      await SubscriptionService.instance.seedCurrentPlanForTesting(
+        SubscriptionPlan.free,
+      );
+      await pumpRoute(tester, const YouTubeScreen());
+
+      await tester.enterText(
+        find.byKey(const Key('youtubeUrlField')),
+        'https://www.youtube.com/watch?v=abc123',
+      );
+      await tester.tap(find.byKey(const Key('youtubeGenerateButton')));
+      await advance(tester, 300);
+
+      expect(find.text('YouTube Video is Premium'), findsOneWidget);
+      expect(find.text('View Premium'), findsOneWidget);
+
+      await tester.tap(find.text('Not now'));
+      await advance(tester, 220);
+
+      expect(find.text('YouTube Video is Premium'), findsNothing);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 

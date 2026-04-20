@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_utils.dart';
@@ -7,7 +7,8 @@ import '../support/test_utils.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('seed bootstrap runs once and does not reseed an empty library later', () async {
+  test('seed bootstrap runs once and does not reseed an empty library later',
+      () async {
     await prepareTestPrefs();
 
     await LibraryStore.instance.ensureInitialized();

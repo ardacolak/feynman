@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 import '../support/test_utils.dart';

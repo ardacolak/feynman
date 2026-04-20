@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ogrenme_ui_clone/create/firebase_ai_generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/create/generation_service.dart';
-import 'package:ogrenme_ui_clone/create/source_ingestion.dart';
+import 'package:ogrenme_ui_clone/features/create/data/firebase_ai_generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/application/generation_service.dart';
+import 'package:ogrenme_ui_clone/features/create/data/source_ingestion.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 
 import '../support/test_utils.dart';

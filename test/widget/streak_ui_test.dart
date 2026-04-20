@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/screens/home_screen.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/screens/progress/goals_streak_screen.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/screens/goals_streak_screen.dart';
 
 import '../support/test_utils.dart';
 

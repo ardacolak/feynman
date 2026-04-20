@@ -18,9 +18,11 @@ void main() {
     await pumpCloneApp(tester);
 
     for (int i = 0; i < 3; i++) {
-      final card = tester.widgetList<GestureDetector>(
-        find.byKey(const Key('backToSchoolCard')),
-      ).first;
+      final card = tester
+          .widgetList<GestureDetector>(
+            find.byKey(const Key('backToSchoolCard')),
+          )
+          .first;
       card.onTap?.call();
       await advance(tester, 180);
     }
@@ -29,9 +31,11 @@ void main() {
     int guard = 0;
     while (find.byKey(const Key('paywallClose')).evaluate().isNotEmpty &&
         guard < 5) {
-      final closeButton = tester.widgetList<IconButton>(
-        find.byKey(const Key('paywallClose')),
-      ).first;
+      final closeButton = tester
+          .widgetList<IconButton>(
+            find.byKey(const Key('paywallClose')),
+          )
+          .first;
       closeButton.onPressed?.call();
       await advance(tester, 420);
       guard++;

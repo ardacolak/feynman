@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/library/library_ai_service.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/screens/library/note_detail_screen.dart';
-import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/library/application/library_ai_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_detail_screen.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 
 import '../support/test_utils.dart';
 
@@ -85,7 +85,9 @@ void main() {
     await LibraryStore.instance.ensureInitialized();
   });
 
-  testWidgets('free users are routed to the paywall from translate', (tester) async {
+  testWidgets('free users can open translate while premium locks are passive', (
+    tester,
+  ) async {
     final observer = _PushObserver();
     await pumpRoute(
       tester,
@@ -93,15 +95,18 @@ void main() {
       navigatorObservers: <NavigatorObserver>[observer],
     );
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('noteActionTranslate')),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const Key('noteActionTranslate')));
-    await advance(tester, 500);
+    await tester.pumpAndSettle();
 
-    expect(find.text('Translate is Premium'), findsOneWidget);
-    final pushCountBeforePaywall = observer.pushCount;
-    await tester.tap(find.text('View Premium'));
-    await advance(tester, 1200);
-
-    expect(observer.pushCount, greaterThan(pushCountBeforePaywall));
+    expect(find.text('Translate is Premium'), findsNothing);
+    expect(find.text('View Premium'), findsNothing);
+    expect(find.byKey(const Key('translateGenerateButton')), findsOneWidget);
+    expect(observer.pushCount, greaterThan(1));
     expect(drainWidgetExceptions(tester), isEmpty);
   });
 
@@ -142,7 +147,8 @@ void main() {
       (work) => work.title == 'Momentum Basics (English)',
     );
 
-    expect(libraryWorksNotifier.value.length, greaterThanOrEqualTo(initialCount));
+    expect(
+        libraryWorksNotifier.value.length, greaterThanOrEqualTo(initialCount));
     expect(translated.source, 'AI Translation');
     expect(
       translated.sourceMetadata['Translated from note'],
@@ -165,7 +171,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('noteBottomAskAi')));
     await advance(tester, 700);
-    await tester.enterText(find.byKey(const Key('askAiInput')), 'What is momentum?');
+    await tester.enterText(
+        find.byKey(const Key('askAiInput')), 'What is momentum?');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await advance(tester, 900);
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/sheets/create_sheet.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/sheets/create_sheet.dart';
 
 import '../support/test_utils.dart';
 

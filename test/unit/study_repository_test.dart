@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:path/path.dart' as p;
@@ -129,7 +129,8 @@ void main() {
     expect(generationRows, hasLength(1));
   });
 
-  test('upsertSourceArtifact reuses content hash and refreshes chunks', () async {
+  test('upsertSourceArtifact reuses content hash and refreshes chunks',
+      () async {
     const request = GenerationRequest(
       inputType: GenerationInputType.youtube,
       sourceLabel: 'YouTube Video',

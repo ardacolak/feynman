@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
 import 'package:ogrenme_ui_clone/analytics/sqlite_analytics_repository.dart';
-import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/review_queue_service.dart';
 
 enum ProgressMetric { time, notes, quizzes, flashcards }
 

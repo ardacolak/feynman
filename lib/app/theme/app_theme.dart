@@ -10,4 +10,3 @@ class AppTheme {
         highlightColor: Colors.transparent,
       );
 }
-

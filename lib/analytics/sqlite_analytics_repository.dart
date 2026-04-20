@@ -4,7 +4,7 @@ import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
 import 'package:ogrenme_ui_clone/localization/formatters.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/review_queue_service.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:intl/intl.dart';
 

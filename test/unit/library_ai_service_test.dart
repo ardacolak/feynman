@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/library/library_ai_service.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/library/application/library_ai_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 import '../support/test_utils.dart';
@@ -46,7 +46,8 @@ void main() {
       await LocaleController.instance.setLanguage('en');
     });
 
-    test('askNoteQuestion builds grounded prompt and parses JSON output', () async {
+    test('askNoteQuestion builds grounded prompt and parses JSON output',
+        () async {
       final note = _sampleNote();
       LibraryAiRequest? capturedRequest;
       final service = LibraryAiService(
@@ -80,10 +81,12 @@ void main() {
       expect(capturedRequest!.prompt, contains(note.title));
       expect(capturedRequest!.prompt, contains('Prof. Ada'));
       expect(capturedRequest!.prompt, contains('Class Notes'));
-      expect(capturedRequest!.generationConfig.responseMimeType, 'application/json');
+      expect(capturedRequest!.generationConfig.responseMimeType,
+          'application/json');
     });
 
-    test('translateNote parses structured translation preview output', () async {
+    test('translateNote parses structured translation preview output',
+        () async {
       final note = _sampleNote();
       LibraryAiRequest? capturedRequest;
       final responsePayload = jsonEncode(<String, Object>{

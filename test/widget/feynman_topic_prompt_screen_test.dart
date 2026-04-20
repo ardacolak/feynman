@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/feynman/feynman_hero_art.dart';
-import 'package:ogrenme_ui_clone/screens/feynman/feynman_topic_prompt_screen.dart';
+import 'package:ogrenme_ui_clone/features/feynman/presentation/widgets/feynman_hero_art.dart';
+import 'package:ogrenme_ui_clone/features/feynman/presentation/screens/feynman_topic_prompt_screen.dart';
 
 import '../support/test_utils.dart';
 

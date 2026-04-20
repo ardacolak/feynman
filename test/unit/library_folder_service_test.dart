@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/screens/library/library_folder_service.dart';
+import 'package:ogrenme_ui_clone/features/library/application/library_folder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_utils.dart';
@@ -10,7 +10,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('LibraryFolderService', () {
-    test('migrates legacy folder names into structured folder records', () async {
+    test('migrates legacy folder names into structured folder records',
+        () async {
       await prepareTestPrefs(
         values: <String, Object>{
           'library_custom_folders_v1': <String>[
@@ -24,14 +25,18 @@ void main() {
 
       final folders = await LibraryFolderService.loadCustomFolders();
 
-      expect(folders.map((folder) => folder.name), orderedEquals(<String>[
-        'Math',
-        'Physics',
-      ]));
-      expect(folders.map((folder) => folder.id), orderedEquals(<String>[
-        LibraryFolderService.legacyFolderId('Math'),
-        LibraryFolderService.legacyFolderId('Physics'),
-      ]));
+      expect(
+          folders.map((folder) => folder.name),
+          orderedEquals(<String>[
+            'Math',
+            'Physics',
+          ]));
+      expect(
+          folders.map((folder) => folder.id),
+          orderedEquals(<String>[
+            LibraryFolderService.legacyFolderId('Math'),
+            LibraryFolderService.legacyFolderId('Physics'),
+          ]));
 
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('library_custom_folders_v2');

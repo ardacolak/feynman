@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library/flashcard_service.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/library/quiz_service.dart';
-import 'package:ogrenme_ui_clone/screens/library/flashcards_screen.dart';
-import 'package:ogrenme_ui_clone/screens/library/note_quiz_screen.dart';
-import 'package:ogrenme_ui_clone/screens/library/study_review_ui.dart';
+import 'package:ogrenme_ui_clone/features/library/application/flashcard_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/application/quiz_service.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcards_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_quiz_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/study_review_ui.dart';
 
 import '../support/test_utils.dart';
 

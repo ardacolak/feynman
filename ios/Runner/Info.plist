@@ -49,6 +49,8 @@
 	<string>Capture study material so Feynman AI can extract text from images.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record your speech so Feynman AI can transcribe it into study notes.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribe your spoken explanation into study notes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Allow access to saved study images when capturing or reviewing content.</string>
 </dict>

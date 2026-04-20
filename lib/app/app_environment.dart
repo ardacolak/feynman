@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/app/premium_access_policy.dart';
 
 class AppEnvironment {
   AppEnvironment._();
@@ -41,12 +43,15 @@ class AppEnvironment {
   );
   static const String _firebaseAiModel = String.fromEnvironment(
     'FIREBASE_AI_MODEL',
+    defaultValue: AiDefaults.modelName,
   );
   static const String _firebaseAiBackend = String.fromEnvironment(
     'FIREBASE_AI_BACKEND',
+    defaultValue: AiDefaults.backend,
   );
   static const String _firebaseAiLocation = String.fromEnvironment(
     'FIREBASE_AI_LOCATION',
+    defaultValue: AiDefaults.location,
   );
   static const String _remoteGenerationEndpoint = String.fromEnvironment(
     'FEYNMAN_REMOTE_GENERATION_ENDPOINT',
@@ -83,14 +88,16 @@ class AppEnvironment {
       isFirebaseAiConfigured || isRemoteGenerationConfigured;
 
   static bool get isAdaptyConfigured =>
+      PremiumAccessPolicy.entryPointsEnabled &&
       _adaptyPublicSdkKey.trim().isNotEmpty &&
       _adaptyPaywallPlacementId.trim().isNotEmpty &&
       _adaptyPremiumAccessLevel.trim().isNotEmpty;
 
   static bool get hasAnyAdaptyConfiguration =>
-      _adaptyPublicSdkKey.trim().isNotEmpty ||
-      _adaptyPaywallPlacementId.trim().isNotEmpty ||
-      _adaptyPremiumAccessLevel.trim().isNotEmpty;
+      PremiumAccessPolicy.entryPointsEnabled &&
+      (_adaptyPublicSdkKey.trim().isNotEmpty ||
+          _adaptyPaywallPlacementId.trim().isNotEmpty ||
+          _adaptyPremiumAccessLevel.trim().isNotEmpty);
 
   static bool get allowLocalGenerationFallback => !kReleaseMode;
 

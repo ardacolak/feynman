@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/library_screen.dart';
-import 'package:ogrenme_ui_clone/screens/library/folder_picker_screen.dart';
-import 'package:ogrenme_ui_clone/screens/library/library_folder_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/folder_picker_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/application/library_folder_service.dart';
 
 import '../support/test_utils.dart';
 

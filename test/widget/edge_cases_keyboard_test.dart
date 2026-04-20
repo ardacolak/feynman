@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/screens/create/generate_from_text_screen.dart';
-import 'package:ogrenme_ui_clone/screens/create/youtube_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/generate_from_text_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/presentation/screens/youtube_screen.dart';
 
 import '../support/test_utils.dart';
 

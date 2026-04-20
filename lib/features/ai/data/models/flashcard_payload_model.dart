@@ -1,0 +1,28 @@
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_result.dart';
+
+class FlashcardPayloadModel {
+  const FlashcardPayloadModel({required this.flashcards});
+
+  final List<AiFlashcard> flashcards;
+
+  factory FlashcardPayloadModel.fromJson(Map<String, dynamic> json) {
+    final raw = json['flashcards'];
+    final flashcards = raw is List
+        ? raw
+            .whereType<Map>()
+            .map((item) => _flashcardFromJson(item.cast<String, dynamic>()))
+            .where((card) => card.prompt.isNotEmpty && card.answer.isNotEmpty)
+            .toList(growable: false)
+        : const <AiFlashcard>[];
+    return FlashcardPayloadModel(flashcards: flashcards);
+  }
+
+  static AiFlashcard _flashcardFromJson(Map<String, dynamic> json) {
+    return AiFlashcard(
+      prompt: json['prompt']?.toString().trim() ?? '',
+      answer: json['answer']?.toString().trim() ?? '',
+      hint: json['hint']?.toString().trim() ?? '',
+      sourceSnippet: json['sourceSnippet']?.toString().trim() ?? '',
+    );
+  }
+}

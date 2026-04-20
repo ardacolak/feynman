@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 
 class StudyActivityService {

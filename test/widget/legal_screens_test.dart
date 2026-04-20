@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/screens/privacy_policy_screen.dart';
-import 'package:ogrenme_ui_clone/screens/terms_screen.dart';
+import 'package:ogrenme_ui_clone/features/profile/presentation/screens/privacy_policy_screen.dart';
+import 'package:ogrenme_ui_clone/features/profile/presentation/screens/terms_screen.dart';
 
 import '../support/test_utils.dart';
 

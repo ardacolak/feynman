@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/library_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 import '../support/test_utils.dart';

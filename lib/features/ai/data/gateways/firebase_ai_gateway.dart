@@ -1,0 +1,128 @@
+import 'dart:async';
+
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:ogrenme_ui_clone/features/ai/data/gateways/ai_gateway.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
+
+typedef FirebaseAiTransportRunner = Future<AiGatewayResponse> Function(
+  AiGatewayRequest request,
+);
+
+class FirebaseAiGateway implements AiGateway {
+  FirebaseAiGateway({
+    FirebaseAiTransportRunner? requestRunner,
+  }) : _requestRunner = requestRunner ?? _defaultRequestRunner;
+
+  final FirebaseAiTransportRunner _requestRunner;
+
+  @override
+  Future<AiGatewayResponse> generateText(AiGatewayRequest request) {
+    return _run(request);
+  }
+
+  @override
+  Future<AiGatewayResponse> generateStructured(AiGatewayRequest request) {
+    return _run(request);
+  }
+
+  @override
+  Stream<String> streamText(AiGatewayRequest request) {
+    throw UnimplementedError('Streaming is intentionally not enabled yet.');
+  }
+
+  Future<AiGatewayResponse> _run(AiGatewayRequest request) async {
+    try {
+      return await _requestRunner(request).timeout(request.timeout);
+    } on TimeoutException {
+      throw const AiNetworkFailure('The AI request timed out.');
+    } on QuotaExceeded catch (error) {
+      throw AiQuotaExceededFailure(error.message);
+    } on InvalidApiKey catch (_) {
+      throw const AiProviderFailure(
+        'Firebase AI rejected the project configuration.',
+      );
+    } on UnsupportedUserLocation catch (_) {
+      throw const AiProviderFailure(
+        'Firebase AI is not available in this location.',
+      );
+    } on ServiceApiNotEnabled catch (error) {
+      throw AiProviderFailure(error.message);
+    } on FirebaseAIException catch (error) {
+      final message = error.message.toLowerCase();
+      if (message.contains('timeout') ||
+          message.contains('deadline') ||
+          message.contains('network') ||
+          message.contains('unavailable')) {
+        throw AiNetworkFailure(error.message);
+      }
+      throw AiProviderFailure(error.message);
+    } on FirebaseAISdkException catch (error) {
+      throw AiProviderFailure(error.message);
+    }
+  }
+
+  static Future<AiGatewayResponse> _defaultRequestRunner(
+    AiGatewayRequest request,
+  ) async {
+    final model = AiModelFactory.create(
+      modelName: request.model,
+      backend: request.backend,
+      location: request.location,
+      systemInstruction: request.systemInstruction,
+    );
+    final response = await model.generateContent(
+      <Content>[Content.text(request.prompt)],
+      generationConfig: AiGenerationConfigFactory.create(request),
+    );
+    return AiGatewayResponse(
+      text: response.text,
+      promptTokenCount: response.usageMetadata?.promptTokenCount,
+      candidatesTokenCount: response.usageMetadata?.candidatesTokenCount,
+      totalTokenCount: response.usageMetadata?.totalTokenCount,
+    );
+  }
+}
+
+class AiModelFactory {
+  AiModelFactory._();
+
+  static GenerativeModel create({
+    required String modelName,
+    required String backend,
+    required String location,
+    required String systemInstruction,
+  }) {
+    final app = Firebase.app();
+    final auth = FirebaseAuth.instanceFor(app: app);
+    final normalizedBackend = backend.trim().toLowerCase();
+    final sdk = normalizedBackend == 'vertex'
+        ? FirebaseAI.vertexAI(
+            app: app,
+            auth: auth,
+            location: location.trim().isEmpty ? 'us-central1' : location.trim(),
+          )
+        : FirebaseAI.googleAI(
+            app: app,
+            auth: auth,
+          );
+    return sdk.generativeModel(
+      model: modelName.trim(),
+      systemInstruction: Content.system(systemInstruction),
+    );
+  }
+}
+
+class AiGenerationConfigFactory {
+  AiGenerationConfigFactory._();
+
+  static GenerationConfig create(AiGatewayRequest request) {
+    return GenerationConfig(
+      temperature: request.temperature,
+      maxOutputTokens: request.maxOutputTokens,
+      responseMimeType: request.responseMimeType,
+      responseJsonSchema: request.responseJsonSchema,
+    );
+  }
+}

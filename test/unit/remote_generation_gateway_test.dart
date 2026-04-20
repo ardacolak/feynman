@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 
 void main() {
   test('backend gateway posts ingested source and parses response', () async {

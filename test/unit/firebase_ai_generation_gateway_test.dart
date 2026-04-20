@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/firebase_ai_generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/data/firebase_ai_generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 
 void main() {
   group('FirebaseAiGenerationGateway', () {
-    test('parses structured response and preserves grounding metadata', () async {
+    test('parses structured response and preserves grounding metadata',
+        () async {
       FirebaseAiGatewayRequest? capturedRequest;
       final gateway = FirebaseAiGenerationGateway(
         enabled: true,

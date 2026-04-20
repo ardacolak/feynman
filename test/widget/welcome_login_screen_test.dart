@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/auth/auth_service.dart';
-import 'package:ogrenme_ui_clone/screens/auth/welcome_login_screen.dart';
+import 'package:ogrenme_ui_clone/features/auth/application/auth_service.dart';
+import 'package:ogrenme_ui_clone/features/auth/presentation/screens/welcome_login_screen.dart';
 
 import '../support/test_utils.dart';
 

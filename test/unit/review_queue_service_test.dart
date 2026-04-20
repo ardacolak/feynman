@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
-import 'package:ogrenme_ui_clone/library/flashcard_service.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
+import 'package:ogrenme_ui_clone/features/library/application/flashcard_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/review_queue_service.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:path/path.dart' as p;

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/profile_screen.dart';
+import 'package:ogrenme_ui_clone/features/profile/presentation/screens/profile_screen.dart';
 
 import '../support/test_utils.dart';
 

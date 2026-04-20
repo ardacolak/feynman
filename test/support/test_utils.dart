@@ -3,12 +3,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
+import 'package:ogrenme_ui_clone/features/ai/data/datasources/ai_cache_datasource.dart';
+import 'package:ogrenme_ui_clone/features/ai/data/datasources/ai_quota_local_datasource.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/progress/focus_session_controller.dart';
-import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_store.dart';
-import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
-import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/focus_session_controller.dart';
+import 'package:ogrenme_ui_clone/features/progress/data/study_room_progress_store.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/generation_access_service.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 bool _overflowFilterInstalled = false;
@@ -53,6 +55,8 @@ Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
   LocaleController.instance.resetForTesting();
   await FocusSessionController.instance.clearLocalData();
   await StudyRoomProgressStore.instance.clearLocalData();
+  AiCacheDatasource.instance.clear();
+  await AiQuotaLocalDatasource.instance.clearLocalData();
   await GenerationAccessService.instance.clearLocalData();
   await SubscriptionService.instance.clearLocalState();
   await LibraryStore.instance.resetForTesting();

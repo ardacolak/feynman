@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

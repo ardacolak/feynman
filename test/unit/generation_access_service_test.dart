@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/subscription/generation_access_service.dart';
-import 'package:ogrenme_ui_clone/subscription/subscription_service.dart';
+import 'package:ogrenme_ui_clone/app/premium_access_policy.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/generation_access_service.dart';
+import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -14,7 +15,34 @@ void main() {
       await GenerationAccessService.instance.resetForTesting();
     });
 
-    test('free plan allows two text generations then blocks', () async {
+    test('unlocked build allows all generation modes without counting quota',
+        () async {
+      if (PremiumAccessPolicy.locksEnabled) return;
+
+      final service = GenerationAccessService.instance;
+
+      await service.ensureInitialized();
+      expect(service.snapshot.hasUnlimitedAccess, isTrue);
+
+      final text = await service.evaluateGeneration(GenerationInputType.text);
+      final pdf = await service.evaluateGeneration(GenerationInputType.pdf);
+      final youtube =
+          await service.evaluateGeneration(GenerationInputType.youtube);
+
+      expect(text.allowed, isTrue);
+      expect(pdf.allowed, isTrue);
+      expect(youtube.allowed, isTrue);
+
+      await service.recordSuccessfulGeneration(GenerationInputType.text);
+      await service.recordSuccessfulGeneration(
+        GenerationInputType.capturedTextImage,
+      );
+      expect(service.snapshot.remainingFreeGenerations, 2);
+    });
+
+    test('locked free plan allows two text generations then blocks', () async {
+      if (!PremiumAccessPolicy.locksEnabled) return;
+
       final service = GenerationAccessService.instance;
 
       await service.ensureInitialized();
@@ -38,7 +66,9 @@ void main() {
       expect(blocked.title, contains('Daily free limit'));
     });
 
-    test('free plan blocks premium-only generation modes', () async {
+    test('locked free plan blocks premium-only generation modes', () async {
+      if (!PremiumAccessPolicy.locksEnabled) return;
+
       final decision = await GenerationAccessService.instance
           .evaluateGeneration(GenerationInputType.pdf);
 
@@ -47,7 +77,9 @@ void main() {
       expect(decision.title, contains('Premium'));
     });
 
-    test('premium plan unlocks advanced generation modes', () async {
+    test('locked premium plan unlocks advanced generation modes', () async {
+      if (!PremiumAccessPolicy.locksEnabled) return;
+
       await SubscriptionService.instance.seedCurrentPlanForTesting(
         SubscriptionPlan.yearly,
       );

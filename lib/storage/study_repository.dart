@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:ogrenme_ui_clone/create/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 
 class ArchivedSourceRecord {

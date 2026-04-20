@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/library/quiz_service.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/application/quiz_service.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:path/path.dart' as p;

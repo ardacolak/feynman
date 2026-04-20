@@ -5,13 +5,13 @@ import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
 import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
-import 'package:ogrenme_ui_clone/progress/review_queue_service.dart';
-import 'package:ogrenme_ui_clone/screens/progress/living_study_room_progress_screen.dart';
-import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_models.dart';
-import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_store.dart';
-import 'package:ogrenme_ui_clone/screens/progress/progress_screen.dart';
-import 'package:ogrenme_ui_clone/screens/progress/widgets/study_room_scene.dart';
-import 'package:ogrenme_ui_clone/screens/progress/widgets/study_room_unlock_panel.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/review_queue_service.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/screens/living_study_room_progress_screen.dart';
+import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
+import 'package:ogrenme_ui_clone/features/progress/data/study_room_progress_store.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/study_room_scene.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/study_room_unlock_panel.dart';
 
 import '../support/test_utils.dart';
 

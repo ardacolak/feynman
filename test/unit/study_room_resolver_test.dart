@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
-import 'package:ogrenme_ui_clone/screens/progress/study_room_progress_models.dart';
-import 'package:ogrenme_ui_clone/screens/progress/study_room_resolver.dart';
+import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/study_room_resolver.dart';
 
 void main() {
   group('StudyRoomResolver', () {

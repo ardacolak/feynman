@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/feynman/feynman_coach_service.dart';
-import 'package:ogrenme_ui_clone/feynman/feynman_models.dart';
-import 'package:ogrenme_ui_clone/feynman/live_feynman_coach_service.dart';
+import 'package:ogrenme_ui_clone/features/feynman/application/feynman_coach_service.dart';
+import 'package:ogrenme_ui_clone/features/feynman/domain/feynman_models.dart';
+import 'package:ogrenme_ui_clone/features/feynman/data/live_feynman_coach_service.dart';
 
 class _StubFallbackCoach implements FeynmanCoachService {
   const _StubFallbackCoach();

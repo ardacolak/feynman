@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_language.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_language.dart';
 
 void main() {
   group('Generation language normalization', () {
@@ -15,7 +15,8 @@ void main() {
       expect(normalizeGenerationLanguageCode('Deutsch'), 'de');
       expect(normalizeGenerationLanguageCode('Portuguese'), 'pt');
       expect(
-        normalizeGenerationLanguageCode('\u0420\u0443\u0441\u0441\u043a\u0438\u0439'),
+        normalizeGenerationLanguageCode(
+            '\u0420\u0443\u0441\u0441\u043a\u0438\u0439'),
         'ru',
       );
     });

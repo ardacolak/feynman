@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/create/generation_models.dart';
-import 'package:ogrenme_ui_clone/library/library_store.dart';
-import 'package:ogrenme_ui_clone/screens/library/mind_map_screen.dart';
-import 'package:ogrenme_ui_clone/screens/library/note_detail_screen.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/mind_map_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_detail_screen.dart';
 
 import '../support/test_utils.dart';
 

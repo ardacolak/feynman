@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ogrenme_ui_clone/screens/feynman/feynman_explore_screen.dart';
+import 'package:ogrenme_ui_clone/features/feynman/presentation/screens/feynman_explore_screen.dart';
 
 import '../support/test_utils.dart';
 
@@ -27,8 +27,7 @@ void main() {
       final rewriteInput = find.byKey(const Key('feynmanRewriteInput'));
       final rewriteSubmitButton =
           find.byKey(const Key('feynmanRewriteSubmitButton'));
-      final finalSummaryCard =
-          find.byKey(const Key('feynmanFinalSummaryCard'));
+      final finalSummaryCard = find.byKey(const Key('feynmanFinalSummaryCard'));
 
       await pumpRoute(tester, const FeynmanExploreScreen());
 
