@@ -1,6 +1,7 @@
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
-import 'package:ogrenme_ui_clone/features/ai/data/repositories/ai_repository_impl.dart';
+import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/repositories/ai_repository.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
@@ -56,13 +57,15 @@ class FlashcardService {
   FlashcardService({
     StudyRepository? repository,
     AiRepository? aiRepository,
+    AiOrchestrationService? orchestrator,
   })  : _repository = repository ?? StudyRepository.instance,
-        _aiRepository = aiRepository ?? AiRepositoryImpl.instance;
+        _orchestrator =
+            orchestrator ?? AiOrchestrationService(repository: aiRepository);
 
   static final FlashcardService instance = FlashcardService();
 
   final StudyRepository _repository;
-  final AiRepository _aiRepository;
+  final AiOrchestrationService _orchestrator;
 
   Future<List<StudyFlashcard>> loadOrCreateForNote(LibraryWork note) async {
     final existing = await _repository.loadFlashcardsForNote(note.id);
@@ -85,25 +88,21 @@ class FlashcardService {
   ) async {
     try {
       final context = NoteContext.fromLibraryWork(note);
-      final result = await _aiRepository.generateFlashcards(
-        text: context.toPromptContext(),
-        title: note.title,
+      final result = await _orchestrator.generateFlashcardsFromNote(
         context: context,
       );
-      final cards = result.flashcards
+      final cards = _dedupeAiCards(result.cards)
           .asMap()
           .entries
           .map(
             (entry) => StudyFlashcard(
               id: 'flashcard_${note.id}_${entry.key}',
               noteId: note.id,
-              prompt: entry.value.prompt,
-              answer: entry.value.answer,
-              hint: entry.value.hint,
+              prompt: entry.value.front,
+              answer: entry.value.back,
+              hint: entry.value.hint ?? '',
               sourceLabel: note.source,
-              sourceSnippet: entry.value.sourceSnippet.isEmpty
-                  ? entry.value.answer
-                  : entry.value.sourceSnippet,
+              sourceSnippet: entry.value.back,
               sortIndex: entry.key,
             ),
           )
@@ -225,6 +224,25 @@ class FlashcardService {
         sortIndex: 0,
       ),
     ];
+  }
+
+  List<FlashcardOutput> _dedupeAiCards(List<FlashcardOutput> input) {
+    final seen = <String>{};
+    final unique = <FlashcardOutput>[];
+    for (final card in input) {
+      final normalizedFront =
+          card.front.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+      final normalizedBack =
+          card.back.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+      final fingerprint = '$normalizedFront::$normalizedBack';
+      if (normalizedFront.isEmpty ||
+          normalizedBack.isEmpty ||
+          !seen.add(fingerprint)) {
+        continue;
+      }
+      unique.add(card);
+    }
+    return unique;
   }
 
   String _buildHint(String text) {

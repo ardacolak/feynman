@@ -48,6 +48,7 @@ class ExplainPrompts {
       case AiAction.suggestTitle:
       case AiAction.generateQuiz:
       case AiAction.generateFlashcards:
+      case AiAction.generateFeynmanExplanation:
       case AiAction.evaluateExplanation:
       case AiAction.coachFollowUp:
       case AiAction.generateReviewPlan:

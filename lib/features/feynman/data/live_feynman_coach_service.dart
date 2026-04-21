@@ -56,6 +56,10 @@ class FeynmanCoachResponse {
   final String? text;
 }
 
+@Deprecated(
+  'Use AiOrchestrationService for note-scoped Feynman outputs; this remains '
+  'only for the standalone Feynman practice flow.',
+)
 class LiveFeynmanCoachService implements FeynmanCoachService {
   LiveFeynmanCoachService({
     required bool enabled,
@@ -77,14 +81,8 @@ class LiveFeynmanCoachService implements FeynmanCoachService {
     FeynmanCoachService? fallbackCoach,
   }) {
     return LiveFeynmanCoachService(
-      enabled: const bool.fromEnvironment(
-        'FIREBASE_AI_ENABLED',
-        defaultValue: false,
-      ),
-      model: const String.fromEnvironment(
-        'FIREBASE_AI_MODEL',
-        defaultValue: AiDefaults.defaultModelName,
-      ),
+      enabled: AiDefaults.enabled,
+      model: AiDefaults.modelName,
       useVertexBackend: const String.fromEnvironment(
             'FIREBASE_AI_BACKEND',
             defaultValue: AiDefaults.defaultBackend,

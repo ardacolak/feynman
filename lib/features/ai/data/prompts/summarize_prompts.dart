@@ -45,6 +45,7 @@ class SummarizePrompts {
       case AiAction.generateQuiz:
       case AiAction.generateFlashcards:
       case AiAction.askAboutNote:
+      case AiAction.generateFeynmanExplanation:
       case AiAction.evaluateExplanation:
       case AiAction.coachFollowUp:
       case AiAction.generateReviewPlan:

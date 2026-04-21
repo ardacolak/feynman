@@ -12,6 +12,7 @@ class AiRequestModel {
       'input': request.input,
       'title': request.title,
       'question': request.question,
+      'responseLanguage': request.responseLanguage,
       'history': request.history,
       'metadata': request.metadata,
     };

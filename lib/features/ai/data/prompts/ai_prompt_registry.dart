@@ -50,6 +50,11 @@ class AiPromptRegistry {
           request: request,
           promptVersion: promptVersion,
         );
+      case AiAction.generateFeynmanExplanation:
+        return FeynmanPrompts.generateExplanation(
+          request: request,
+          promptVersion: promptVersion,
+        );
       case AiAction.evaluateExplanation:
         return FeynmanPrompts.evaluateExplanation(
           request: request,

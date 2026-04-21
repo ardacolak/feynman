@@ -1,8 +1,12 @@
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_result.dart';
 
 class QuizPayloadModel {
-  const QuizPayloadModel({required this.questions});
+  const QuizPayloadModel({
+    required this.title,
+    required this.questions,
+  });
 
+  final String title;
   final List<AiQuizQuestion> questions;
 
   factory QuizPayloadModel.fromJson(Map<String, dynamic> json) {
@@ -18,7 +22,10 @@ class QuizPayloadModel {
                 question.correctIndex < question.options.length)
             .toList(growable: false)
         : const <AiQuizQuestion>[];
-    return QuizPayloadModel(questions: questions);
+    return QuizPayloadModel(
+      title: json['title']?.toString().trim() ?? '',
+      questions: questions,
+    );
   }
 
   static AiQuizQuestion _questionFromJson(Map<String, dynamic> json) {
@@ -35,6 +42,7 @@ class QuizPayloadModel {
         ? rawIndex
         : int.tryParse(rawIndex?.toString() ?? '') ?? 0;
     return AiQuizQuestion(
+      type: json['type']?.toString().trim() ?? '',
       prompt: json['prompt']?.toString().trim() ?? '',
       options: options,
       correctIndex: correctIndex,

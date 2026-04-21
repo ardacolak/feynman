@@ -93,6 +93,14 @@ class _FakeAiRepository implements AiRepository {
     required String text,
     String? title,
     NoteContext? context,
+    String? responseLanguage,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AiResult> generateFeynmanExplanationFromNote({
+    required NoteContext context,
+    String? responseLanguage,
   }) =>
       throw UnimplementedError();
 
@@ -109,6 +117,7 @@ class _FakeAiRepository implements AiRepository {
     required String text,
     String? title,
     NoteContext? context,
+    String? responseLanguage,
   }) =>
       throw UnimplementedError();
 

@@ -35,6 +35,27 @@ class FeynmanPrompts {
     );
   }
 
+  static AiPromptTemplate generateExplanation({
+    required AiRequest request,
+    required String promptVersion,
+  }) {
+    final context = request.noteContext;
+    final lang = request.responseLanguage;
+    return AiPromptTemplate(
+      systemInstruction: _buildSystemInstruction(lang),
+      prompt: [
+        'Prompt version: $promptVersion',
+        if (context != null) context.toPromptContext() else request.input,
+        '',
+        'Explain this note with the Feynman technique for a learner.',
+        'Use only the note. Prefer simple words, concrete examples from the note, '
+            'and short checks for understanding.',
+        'Return JSON only, no markdown, no extra text.',
+      ].join('\n'),
+      responseJsonSchema: _explanationSchema,
+    );
+  }
+
   static AiPromptTemplate coachFollowUp({
     required AiRequest request,
     required String promptVersion,
@@ -112,7 +133,12 @@ class FeynmanPrompts {
             'action_label': <String, Object?>{'type': 'string'},
             'rewrite_hint': <String, Object?>{'type': 'string'},
           },
-          'required': <String>['title', 'detail', 'action_label', 'rewrite_hint'],
+          'required': <String>[
+            'title',
+            'detail',
+            'action_label',
+            'rewrite_hint'
+          ],
           'additionalProperties': false,
         },
       },
@@ -126,6 +152,47 @@ class FeynmanPrompts {
       'gaps',
       'coach_message',
       'next_step_hint',
+    ],
+    'additionalProperties': false,
+  };
+
+  static const Map<String, Object?> _explanationSchema = <String, Object?>{
+    'type': 'object',
+    'properties': <String, Object?>{
+      'simple_explanation': <String, Object?>{'type': 'string'},
+      'key_concepts': <String, Object?>{
+        'type': 'array',
+        'minItems': 2,
+        'maxItems': 8,
+        'items': <String, Object?>{'type': 'string'},
+      },
+      'misunderstandings': <String, Object?>{
+        'type': 'array',
+        'minItems': 1,
+        'maxItems': 6,
+        'items': <String, Object?>{'type': 'string'},
+      },
+      'knowledge_gaps': <String, Object?>{
+        'type': 'array',
+        'minItems': 1,
+        'maxItems': 6,
+        'items': <String, Object?>{'type': 'string'},
+      },
+      'check_questions': <String, Object?>{
+        'type': 'array',
+        'minItems': 2,
+        'maxItems': 5,
+        'items': <String, Object?>{'type': 'string'},
+      },
+      'next_step': <String, Object?>{'type': 'string'},
+    },
+    'required': <String>[
+      'simple_explanation',
+      'key_concepts',
+      'misunderstandings',
+      'knowledge_gaps',
+      'check_questions',
+      'next_step',
     ],
     'additionalProperties': false,
   };

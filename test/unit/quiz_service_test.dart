@@ -1,6 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/features/library/application/quiz_service.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
@@ -24,7 +28,10 @@ void main() {
       databaseFactory: databaseFactoryFfi,
     );
     repository = StudyRepository(database: database);
-    quizService = QuizService(repository: repository);
+    quizService = QuizService(
+      repository: repository,
+      orchestrator: _DisabledQuizOrchestrator(),
+    );
   });
 
   tearDown(() async {
@@ -60,8 +67,20 @@ void main() {
     final secondLoad = await quizService.loadOrCreateForNote(note);
 
     expect(firstLoad, isNotEmpty);
-    expect(firstLoad.length, greaterThanOrEqualTo(3));
+    expect(firstLoad.length, greaterThanOrEqualTo(5));
     expect(firstLoad.first.options, hasLength(4));
+    expect(
+      firstLoad.map((question) => question.prompt).toSet().length,
+      firstLoad.length,
+    );
+    expect(
+      firstLoad.where(
+        (question) => question.prompt
+            .toLowerCase()
+            .contains('which key point is included'),
+      ),
+      isEmpty,
+    );
     expect(
       secondLoad.map((question) => question.id).toList(),
       orderedEquals(firstLoad.map((question) => question.id).toList()),
@@ -77,4 +96,16 @@ void main() {
     expect(rows, hasLength(firstLoad.length));
     expect(rows.first['prompt'], contains('Cell Respiration'));
   });
+}
+
+class _DisabledQuizOrchestrator extends AiOrchestrationService {
+  _DisabledQuizOrchestrator();
+
+  @override
+  Future<QuizOutput> generateQuizFromNote({
+    required NoteContext context,
+    String? responseLanguage,
+  }) {
+    throw const AiDisabledFailure('AI is disabled for this test.');
+  }
 }

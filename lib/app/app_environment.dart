@@ -37,10 +37,7 @@ class AppEnvironment {
   static const String _adaptyPremiumAccessLevel = String.fromEnvironment(
     'ADAPTY_ACCESS_LEVEL_PREMIUM',
   );
-  static const bool _firebaseAiEnabled = bool.fromEnvironment(
-    'FIREBASE_AI_ENABLED',
-    defaultValue: false,
-  );
+  static final bool _firebaseAiEnabled = AiDefaults.enabled;
   static const String _firebaseAiModel = String.fromEnvironment(
     'FIREBASE_AI_MODEL',
     defaultValue: AiDefaults.modelName,

@@ -12,7 +12,7 @@ class GenerationService {
   GenerationService._({
     SourceIngestionRegistry? ingestionRegistry,
     GenerationGateway? localGateway,
-    AiRepositoryGenerationGateway? aiGateway,
+    GenerationGateway? aiGateway,
     BackendGenerationGateway? backendGateway,
     StudyRepository? repository,
   })  : _ingestionRegistry = ingestionRegistry ?? _defaultIngestionRegistry,
@@ -32,7 +32,7 @@ class GenerationService {
   factory GenerationService.test({
     SourceIngestionRegistry? ingestionRegistry,
     GenerationGateway? localGateway,
-    AiRepositoryGenerationGateway? aiGateway,
+    GenerationGateway? aiGateway,
     BackendGenerationGateway? backendGateway,
     StudyRepository? repository,
   }) {
@@ -59,7 +59,7 @@ class GenerationService {
 
   final SourceIngestionRegistry _ingestionRegistry;
   final GenerationGateway _localGateway;
-  final AiRepositoryGenerationGateway _aiGateway;
+  final GenerationGateway _aiGateway;
   final BackendGenerationGateway _backendGateway;
   final StudyRepository _repository;
 
@@ -145,8 +145,10 @@ class GenerationService {
     }
     // AiRepository gateway is the primary AI path.
     addGateway(_aiGateway);
-    // Remote backend is a secondary fallback when configured.
-    if (_backendGateway.isConfigured) {
+    // Remote backend only runs when explicitly preferred by the caller.
+    if (request.backendPreference ==
+            GenerationBackendPreference.remotePreferred &&
+        _backendGateway.isConfigured) {
       addGateway(_backendGateway);
     }
     if (AppEnvironment.allowLocalGenerationFallback) {

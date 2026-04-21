@@ -1,9 +1,11 @@
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_action.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
 
 // ── Structured sub-types ────────────────────────────────────────────────────
 
 class AiQuizQuestion {
   const AiQuizQuestion({
+    this.type = '',
     required this.prompt,
     required this.options,
     required this.correctIndex,
@@ -11,6 +13,7 @@ class AiQuizQuestion {
     required this.sourceSnippet,
   });
 
+  final String type;
   final String prompt;
   final List<String> options;
   final int correctIndex;
@@ -88,6 +91,7 @@ class AiResult {
     this.flashcards = const <AiFlashcard>[],
     this.keyPoints = const <String>[],
     this.evaluation,
+    this.feynmanOutput,
     this.promptTokenCount,
     this.outputTokenCount,
     this.totalTokenCount,
@@ -113,6 +117,9 @@ class AiResult {
   /// Populated for [AiAction.evaluateExplanation].
   final AiEvaluation? evaluation;
 
+  /// Populated for a generated Feynman-style explanation of a note.
+  final FeynmanOutput? feynmanOutput;
+
   final int? promptTokenCount;
   final int? outputTokenCount;
   final int? totalTokenCount;
@@ -127,6 +134,7 @@ class AiResult {
     List<AiFlashcard>? flashcards,
     List<String>? keyPoints,
     AiEvaluation? evaluation,
+    FeynmanOutput? feynmanOutput,
     int? promptTokenCount,
     int? outputTokenCount,
     int? totalTokenCount,
@@ -142,6 +150,7 @@ class AiResult {
       flashcards: flashcards ?? this.flashcards,
       keyPoints: keyPoints ?? this.keyPoints,
       evaluation: evaluation ?? this.evaluation,
+      feynmanOutput: feynmanOutput ?? this.feynmanOutput,
       promptTokenCount: promptTokenCount ?? this.promptTokenCount,
       outputTokenCount: outputTokenCount ?? this.outputTokenCount,
       totalTokenCount: totalTokenCount ?? this.totalTokenCount,

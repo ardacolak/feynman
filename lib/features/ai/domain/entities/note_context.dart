@@ -19,7 +19,8 @@ class NoteContext {
   final String noteBody;
   final String? transcript;
 
-  static const int _maxBodyLength = 2400;
+  static const int _maxBodyLength = 3600;
+  static const int _maxTranscriptLength = 2200;
 
   String toPromptContext() {
     final buffer = StringBuffer();
@@ -34,10 +35,26 @@ class NoteContext {
       }
     }
     buffer.writeln('FULL NOTE:');
-    final body =
-        noteBody.length > _maxBodyLength ? noteBody.substring(0, _maxBodyLength) : noteBody;
+    final body = _clipPreservingEdges(noteBody, _maxBodyLength);
     buffer.write(body);
+    final transcriptText = transcript?.trim() ?? '';
+    if (transcriptText.isNotEmpty && transcriptText != noteBody.trim()) {
+      buffer.writeln();
+      buffer.writeln();
+      buffer.writeln('SOURCE TRANSCRIPT EXCERPTS:');
+      buffer.write(_clipPreservingEdges(transcriptText, _maxTranscriptLength));
+    }
     return buffer.toString();
+  }
+
+  static String _clipPreservingEdges(String text, int maxLength) {
+    final trimmed = text.trim();
+    if (trimmed.length <= maxLength) return trimmed;
+    final headLength = (maxLength * 0.7).round();
+    final tailLength = maxLength - headLength;
+    final head = trimmed.substring(0, headLength).trimRight();
+    final tail = trimmed.substring(trimmed.length - tailLength).trimLeft();
+    return '$head\n\n[...]\n\n$tail';
   }
 
   factory NoteContext.fromLibraryWork(LibraryWork note) {

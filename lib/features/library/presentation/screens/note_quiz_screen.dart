@@ -42,6 +42,7 @@ class _NoteQuizScreenState extends State<NoteQuizScreen> {
     try {
       final questions = await (widget.quizService ?? QuizService.instance)
           .loadOrCreateForNote(widget.note);
+      _debugLogLoadedQuestions(questions);
       if (!mounted) return;
       setState(() {
         _questions = questions;
@@ -55,6 +56,25 @@ class _NoteQuizScreenState extends State<NoteQuizScreen> {
         _error = error.toString();
       });
     }
+  }
+
+  void _debugLogLoadedQuestions(List<StudyQuizQuestion> questions) {
+    assert(() {
+      final uniquePrompts = questions
+          .map((question) => question.prompt.trim().toLowerCase())
+          .toSet()
+          .length;
+      final summary = questions
+          .asMap()
+          .entries
+          .map((entry) => '[${entry.key}] ${entry.value.prompt}')
+          .join(' || ');
+      debugPrint(
+        '[quiz.ui] note=${widget.note.id} count=${questions.length} '
+        'unique=$uniquePrompts prompts=$summary',
+      );
+      return true;
+    }());
   }
 
   StudyQuizQuestion? get _activeQuestion =>

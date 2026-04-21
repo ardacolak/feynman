@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
 import 'package:ogrenme_ui_clone/features/auth/data/firebase_bootstrap.dart';
 
 class AuthService {
@@ -76,11 +77,7 @@ class AuthService {
   }
 
   Future<void> _ensureFirebaseAiGuestSession() async {
-    const firebaseAiEnabled = bool.fromEnvironment(
-      'FIREBASE_AI_ENABLED',
-      defaultValue: false,
-    );
-    if (!firebaseAiEnabled) return;
+    if (!AiDefaults.enabled) return;
 
     try {
       if (FirebaseAuth.instance.currentUser == null) {

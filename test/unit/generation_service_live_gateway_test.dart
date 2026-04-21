@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ogrenme_ui_clone/features/create/data/firebase_ai_generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/create/application/generation_service.dart';
@@ -49,6 +48,32 @@ class _StubTextIngestor implements SourceIngestor {
   }
 }
 
+class _FakeGenerationGateway implements GenerationGateway {
+  _FakeGenerationGateway({
+    this.payload,
+    this.failure,
+  });
+
+  final GatewayGenerationPayload? payload;
+  final GenerationFailureException? failure;
+  int calls = 0;
+
+  @override
+  Future<GatewayGenerationPayload> generate({
+    required GenerationRequest request,
+    required IngestedSource source,
+  }) async {
+    calls++;
+    final configuredFailure = failure;
+    if (configuredFailure != null) throw configuredFailure;
+    final configuredPayload = payload;
+    if (configuredPayload == null) {
+      throw const GenerationFailureException('Fake gateway has no payload.');
+    }
+    return configuredPayload;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -57,26 +82,27 @@ void main() {
       await prepareTestPrefs();
     });
 
-    test('auto mode prefers firebase over backend', () async {
+    test('auto mode prefers ai gateway over backend', () async {
       int remoteCalls = 0;
+      final aiGateway = _FakeGenerationGateway(
+        payload: const GatewayGenerationPayload(
+          title: 'AI Title',
+          summary: 'AI summary',
+          keyPoints: <String>['Point A', 'Point B', 'Point C'],
+          transcript: 'Cells convert glucose into energy.',
+          metadata: <String, String>{
+            'Pipeline': 'ai_repository_generation',
+          },
+          noteBody: 'AI note body',
+        ),
+      );
       final service = GenerationService.test(
         ingestionRegistry: const SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             _StubTextIngestor(),
           ],
         ),
-        firebaseAiGateway: FirebaseAiGenerationGateway(
-          enabled: true,
-          model: 'gemini-2.5-flash-lite',
-          useVertexBackend: false,
-          location: 'us-central1',
-          requestRunner: (_) async {
-            return const FirebaseAiGatewayResponse(
-              text:
-                  '{"title":"Firebase Title","summary":"Firebase summary","keyPoints":["Point A","Point B","Point C"]}',
-            );
-          },
-        ),
+        aiGateway: aiGateway,
         backendGateway: BackendGenerationGateway(
           endpoint: 'https://example.com/generate',
           client: MockClient((request) async {
@@ -107,32 +133,31 @@ void main() {
         ),
       );
 
-      expect(result.title, 'Firebase Title');
-      expect(result.sourceMetadata['Pipeline'], 'firebase_ai_logic');
+      expect(result.title, 'AI Title');
+      expect(result.sourceMetadata['Pipeline'], 'ai_repository_generation');
       expect(remoteCalls, 0);
+      expect(aiGateway.calls, 1);
     });
 
-    test('remotePreferred uses backend before firebase', () async {
-      int firebaseCalls = 0;
+    test('remotePreferred uses backend before ai gateway', () async {
+      final aiGateway = _FakeGenerationGateway(
+        payload: const GatewayGenerationPayload(
+          title: 'AI Title',
+          summary: 'AI summary',
+          keyPoints: <String>['Point A'],
+          transcript: 'AI transcript',
+          metadata: <String, String>{
+            'Pipeline': 'ai_repository_generation',
+          },
+        ),
+      );
       final service = GenerationService.test(
         ingestionRegistry: const SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             _StubTextIngestor(),
           ],
         ),
-        firebaseAiGateway: FirebaseAiGenerationGateway(
-          enabled: true,
-          model: 'gemini-2.5-flash-lite',
-          useVertexBackend: false,
-          location: 'us-central1',
-          requestRunner: (_) async {
-            firebaseCalls++;
-            return const FirebaseAiGatewayResponse(
-              text:
-                  '{"title":"Firebase Title","summary":"Firebase summary","keyPoints":["Point A","Point B","Point C"]}',
-            );
-          },
-        ),
+        aiGateway: aiGateway,
         backendGateway: BackendGenerationGateway(
           endpoint: 'https://example.com/generate',
           client: MockClient((request) async {
@@ -168,25 +193,25 @@ void main() {
 
       expect(result.title, 'Remote Title');
       expect(result.sourceMetadata['Provider'], 'remote_test');
-      expect(firebaseCalls, 0);
+      expect(aiGateway.calls, 0);
     });
 
-    test('configured live gateway failures are surfaced instead of hidden',
-        () async {
+    test('gateway failures are surfaced when all candidates fail', () async {
       final service = GenerationService.test(
         ingestionRegistry: const SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             _StubTextIngestor(),
           ],
         ),
-        firebaseAiGateway: FirebaseAiGenerationGateway(
-          enabled: true,
-          model: 'gemini-2.5-flash-lite',
-          useVertexBackend: false,
-          location: 'us-central1',
-          requestRunner: (_) async {
-            return const FirebaseAiGatewayResponse(text: null);
-          },
+        aiGateway: _FakeGenerationGateway(
+          failure: const GenerationFailureException(
+            'AI returned an empty response.',
+          ),
+        ),
+        localGateway: _FakeGenerationGateway(
+          failure: const GenerationFailureException(
+            'AI returned an empty response.',
+          ),
         ),
         repository: StudyRepository.instance,
       );

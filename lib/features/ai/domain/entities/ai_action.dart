@@ -8,6 +8,7 @@ enum AiAction {
   generateQuiz,
   generateFlashcards,
   askAboutNote,
+  generateFeynmanExplanation,
   // ── Premium — Feynman coach (note-scoped) ──
   evaluateExplanation,
   coachFollowUp,
@@ -33,6 +34,8 @@ extension AiActionX on AiAction {
         return 'generate_flashcards';
       case AiAction.askAboutNote:
         return 'ask_about_note';
+      case AiAction.generateFeynmanExplanation:
+        return 'generate_feynman_explanation';
       case AiAction.evaluateExplanation:
         return 'evaluate_explanation';
       case AiAction.coachFollowUp:
@@ -60,6 +63,8 @@ extension AiActionX on AiAction {
         return 'Generate flashcards';
       case AiAction.askAboutNote:
         return 'Ask AI';
+      case AiAction.generateFeynmanExplanation:
+        return 'Explain with Feynman';
       case AiAction.evaluateExplanation:
         return 'Evaluate';
       case AiAction.coachFollowUp:

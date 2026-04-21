@@ -22,6 +22,8 @@ class AiCacheDatasource {
     required String input,
     String? title,
     String? question,
+    String? responseLanguage,
+    Map<String, String> metadata = const <String, String>{},
   }) {
     final payload = jsonEncode(<String, Object?>{
       'action': action.cacheKey,
@@ -30,6 +32,8 @@ class AiCacheDatasource {
       'input': input,
       'title': title,
       'question': question,
+      'responseLanguage': responseLanguage,
+      'metadata': Map<String, String>.from(metadata),
     });
     return sha256.convert(utf8.encode(payload)).toString();
   }

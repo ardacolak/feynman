@@ -8,10 +8,7 @@ class AiDefaults {
   static const String defaultModelName = 'gemini-2.5-flash-lite';
   static const String defaultPromptVersion = 'v1';
 
-  static const bool enabled = bool.fromEnvironment(
-    'FIREBASE_AI_ENABLED',
-    defaultValue: false,
-  );
+  static final bool enabled = _resolveEnabled();
   static const String backend = String.fromEnvironment(
     'FIREBASE_AI_BACKEND',
     defaultValue: defaultBackend,
@@ -58,7 +55,7 @@ class AiDefaults {
   static const double temperature = 0.25;
 
   static AiConfig config() {
-    return const AiConfig(
+    return AiConfig(
       enabled: enabled,
       backend: backend,
       location: location,
@@ -77,6 +74,16 @@ class AiDefaults {
       noteChatEnabled: true,
       debugStatusVisible: kDebugMode,
     );
+  }
+
+  static bool _resolveEnabled() {
+    if (bool.hasEnvironment('FIREBASE_AI_ENABLED')) {
+      return const bool.fromEnvironment(
+        'FIREBASE_AI_ENABLED',
+        defaultValue: false,
+      );
+    }
+    return !kReleaseMode;
   }
 }
 

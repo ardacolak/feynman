@@ -108,6 +108,9 @@ class _CreateSheetState extends State<_CreateSheet>
         icon: Icons.graphic_eq_rounded,
         destination: const UploadAudioScreen(),
         premiumOnly: true,
+        enabled: false,
+        disabledMessage:
+            'Upload Audio is coming soon while offline transcription is being completed.',
       ),
       _CreateOption(
         key: const Key('optionCapture'),
@@ -525,6 +528,15 @@ class _CreateCardState extends State<_CreateCard> {
                 onTapCancel: () => setState(() => _pressed = false),
                 onTap: () {
                   setState(() => _pressed = false);
+                  if (!option.enabled) {
+                    final message = option.disabledMessage?.trim();
+                    if (message != null && message.isNotEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(message)),
+                      );
+                    }
+                    return;
+                  }
                   widget.onTap();
                 },
                 child: Stack(
@@ -569,6 +581,8 @@ class _CreateCardState extends State<_CreateCard> {
                               const Spacer(),
                               if (widget.showPremiumBadge)
                                 _PremiumBadge(color: option.accent)
+                              else if (!option.enabled)
+                                _SoonBadge(color: option.accent)
                               else
                                 _ArrowBubble(color: option.accent),
                             ],
@@ -676,6 +690,36 @@ class _ArrowBubble extends StatelessWidget {
   }
 }
 
+class _SoonBadge extends StatelessWidget {
+  final Color color;
+  const _SoonBadge({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 70),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.16)),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          'Soon',
+          style: TextStyle(
+            color: color,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CreateOption {
   final Key key;
   final GenerationInputType inputType;
@@ -686,6 +730,8 @@ class _CreateOption {
   final IconData icon;
   final Widget destination;
   final bool premiumOnly;
+  final bool enabled;
+  final String? disabledMessage;
   const _CreateOption({
     required this.key,
     required this.inputType,
@@ -696,5 +742,7 @@ class _CreateOption {
     required this.icon,
     required this.destination,
     this.premiumOnly = false,
+    this.enabled = true,
+    this.disabledMessage,
   });
 }

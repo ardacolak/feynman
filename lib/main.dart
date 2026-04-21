@@ -2,6 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
+import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
+import 'package:ogrenme_ui_clone/app/debug/firebase_ai_debug_probe.dart';
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/app/security/app_check/app_check_initializer.dart';
 import 'package:ogrenme_ui_clone/features/auth/data/firebase_bootstrap.dart';
@@ -32,6 +34,7 @@ Future<void> main() async {
   }
   await AppCheckInitializer.activateIfConfigured();
   await _ensureFirebaseAiGuestSession();
+  await FirebaseAiDebugProbe.runAfterBootstrap();
   await SubscriptionService.instance.ensureInitialized();
   runApp(const CloneApp());
 }
@@ -55,11 +58,7 @@ void _reportReleaseReadinessIssues() {
 }
 
 Future<void> _ensureFirebaseAiGuestSession() async {
-  const firebaseAiEnabled = bool.fromEnvironment(
-    'FIREBASE_AI_ENABLED',
-    defaultValue: false,
-  );
-  if (!firebaseAiEnabled || !FirebaseBootstrap.initialized) return;
+  if (!AiDefaults.enabled || !FirebaseBootstrap.initialized) return;
 
   try {
     if (FirebaseAuth.instance.currentUser == null) {

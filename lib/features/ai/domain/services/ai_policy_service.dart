@@ -70,7 +70,9 @@ class AiPolicyService {
 
     final remaining = premium
         ? config.dailyFreeLimit
-        : (config.dailyFreeLimit - quota.requestsToday).clamp(0, 999999).toInt();
+        : (config.dailyFreeLimit - quota.requestsToday)
+            .clamp(0, 999999)
+            .toInt();
     return AiQuotaDecision.allowed(
       remainingToday: remaining,
       shouldUseProtectedPath: _shouldUseProtectedPath(config),
@@ -95,6 +97,7 @@ class AiPolicyService {
         return config.flashcardsEnabled;
       case AiAction.explainText:
       case AiAction.askAboutNote:
+      case AiAction.generateFeynmanExplanation:
       case AiAction.evaluateExplanation:
       case AiAction.coachFollowUp:
         return config.noteChatEnabled;
@@ -113,6 +116,7 @@ class AiPolicyService {
       case AiAction.generateQuiz:
       case AiAction.generateFlashcards:
       case AiAction.askAboutNote:
+      case AiAction.generateFeynmanExplanation:
       case AiAction.evaluateExplanation:
       case AiAction.coachFollowUp:
       case AiAction.generateReviewPlan:

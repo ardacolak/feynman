@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:ogrenme_ui_clone/features/ai/data/gateways/ai_gateway.dart';
@@ -96,21 +97,33 @@ class AiModelFactory {
   }) {
     final app = Firebase.app();
     final auth = FirebaseAuth.instanceFor(app: app);
+    final appCheck = _appCheckIfEnabled(app);
     final normalizedBackend = backend.trim().toLowerCase();
     final sdk = normalizedBackend == 'vertex'
         ? FirebaseAI.vertexAI(
             app: app,
+            appCheck: appCheck,
             auth: auth,
             location: location.trim().isEmpty ? 'us-central1' : location.trim(),
           )
         : FirebaseAI.googleAI(
             app: app,
+            appCheck: appCheck,
             auth: auth,
           );
     return sdk.generativeModel(
       model: modelName.trim(),
       systemInstruction: Content.system(systemInstruction),
     );
+  }
+
+  static FirebaseAppCheck? _appCheckIfEnabled(FirebaseApp app) {
+    const enabled = bool.fromEnvironment(
+      'FIREBASE_APP_CHECK_ENABLED',
+      defaultValue: false,
+    );
+    if (!enabled) return null;
+    return FirebaseAppCheck.instanceFor(app: app);
   }
 }
 

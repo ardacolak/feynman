@@ -9,10 +9,10 @@ class FlashcardPrompts {
     required String promptVersion,
   }) {
     return AiPromptTemplate(
-      systemInstruction: 'You create concise grounded flashcards from notes.',
+      systemInstruction: _systemInstruction(request.responseLanguage),
       prompt: [
         'Prompt version: $promptVersion',
-        'Create 4 to 6 flashcards from this note.',
+        'Create a titled set of 4 to 6 flashcards from this note.',
         'Use only the note. Keep prompts and answers useful for active recall.',
         if ((request.title ?? '').trim().isNotEmpty)
           'Title: ${request.title!.trim()}',
@@ -24,32 +24,42 @@ class FlashcardPrompts {
     );
   }
 
+  static String _systemInstruction(String? lang) {
+    final parts = <String>[
+      'You create concise grounded flashcards from notes.',
+      'Return JSON only, no markdown, no extra text.',
+    ];
+    if (lang != null && lang.trim().isNotEmpty) {
+      parts.add('Always respond in the language with BCP-47 code: $lang');
+    }
+    return parts.join('\n');
+  }
+
   static const Map<String, Object?> _schema = <String, Object?>{
     'type': 'object',
     'properties': <String, Object?>{
-      'flashcards': <String, Object?>{
+      'title': <String, Object?>{'type': 'string'},
+      'cards': <String, Object?>{
         'type': 'array',
         'minItems': 4,
         'maxItems': 6,
         'items': <String, Object?>{
           'type': 'object',
           'properties': <String, Object?>{
-            'prompt': <String, Object?>{'type': 'string'},
-            'answer': <String, Object?>{'type': 'string'},
+            'front': <String, Object?>{'type': 'string'},
+            'back': <String, Object?>{'type': 'string'},
             'hint': <String, Object?>{'type': 'string'},
-            'sourceSnippet': <String, Object?>{'type': 'string'},
           },
           'required': <String>[
-            'prompt',
-            'answer',
+            'front',
+            'back',
             'hint',
-            'sourceSnippet',
           ],
           'additionalProperties': false,
         },
       },
     },
-    'required': <String>['flashcards'],
+    'required': <String>['title', 'cards'],
     'additionalProperties': false,
   };
 }

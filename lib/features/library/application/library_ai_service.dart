@@ -86,6 +86,11 @@ typedef LibraryAiRequestRunner = Future<LibraryAiResponse> Function(
   LibraryAiRequest request,
 );
 
+@Deprecated(
+  'Note-scoped learning generation should use AiOrchestrationService. This '
+  'service remains for legacy Ask AI and translation screens until those are '
+  'migrated.',
+)
 class LibraryAiService {
   LibraryAiService({
     required bool enabled,
@@ -104,14 +109,8 @@ class LibraryAiService {
     LibraryAiRequestRunner? requestRunner,
   }) {
     return LibraryAiService(
-      enabled: const bool.fromEnvironment(
-        'FIREBASE_AI_ENABLED',
-        defaultValue: false,
-      ),
-      model: const String.fromEnvironment(
-        'FIREBASE_AI_MODEL',
-        defaultValue: AiDefaults.modelName,
-      ),
+      enabled: AiDefaults.enabled,
+      model: AiDefaults.modelName,
       useVertexBackend: const String.fromEnvironment(
             'FIREBASE_AI_BACKEND',
             defaultValue: 'google',

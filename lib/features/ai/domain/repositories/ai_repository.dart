@@ -36,12 +36,14 @@ abstract class AiRepository {
     required String text,
     String? title,
     NoteContext? context,
+    String? responseLanguage,
   });
 
   Future<AiResult> generateFlashcards({
     required String text,
     String? title,
     NoteContext? context,
+    String? responseLanguage,
   });
 
   Future<AiResult> askAboutNote({
@@ -49,6 +51,11 @@ abstract class AiRepository {
     required String question,
     List<String> history,
     NoteContext? context,
+  });
+
+  Future<AiResult> generateFeynmanExplanationFromNote({
+    required NoteContext context,
+    String? responseLanguage,
   });
 
   // ── Premium — Feynman coach (always note-scoped) ────────────────────────

@@ -49,6 +49,10 @@ class FirebaseAiGatewayResponse {
   final int? totalTokenCount;
 }
 
+@Deprecated(
+  'Use AiRepositoryGenerationGateway with AiOrchestrationService so create '
+  'requests share AI policy, cache, telemetry, and prompt budgeting.',
+)
 class FirebaseAiGenerationGateway implements GenerationGateway {
   FirebaseAiGenerationGateway({
     required bool enabled,
@@ -65,14 +69,8 @@ class FirebaseAiGenerationGateway implements GenerationGateway {
 
   factory FirebaseAiGenerationGateway.fromEnvironment() {
     return FirebaseAiGenerationGateway(
-      enabled: const bool.fromEnvironment(
-        'FIREBASE_AI_ENABLED',
-        defaultValue: false,
-      ),
-      model: const String.fromEnvironment(
-        'FIREBASE_AI_MODEL',
-        defaultValue: AiDefaults.modelName,
-      ),
+      enabled: AiDefaults.enabled,
+      model: AiDefaults.modelName,
       useVertexBackend: const String.fromEnvironment(
             'FIREBASE_AI_BACKEND',
             defaultValue: 'google',
