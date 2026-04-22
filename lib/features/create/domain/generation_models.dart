@@ -53,18 +53,46 @@ class SourceChunk {
   final String id;
   final String label;
   final String text;
+  final int? pageStart;
+  final int? pageEnd;
+  final String kind;
+  final String summary;
+  final List<String> concepts;
+  final List<String> relations;
 
   const SourceChunk({
     required this.id,
     required this.label,
     required this.text,
+    this.pageStart,
+    this.pageEnd,
+    this.kind = 'semantic',
+    this.summary = '',
+    this.concepts = const <String>[],
+    this.relations = const <String>[],
   });
 
-  Map<String, String> toJson() {
-    return <String, String>{
+  String get pageLabel {
+    final start = pageStart;
+    final end = pageEnd;
+    if (start == null && end == null) return '';
+    if (start != null && end != null && start != end) {
+      return 'p. $start-$end';
+    }
+    return 'p. ${start ?? end}';
+  }
+
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
       'id': id,
       'label': label,
       'text': text,
+      'pageStart': pageStart,
+      'pageEnd': pageEnd,
+      'kind': kind,
+      'summary': summary,
+      'concepts': concepts,
+      'relations': relations,
     };
   }
 
@@ -73,7 +101,27 @@ class SourceChunk {
       id: json['id']?.toString() ?? 'chunk_missing',
       label: json['label']?.toString() ?? 'Chunk',
       text: json['text']?.toString() ?? '',
+      pageStart: _intFromJson(json['pageStart'] ?? json['page_start']),
+      pageEnd: _intFromJson(json['pageEnd'] ?? json['page_end']),
+      kind: json['kind']?.toString() ?? 'semantic',
+      summary: json['summary']?.toString() ?? '',
+      concepts: _stringListFromJson(json['concepts']),
+      relations: _stringListFromJson(json['relations']),
     );
+  }
+
+  static int? _intFromJson(Object? raw) {
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '');
+  }
+
+  static List<String> _stringListFromJson(Object? raw) {
+    if (raw is! List) return const <String>[];
+    return raw
+        .map((item) => item.toString().trim())
+        .where((item) => item.isNotEmpty)
+        .toList(growable: false);
   }
 }
 

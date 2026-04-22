@@ -101,6 +101,7 @@ flutter:
     - assets/branding/bottom_left_bear_variant (1).png
     - assets/branding/back_to_school_bear_school_supplies_optimized.png
     - assets/branding/create_notes_study_scene.png
+    - "assets/branding/Sevimli ay\u0131 kitap okuyor.png"
     - assets/branding/progress_room/
 
   # To add assets to your application, add an assets section, like this:

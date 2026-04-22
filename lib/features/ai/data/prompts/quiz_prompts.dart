@@ -6,17 +6,18 @@ class QuizPrompts {
 
   static const String cacheProfile = 'diverse_v2';
   static const String retryMetadataKey = 'quiz_retry_issues';
+  static const String qualityFeedbackKey = 'quality_feedback';
   static const List<String> requiredQuestionTypes = <String>[
     'definition',
     'cause_effect',
-    'true_false',
-    'factual_multiple_choice',
     'scenario',
+    'application',
+    'comparison',
   ];
   static const List<String> supportedQuestionTypes = <String>[
     ...requiredQuestionTypes,
-    'comparison',
-    'application',
+    'true_false',
+    'factual_multiple_choice',
     'misconception_check',
   ];
   static const List<String> bannedOpenings = <String>[
@@ -31,11 +32,17 @@ class QuizPrompts {
     required String promptVersion,
   }) {
     final retryIssues = request.metadata[retryMetadataKey]?.trim();
+    final qualityFeedback = request.metadata[qualityFeedbackKey]?.trim();
     return AiPromptTemplate(
       systemInstruction: _systemInstruction(request.responseLanguage),
       prompt: [
         'Prompt version: $promptVersion',
         'Generate a titled quiz with 5 to 8 questions grounded only in the note.',
+        'When RETRIEVED SOURCE CHUNKS are present, use them as the primary evidence and treat the note summary/body as secondary scaffolding.',
+        'When RETRIEVED SOURCE CHUNKS are present, draw questions from at least 3 different chunk ids and different sections/page ranges whenever possible.',
+        'Do not let one page account for more than half of the questions when multiple pages are available.',
+        'Use chunk mini summaries, concepts, relations, and excerpts to guarantee coverage across the long document.',
+        'Ignore numeric titles, filenames, and metadata-like labels if they appear.',
         'Each question must use a different question type.',
         'Use these distinct types without repeating any type:',
         ...requiredQuestionTypes.map((type) => '- $type'),
@@ -53,14 +60,22 @@ class QuizPrompts {
         '- Each question must have exactly 4 options and exactly 1 correct answer.',
         '- Explanations should be one concise sentence.',
         '- sourceSnippet must quote or closely paraphrase the exact supporting idea from the note.',
+        '- sourceSnippet must include the chunk id when available.',
+        '- If the note is academic or PDF-based, cover as many of these axes as the note supports: concept, objective, approach, architecture/component, technology/tool, result/evaluation, scenario.',
         if (retryIssues != null && retryIssues.isNotEmpty) ...[
           '',
           'Retry feedback from validator:',
           retryIssues,
           'Regenerate the full quiz from scratch. Do not reuse the previous structures.',
         ],
+        if (qualityFeedback != null && qualityFeedback.isNotEmpty) ...[
+          '',
+          'Additional quality feedback:',
+          qualityFeedback,
+          'Fix those issues before returning the new quiz.',
+        ],
         if ((request.title ?? '').trim().isNotEmpty)
-          'Title: ${request.title!.trim()}',
+          'Topic label: ${request.title!.trim()}',
         '',
         'Note',
         request.input,
@@ -72,8 +87,10 @@ class QuizPrompts {
   static String _systemInstruction(String? lang) {
     final parts = <String>[
       'You create grounded, varied multiple-choice study questions from notes.',
-      'Return JSON only, no markdown, no extra text.',
+      'Base questions on the note content, not on filenames or metadata.',
+      'Return JSON only with no markdown and no extra text.',
       'Every quiz must include diverse question types and varied sentence structures.',
+      'Semantic duplication is not allowed even when wording changes.',
     ];
     if (lang != null && lang.trim().isNotEmpty) {
       parts.add('Always respond in the language with BCP-47 code: $lang');

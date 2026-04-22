@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -Command \"& 'C:\\\\src\\\\flutter\\\\bin\\\\flutter.bat' run -d emulator-5554 --no-dds\")",
+      "Bash(powershell.exe -Command \"& 'C:\\\\src\\\\flutter\\\\bin\\\\flutter.bat' --version; echo '---'; & 'C:\\\\Users\\\\cahit\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe' -s emulator-5554 shell pidof com.example.faymen_ai_v2 2>&1 || & 'C:\\\\Users\\\\cahit\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe' -s emulator-5554 shell 'pm list packages | grep faymen' 2>&1\")",
+      "Bash(xargs grep *)",
+      "Bash(powershell.exe -Command \"& 'C:\\\\src\\\\flutter\\\\bin\\\\flutter.bat' analyze lib/features/library/presentation/screens/quiz_practice_screen.dart lib/features/home/presentation/widgets/home_screen/home_promo_list.dart lib/features/home/presentation/screens/home_screen.dart 2>&1\")",
+      "Bash(flutter run *)"
+    ]
+  }
+}

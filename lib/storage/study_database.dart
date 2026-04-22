@@ -49,7 +49,7 @@ class StudyDatabase {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 6,
+        version: 7,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
         },
@@ -71,6 +71,9 @@ class StudyDatabase {
           }
           if (oldVersion < 6) {
             await _migrateToV6(database);
+          }
+          if (oldVersion < 7) {
+            await _migrateToV7(database);
           }
         },
       ),
@@ -108,6 +111,12 @@ class StudyDatabase {
         sort_index INTEGER NOT NULL,
         label TEXT NOT NULL,
         text TEXT NOT NULL,
+        page_start INTEGER,
+        page_end INTEGER,
+        kind TEXT NOT NULL DEFAULT 'semantic',
+        summary TEXT NOT NULL DEFAULT '',
+        concepts_json TEXT NOT NULL DEFAULT '[]',
+        relations_json TEXT NOT NULL DEFAULT '[]',
         PRIMARY KEY (artifact_id, id),
         FOREIGN KEY (artifact_id) REFERENCES source_artifacts(id) ON DELETE CASCADE
       )
@@ -211,6 +220,27 @@ class StudyDatabase {
 
   Future<void> _migrateToV6(Database database) async {
     await _createStudyEventSchema(database);
+  }
+
+  Future<void> _migrateToV7(Database database) async {
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN page_start INTEGER",
+    );
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN page_end INTEGER",
+    );
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN kind TEXT NOT NULL DEFAULT 'semantic'",
+    );
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN summary TEXT NOT NULL DEFAULT ''",
+    );
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN concepts_json TEXT NOT NULL DEFAULT '[]'",
+    );
+    await database.execute(
+      "ALTER TABLE source_chunks ADD COLUMN relations_json TEXT NOT NULL DEFAULT '[]'",
+    );
   }
 
   Future<void> _createFlashcardSchema(Database database) async {

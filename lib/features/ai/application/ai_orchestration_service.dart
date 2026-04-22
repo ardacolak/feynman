@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:ogrenme_ui_clone/app/text/study_content_heuristics.dart';
 import 'package:ogrenme_ui_clone/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
@@ -24,17 +26,20 @@ class AiOrchestrationService {
     String? sourceLabel,
     String? outputLanguage,
     List<String> sourceChunks = const <String>[],
+    String? sourceKind,
   }) async {
     final preparedSourceText = await _prepareSourceForNote(
       sourceText: sourceText,
       sourceChunks: sourceChunks,
+      sourceKind: sourceKind,
     );
     final result = await _repository.generateNoteFromSource(
       sourceText: preparedSourceText,
       sourceLabel: sourceLabel,
+      sourceKind: sourceKind,
       outputLanguage: outputLanguage,
     );
-    return NoteOutput(
+    final output = NoteOutput(
       title: result.title?.trim().isNotEmpty == true
           ? result.title!.trim()
           : 'Generated note',
@@ -42,28 +47,38 @@ class AiOrchestrationService {
       keyPoints: result.keyPoints,
       noteBody: result.text.trim(),
     );
+    if (kDebugMode) {
+      debugPrint('[ai.note] final_title=${output.title}');
+      debugPrint(
+        '[ai.note] final_summary=${StudyContentHeuristics.openingExcerpt(output.summary, maxChars: 900)}',
+      );
+    }
+    return output;
   }
 
   Future<FlashcardSetOutput> generateFlashcardsFromNote({
     required NoteContext context,
     String? responseLanguage,
   }) async {
+    _debugNoteContext(kind: 'flashcards', context: context);
     final result = await _repository.generateFlashcards(
       text: context.toPromptContext(),
-      title: context.title,
+      title: context.effectiveTitle,
       context: context,
       responseLanguage: responseLanguage,
     );
     return FlashcardSetOutput(
       title: result.title?.trim().isNotEmpty == true
           ? result.title!.trim()
-          : context.title,
+          : context.effectiveTitle,
       cards: result.flashcards
           .map(
             (card) => FlashcardOutput(
               front: card.prompt,
               back: card.answer,
               hint: card.hint.trim().isEmpty ? null : card.hint,
+              sourceSnippet:
+                  card.sourceSnippet.trim().isEmpty ? null : card.sourceSnippet,
             ),
           )
           .toList(growable: false),
@@ -74,16 +89,17 @@ class AiOrchestrationService {
     required NoteContext context,
     String? responseLanguage,
   }) async {
+    _debugNoteContext(kind: 'quiz', context: context);
     final result = await _repository.generateQuiz(
       text: context.toPromptContext(),
-      title: context.title,
+      title: context.effectiveTitle,
       context: context,
       responseLanguage: responseLanguage,
     );
     return QuizOutput(
       title: result.title?.trim().isNotEmpty == true
           ? result.title!.trim()
-          : context.title,
+          : context.effectiveTitle,
       questions: result.quizQuestions
           .map(
             (question) => QuizQuestionOutput(
@@ -91,6 +107,9 @@ class AiOrchestrationService {
               options: question.options,
               correctIndex: question.correctIndex,
               explanation: question.explanation,
+              sourceSnippet: question.sourceSnippet.trim().isEmpty
+                  ? null
+                  : question.sourceSnippet,
             ),
           )
           .toList(growable: false),
@@ -101,25 +120,33 @@ class AiOrchestrationService {
     required NoteContext context,
     String? responseLanguage,
   }) async {
+    _debugNoteContext(kind: 'feynman', context: context);
     final result = await _repository.generateFeynmanExplanationFromNote(
       context: context,
       responseLanguage: responseLanguage,
     );
     final structured = result.feynmanOutput;
-    if (structured != null) return structured;
-    return FeynmanOutput(
-      simpleExplanation: result.text,
-      keyConcepts: const <String>[],
-      misunderstandings: const <String>[],
-      knowledgeGaps: const <String>[],
-      checkQuestions: const <String>[],
-      nextStep: '',
-    );
+    final output = structured ??
+        FeynmanOutput(
+          simpleExplanation: result.text,
+          keyConcepts: const <String>[],
+          misunderstandings: const <String>[],
+          knowledgeGaps: const <String>[],
+          checkQuestions: const <String>[],
+          nextStep: '',
+        );
+    if (kDebugMode) {
+      debugPrint(
+        '[ai.feynman] simple_explanation=${StudyContentHeuristics.openingExcerpt(output.simpleExplanation, maxChars: 1200)}',
+      );
+    }
+    return output;
   }
 
   Future<String> _prepareSourceForNote({
     required String sourceText,
     required List<String> sourceChunks,
+    String? sourceKind,
   }) async {
     final cleanedSource = sourceText.trim();
     final providedChunks = sourceChunks
@@ -135,7 +162,13 @@ class AiOrchestrationService {
     );
 
     if (totalChunkChars < _chunkSummaryThreshold) {
-      return _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+      final prepared =
+          _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+      _debugPreparedSource(
+        sourceKind: sourceKind,
+        preparedSourceText: prepared,
+      );
+      return prepared;
     }
 
     try {
@@ -158,9 +191,15 @@ class AiOrchestrationService {
         }
       }
       if (summaries.isEmpty) {
-        return _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+        final prepared =
+            _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+        _debugPreparedSource(
+          sourceKind: sourceKind,
+          preparedSourceText: prepared,
+        );
+        return prepared;
       }
-      return [
+      final prepared = [
         'Adaptive source synthesis input.',
         'Use the chunk summaries as the primary coverage map. Use excerpts only as grounding.',
         '',
@@ -170,9 +209,52 @@ class AiOrchestrationService {
         'Representative source excerpts:',
         _clipPreservingEdges(cleanedSource, _synthesisExcerptLimit),
       ].join('\n');
+      _debugPreparedSource(
+        sourceKind: sourceKind,
+        preparedSourceText: prepared,
+      );
+      return prepared;
     } on AiFailure {
-      return _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+      final prepared =
+          _clipPreservingEdges(cleanedSource, _singleCallSourceLimit);
+      _debugPreparedSource(
+        sourceKind: sourceKind,
+        preparedSourceText: prepared,
+      );
+      return prepared;
     }
+  }
+
+  void _debugPreparedSource({
+    required String? sourceKind,
+    required String preparedSourceText,
+  }) {
+    if (!kDebugMode || sourceKind != 'pdf') return;
+    debugPrint(
+      '[ai.pdf] final_ai_context=${StudyContentHeuristics.openingExcerpt(preparedSourceText, maxChars: 2400)}',
+    );
+  }
+
+  void _debugNoteContext({
+    required String kind,
+    required NoteContext context,
+  }) {
+    if (!kDebugMode) return;
+    debugPrint('[ai.$kind] title=${context.effectiveTitle}');
+    debugPrint(
+      '[ai.$kind] concept_summary=${StudyContentHeuristics.openingExcerpt(context.conceptSummary, maxChars: 900)}',
+    );
+    if (context.sourceChunks.isNotEmpty) {
+      debugPrint(
+        '[ai.$kind] retrieved_chunks=${context.sourceChunks.map((chunk) => '${chunk.id}:${chunk.label}').join(' || ')}',
+      );
+      debugPrint(
+        '[ai.$kind] retrieved_pages=${context.sourceChunks.map((chunk) => chunk.pageLabel.isEmpty ? '?' : chunk.pageLabel).join(', ')}',
+      );
+    }
+    debugPrint(
+      '[ai.$kind] final_context=${StudyContentHeuristics.openingExcerpt(context.toPromptContext(), maxChars: 2200)}',
+    );
   }
 
   List<String> _representativeTexts(

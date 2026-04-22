@@ -1,6 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/library/application/flashcard_service.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
@@ -24,7 +28,10 @@ void main() {
       databaseFactory: databaseFactoryFfi,
     );
     repository = StudyRepository(database: database);
-    flashcardService = FlashcardService(repository: repository);
+    flashcardService = FlashcardService(
+      repository: repository,
+      orchestrator: _DisabledFlashcardOrchestrator(),
+    );
   });
 
   tearDown(() async {
@@ -75,4 +82,16 @@ void main() {
     expect(rows, hasLength(firstLoad.length));
     expect(rows.first['prompt'], contains('Photosynthesis'));
   });
+}
+
+class _DisabledFlashcardOrchestrator extends AiOrchestrationService {
+  _DisabledFlashcardOrchestrator();
+
+  @override
+  Future<FlashcardSetOutput> generateFlashcardsFromNote({
+    required NoteContext context,
+    String? responseLanguage,
+  }) {
+    throw const AiDisabledFailure('AI is disabled for this test.');
+  }
 }

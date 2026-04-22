@@ -33,6 +33,7 @@ class GatewayGenerationPayload {
   final String transcript;
   final Map<String, String> metadata;
   final List<SourceCitation> citations;
+
   /// When set by an AI gateway, this pre-built note body is used as-is.
   /// Otherwise GenerationService builds the body from the other fields.
   final String? noteBody;
@@ -190,15 +191,7 @@ class BackendGenerationGateway implements GenerationGateway {
               },
             )
             .toList(),
-        'chunks': source.chunks
-            .map(
-              (chunk) => <String, String>{
-                'id': chunk.id,
-                'label': chunk.label,
-                'text': chunk.text,
-              },
-            )
-            .toList(),
+        'chunks': source.chunks.map((chunk) => chunk.toJson()).toList(),
       },
     };
   }

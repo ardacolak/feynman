@@ -6,6 +6,9 @@ class _SmartNotesSection extends StatelessWidget {
   final String dateText;
   final String folderName;
   final bool feynmanMode;
+  final String? feynmanExplanation;
+  final bool feynmanLoading;
+  final String? feynmanError;
 
   const _SmartNotesSection({
     required this.note,
@@ -13,10 +16,20 @@ class _SmartNotesSection extends StatelessWidget {
     required this.dateText,
     required this.folderName,
     required this.feynmanMode,
+    required this.feynmanExplanation,
+    required this.feynmanLoading,
+    required this.feynmanError,
   });
 
   @override
   Widget build(BuildContext context) {
+    final feynmanBody = feynmanLoading
+        ? 'Preparing a simpler explanation from the note...'
+        : (feynmanExplanation?.trim().isNotEmpty ?? false)
+            ? feynmanExplanation!.trim()
+            : (feynmanError?.trim().isNotEmpty ?? false)
+                ? feynmanError!.trim()
+                : summary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,7 +73,7 @@ class _SmartNotesSection extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                feynmanMode ? summary : note.title,
+                feynmanMode ? 'Explain with Feynman' : note.title,
                 style: const TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w900,
@@ -70,7 +83,7 @@ class _SmartNotesSection extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                feynmanMode ? summary : note.editableBody,
+                feynmanMode ? feynmanBody : note.editableBody,
                 style: const TextStyle(
                   fontSize: 15,
                   height: 1.5,

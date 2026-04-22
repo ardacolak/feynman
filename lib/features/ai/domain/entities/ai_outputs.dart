@@ -27,11 +27,13 @@ class FlashcardOutput {
     required this.front,
     required this.back,
     this.hint,
+    this.sourceSnippet,
   });
 
   final String front;
   final String back;
   final String? hint;
+  final String? sourceSnippet;
 }
 
 class QuizOutput {
@@ -50,12 +52,14 @@ class QuizQuestionOutput {
     required this.options,
     required this.correctIndex,
     required this.explanation,
+    this.sourceSnippet,
   });
 
   final String prompt;
   final List<String> options;
   final int correctIndex;
   final String explanation;
+  final String? sourceSnippet;
 }
 
 class FeynmanOutput {

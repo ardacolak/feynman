@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
-import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/create/application/generate_result_actions.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/library/application/long_document_note_context_builder.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcards_screen.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
@@ -90,9 +90,14 @@ class _GenerateResultScreenState extends State<GenerateResultScreen> {
 
     try {
       final note = await _ensurePersistedNote();
+      final noteContext = await LongDocumentNoteContextBuilder.build(
+        note: note,
+        targetChunks: 8,
+        debugFlow: 'feynman.generate_result',
+      );
       final output = await AiOrchestrationService.instance
           .generateFeynmanExplanationFromNote(
-        context: NoteContext.fromLibraryWork(note),
+        context: noteContext,
       );
       if (!mounted) return;
       await showModalBottomSheet<void>(

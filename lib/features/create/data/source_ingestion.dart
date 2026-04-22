@@ -1,9 +1,11 @@
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
+import 'package:ogrenme_ui_clone/features/create/data/long_document_study_pipeline.dart';
+import 'package:ogrenme_ui_clone/app/text/study_content_heuristics.dart';
 import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
-import 'package:ogrenme_ui_clone/features/create/domain/generation_language.dart';
-import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/create/data/pdf_text_extractor.dart';
 import 'package:ogrenme_ui_clone/features/create/data/youtube_transcript_client.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_language.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 
 abstract class SourceIngestor {
@@ -95,10 +97,6 @@ class PdfSourceIngestor implements SourceIngestor {
   Future<IngestedSource> ingest(GenerationRequest request) async {
     await Future<void>.delayed(const Duration(milliseconds: 150));
     final fileName = request.fileName?.trim() ?? 'document.pdf';
-    final titleHint = _headlineFromSlug(
-      fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
-      fallback: 'Generated Topic from PDF',
-    );
     final extracted = request.fileBytes == null
         ? null
         : await _textExtractor.extract(bytes: request.fileBytes!);
@@ -127,71 +125,49 @@ class PdfSourceIngestor implements SourceIngestor {
         );
       }
     }
-    final transcript = extractedText.isNotEmpty
-        ? extractedText
-        : [
-            'PDF ingestion scaffold initialized.',
-            'File name: $fileName',
-            'Page estimate: $pageLabel',
-            'File size: $sizeLabel',
-            if ((request.filePath ?? '').trim().isNotEmpty)
-              'Local path captured for future extractor.',
-          ].join('\n');
     final extractedMode =
         extractedText.isNotEmpty ? 'live_pdf_text' : 'metadata_only';
+    final semanticContent = extractedText.isNotEmpty
+        ? _buildPdfSemanticContent(
+            extractedText: extractedText,
+            firstPageText: extracted?.firstPageText ?? '',
+            pageCount: resolvedPageCount,
+            pageTexts: extracted?.pageTexts ?? const <String>[],
+          )
+        : const _PdfSemanticContent.fallback();
 
     return IngestedSource(
       inputType: request.inputType,
       source: request.sourceLabel,
-      titleHint: titleHint,
-      transcript: transcript,
-      outline: extractedText.isNotEmpty
-          ? _sentenceHighlights(
-              extractedText,
-              fallbacks: const [
-                'PDF text extracted successfully',
-                'Document sections were condensed into review points',
-                'Source-grounded note blocks are ready for generation',
-              ],
-            )
-          : [
-              'PDF file metadata captured for extraction',
-              'Document sections will be chunked into note-sized passages',
-              'Source-grounded summaries can be attached to each chunk',
-            ],
+      titleHint: semanticContent.titleHint,
+      transcript: semanticContent.transcript,
+      outline: semanticContent.outline,
       metadata: {
         'Language': _normalizedLanguage(request.outputLanguage),
         'File': fileName,
         'Pages': pageLabel,
         'Size': sizeLabel,
         'Extraction': extractedMode,
+        ...semanticContent.metadata,
         if ((request.filePath ?? '').trim().isNotEmpty)
           'Local path': request.filePath!.trim(),
       },
       citations: extractedText.isNotEmpty
-          ? _buildPdfCitations(
-              fileName: fileName,
-              extractedText: extractedText,
-              pageLabel: pageLabel,
-            )
+          ? semanticContent.citations
           : [
-              SourceCitation(
-                label: fileName,
-                snippet:
-                    'PDF source registered for ingestion. $pageLabel, $sizeLabel.',
+              const SourceCitation(
+                label: 'PDF source',
+                snippet: 'PDF source registered for extraction.',
               ),
             ],
       chunks: extractedText.isNotEmpty
-          ? _buildChunksFromText(
-              extractedText,
-              labelPrefix: 'PDF chunk',
-              idPrefix: 'pdf_chunk',
-            )
+          ? semanticContent.chunks
           : [
-              SourceChunk(
+              const SourceChunk(
                 id: 'pdf_chunk_metadata',
                 label: 'PDF metadata',
-                text: transcript,
+                text: 'PDF source registered for extraction. '
+                    'Text extraction is not available for this document yet.',
               ),
             ],
     );
@@ -497,6 +473,459 @@ class CapturedInputSourceIngestor implements SourceIngestor {
   }
 }
 
+class _PdfSemanticContent {
+  const _PdfSemanticContent({
+    required this.titleHint,
+    required this.transcript,
+    required this.outline,
+    required this.citations,
+    required this.chunks,
+    this.metadata = const <String, String>{},
+  });
+
+  const _PdfSemanticContent.fallback()
+      : titleHint = 'Generated Topic from PDF',
+        transcript = 'No extractable PDF text was available.',
+        outline = const <String>[
+          'PDF text extraction is required for semantic note generation.',
+        ],
+        citations = const <SourceCitation>[
+          SourceCitation(
+            label: 'PDF source',
+            snippet: 'No extractable PDF text was available.',
+          ),
+        ],
+        chunks = const <SourceChunk>[
+          SourceChunk(
+            id: 'pdf_chunk_1',
+            label: 'PDF extraction status',
+            text: 'No extractable PDF text was available.',
+          ),
+        ],
+        metadata = const <String, String>{};
+
+  final String titleHint;
+  final String transcript;
+  final List<String> outline;
+  final List<SourceCitation> citations;
+  final List<SourceChunk> chunks;
+  final Map<String, String> metadata;
+}
+
+_PdfSemanticContent _buildPdfSemanticContent({
+  required String extractedText,
+  required String firstPageText,
+  required int? pageCount,
+  required List<String> pageTexts,
+}) {
+  final normalizedText =
+      StudyContentHeuristics.normalizeMultilineText(extractedText);
+  final normalizedFirstPage =
+      StudyContentHeuristics.normalizeMultilineText(firstPageText);
+  final repeatedPageLineCounts = _pageLineFrequencies(
+    pageTexts.isEmpty ? <String>[normalizedText] : pageTexts,
+  );
+  final titleHint = _extractPdfTitleCandidate(normalizedFirstPage) ??
+      StudyContentHeuristics.resolveTopicTitle(
+        noteBody: normalizedFirstPage,
+        transcript: normalizedText,
+        fallback: 'Generated Topic from PDF',
+      );
+  final abstractText = _extractPdfAbstract(normalizedText);
+  final cleanedTranscript = _cleanPdfExtractedText(
+    normalizedText,
+    titleHint: titleHint,
+    repeatedPageLineCounts: repeatedPageLineCounts,
+  );
+  final transcript =
+      cleanedTranscript.trim().isEmpty ? normalizedText : cleanedTranscript;
+  final profile = StudyContentHeuristics.buildContentProfile(
+    title: titleHint,
+    summary: abstractText,
+    noteBody: transcript,
+    transcript: normalizedText,
+    sourceKind: 'pdf',
+  );
+  final outline = profile.highlights.isNotEmpty
+      ? profile.highlights.take(5).toList(growable: false)
+      : StudyContentHeuristics.buildSemanticHighlights(
+          transcript,
+          preferredLeadText: abstractText,
+          maxItems: 4,
+        );
+  final citations = _buildSemanticPdfCitations(
+    titleHint: titleHint,
+    transcript: transcript,
+    abstractText: abstractText,
+    profile: profile,
+  );
+  final chunks = _buildSemanticPdfChunks(
+    transcript: transcript,
+    abstractText: abstractText,
+    profile: profile,
+    pageCount: pageCount,
+    pageTexts: pageTexts
+        .map((pageText) => _cleanPdfExtractedText(
+              pageText,
+              titleHint: titleHint,
+              repeatedPageLineCounts: repeatedPageLineCounts,
+            ))
+        .toList(growable: false),
+  );
+  final synthesis = LongDocumentStudyPipeline.buildSynthesis(
+    titleHint: titleHint,
+    transcript: transcript,
+    profile: profile,
+    chunks: chunks,
+    abstractText: abstractText,
+  );
+  final metadata = LongDocumentStudyPipeline.metadataFor(
+    synthesis: synthesis,
+    chunks: chunks,
+  );
+  final resolvedOutline = _dedupeOutlineLines(
+    <String>[
+      if (synthesis.globalSummary.trim().isNotEmpty) synthesis.globalSummary,
+      ...outline,
+      ...synthesis.sectionMap.map(_sectionMapIdea),
+      ...synthesis.learningGoals,
+    ],
+  );
+
+  return _PdfSemanticContent(
+    titleHint: titleHint,
+    transcript: transcript,
+    outline: resolvedOutline.isEmpty
+        ? const <String>[
+            'PDF text extracted successfully.',
+            'The document content was prepared for semantic note generation.',
+          ]
+        : resolvedOutline.take(5).toList(growable: false),
+    citations: citations,
+    chunks: chunks,
+    metadata: metadata,
+  );
+}
+
+List<String> _dedupeOutlineLines(Iterable<String> input) {
+  final output = <String>[];
+  for (final item in input) {
+    final normalized = StudyContentHeuristics.normalizeInlineText(item);
+    if (normalized.isEmpty ||
+        StudyContentHeuristics.looksLikeMetadataLine(normalized) ||
+        output.any(
+          (existing) => StudyContentHeuristics.areSemanticallySimilar(
+            existing,
+            normalized,
+          ),
+        )) {
+      continue;
+    }
+    output.add(normalized);
+    if (output.length == 6) break;
+  }
+  return output;
+}
+
+String _sectionMapIdea(String line) {
+  final separator = line.indexOf(':');
+  if (separator < 0 || separator + 1 >= line.length) return line;
+  return line.substring(separator + 1).trim();
+}
+
+String? _extractPdfTitleCandidate(String firstPageText) {
+  if (firstPageText.trim().isEmpty) return null;
+  final lines = StudyContentHeuristics.normalizeMultilineText(firstPageText)
+      .split('\n')
+      .map(StudyContentHeuristics.normalizeInlineText)
+      .where((line) => line.isNotEmpty)
+      .take(18)
+      .toList(growable: false);
+  final candidates = <String>[];
+  for (final line in lines) {
+    final lower = line.toLowerCase();
+    if (_isPdfAbstractMarker(lower) || _isPdfSectionStart(lower)) {
+      break;
+    }
+    if (StudyContentHeuristics.looksLikeMetadataLine(line) ||
+        _isPdfNoiseHeading(lower) ||
+        !_isMeaningfulPdfTitleLine(line)) {
+      continue;
+    }
+    candidates.add(line);
+    if (candidates.length == 2) break;
+  }
+  if (candidates.isEmpty) return null;
+  final combined = candidates.length > 1
+      ? '${candidates.first} ${candidates[1]}'
+      : candidates.first;
+  final resolved = candidates.length > 1 &&
+          !StudyContentHeuristics.looksLikeGarbageTitle(combined)
+      ? combined
+      : candidates.first;
+  final normalized =
+      StudyContentHeuristics.normalizeInlineText(resolved).trim();
+  return StudyContentHeuristics.looksLikeGarbageTitle(normalized)
+      ? null
+      : normalized;
+}
+
+String? _extractPdfAbstract(String text) {
+  if (text.trim().isEmpty) return null;
+  final match = RegExp(
+    r'(^|\n)(abstract|summary|ozet|oz)\s*[:\-]?\s*',
+    caseSensitive: false,
+    multiLine: true,
+  ).firstMatch(text);
+  if (match != null) {
+    final tail = text.substring(match.end).trimLeft();
+    final stop = RegExp(
+      r'(^|\n)(keywords?|index terms|anahtar kelimeler|1(\.\d+)?\s+introduction|introduction|1(\.\d+)?\s+giris|giris)\b',
+      caseSensitive: false,
+      multiLine: true,
+    ).firstMatch(tail);
+    final abstractText =
+        (stop == null ? tail : tail.substring(0, stop.start)).trim();
+    final normalized = StudyContentHeuristics.normalizeInlineText(abstractText);
+    if (normalized.length >= 80 &&
+        !StudyContentHeuristics.looksLikeMetadataLine(normalized)) {
+      return normalized;
+    }
+  }
+
+  final openingSentences = StudyContentHeuristics.buildSemanticHighlights(
+    text,
+    maxItems: 2,
+  );
+  if (openingSentences.isEmpty) return null;
+  return openingSentences.join(' ');
+}
+
+String _cleanPdfExtractedText(
+  String text, {
+  required String titleHint,
+  Map<String, int> repeatedPageLineCounts = const <String, int>{},
+}) {
+  final normalized = StudyContentHeuristics.normalizeMultilineText(text);
+  if (normalized.isEmpty) return normalized;
+  final output = <String>[];
+  final seen = <String>{};
+  var reachedTerminalSection = false;
+  for (final rawLine in normalized.split('\n')) {
+    final line = StudyContentHeuristics.normalizeInlineText(rawLine);
+    final repeatedPageCount =
+        repeatedPageLineCounts[line.toLowerCase().trim()] ?? 0;
+    if (line.isEmpty ||
+        StudyContentHeuristics.looksLikeMetadataLine(line) ||
+        _shouldDropRepeatedPdfBoilerplate(
+          line,
+          repeatedPageCount: repeatedPageCount,
+        )) {
+      continue;
+    }
+    final lower = line.toLowerCase();
+    if (_isPdfTerminalSection(lower)) {
+      reachedTerminalSection = true;
+    }
+    if (reachedTerminalSection) {
+      continue;
+    }
+    if (_isPdfNoiseHeading(lower)) continue;
+    final fingerprint = lower.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (fingerprint == titleHint.toLowerCase()) {
+      if (seen.add('title::$fingerprint')) {
+        output.add(titleHint);
+      }
+      continue;
+    }
+    if (!seen.add(fingerprint)) continue;
+    output.add(line);
+  }
+  return output.join('\n').trim();
+}
+
+Map<String, int> _pageLineFrequencies(List<String> pageTexts) {
+  final counts = <String, int>{};
+  for (final pageText in pageTexts) {
+    final seenOnPage = <String>{};
+    for (final rawLine
+        in StudyContentHeuristics.normalizeMultilineText(pageText)
+            .split('\n')) {
+      final line = StudyContentHeuristics.normalizeInlineText(rawLine)
+          .toLowerCase()
+          .trim();
+      if (line.isEmpty) continue;
+      seenOnPage.add(line);
+    }
+    for (final line in seenOnPage) {
+      counts.update(line, (value) => value + 1, ifAbsent: () => 1);
+    }
+  }
+  return counts;
+}
+
+bool _shouldDropRepeatedPdfBoilerplate(
+  String line, {
+  required int repeatedPageCount,
+}) {
+  if (repeatedPageCount < 2) return false;
+  final normalized = StudyContentHeuristics.normalizeInlineText(line);
+  final lower = normalized.toLowerCase();
+  final wordCount =
+      normalized.split(RegExp(r'\s+')).where((word) => word.isNotEmpty).length;
+  if (_isPdfAbstractMarker(lower) || _isPdfSectionStart(lower)) {
+    return false;
+  }
+  if (StudyContentHeuristics.looksLikeMetadataLine(normalized)) {
+    return true;
+  }
+  if (RegExp(
+    r'\b(journal|university|universitesi|universite|faculty|department|institute|issn|doi|volume|issue|pages?|received|accepted|published|available online|correspondence)\b',
+    caseSensitive: false,
+  ).hasMatch(normalized)) {
+    return true;
+  }
+  if (repeatedPageCount >= 3 &&
+      normalized.length <= 160 &&
+      wordCount >= 3 &&
+      wordCount <= 18 &&
+      !_isMeaningfulPdfTitleLine(normalized)) {
+    return true;
+  }
+  if (repeatedPageCount >= 3 &&
+      normalized.length <= 140 &&
+      wordCount <= 14 &&
+      !RegExp(r'[.!?]$').hasMatch(normalized)) {
+    return true;
+  }
+  return false;
+}
+
+List<SourceCitation> _buildSemanticPdfCitations({
+  required String titleHint,
+  required String transcript,
+  required String? abstractText,
+  required StudyContentProfile profile,
+}) {
+  final citations = <SourceCitation>[];
+  if (!StudyContentHeuristics.looksLikeGarbageTitle(titleHint)) {
+    citations.add(
+      SourceCitation(
+        label: 'Detected title',
+        snippet: titleHint,
+      ),
+    );
+  }
+  if ((abstractText ?? '').trim().isNotEmpty) {
+    citations.add(
+      SourceCitation(
+        label: 'Abstract excerpt',
+        snippet: _excerpt(abstractText!, 28),
+      ),
+    );
+  }
+  if (profile.problem.isNotEmpty) {
+    citations.add(
+      SourceCitation(
+        label: 'Problem focus',
+        snippet: _excerpt(profile.problem, 26),
+      ),
+    );
+  }
+  if (profile.proposedApproach.isNotEmpty) {
+    citations.add(
+      SourceCitation(
+        label: 'Proposed approach',
+        snippet: _excerpt(profile.proposedApproach, 26),
+      ),
+    );
+  }
+  if (profile.performanceEvaluation.isNotEmpty) {
+    citations.add(
+      SourceCitation(
+        label: 'Evaluation',
+        snippet: _excerpt(profile.performanceEvaluation, 24),
+      ),
+    );
+  }
+  final transcriptWords = _words(transcript);
+  if (transcriptWords.isNotEmpty) {
+    citations.add(
+      SourceCitation(
+        label: 'Opening excerpt',
+        snippet: _excerpt(transcript, 28),
+      ),
+    );
+  }
+  if (transcriptWords.length > 60) {
+    citations.add(
+      SourceCitation(
+        label: 'Later excerpt',
+        snippet: transcriptWords
+            .skip(transcriptWords.length ~/ 3)
+            .take(28)
+            .join(' '),
+      ),
+    );
+  }
+  return citations;
+}
+
+List<SourceChunk> _buildSemanticPdfChunks({
+  required String transcript,
+  required String? abstractText,
+  required StudyContentProfile profile,
+  required int? pageCount,
+  required List<String> pageTexts,
+}) {
+  return LongDocumentStudyPipeline.buildPdfChunks(
+    transcript: transcript,
+    profile: profile,
+    abstractText: abstractText,
+    pageCount: pageCount,
+    pageTexts: pageTexts,
+  );
+}
+
+bool _isMeaningfulPdfTitleLine(String line) {
+  final normalized = StudyContentHeuristics.normalizeInlineText(line);
+  if (StudyContentHeuristics.looksLikeGarbageTitle(normalized)) return false;
+  if (normalized.length < 12 || normalized.length > 160) return false;
+  if (RegExp(r'[.!?]$').hasMatch(normalized) &&
+      normalized.split(' ').length > 12) {
+    return false;
+  }
+  return true;
+}
+
+bool _isPdfAbstractMarker(String lower) {
+  return lower.startsWith('abstract') ||
+      lower.startsWith('summary') ||
+      lower.startsWith('ozet') ||
+      lower == 'oz';
+}
+
+bool _isPdfSectionStart(String lower) {
+  return RegExp(
+    r'^(1(\.\d+)?\s+)?(introduction|giris)\b',
+    caseSensitive: false,
+  ).hasMatch(lower);
+}
+
+bool _isPdfNoiseHeading(String lower) {
+  return RegExp(
+    r'^(keywords?|index terms|anahtar kelimeler|figure|fig\.|table)\b',
+    caseSensitive: false,
+  ).hasMatch(lower);
+}
+
+bool _isPdfTerminalSection(String lower) {
+  return RegExp(
+    r'^(references|bibliography|acknowledg|appendix)\b',
+    caseSensitive: false,
+  ).hasMatch(lower);
+}
+
 bool _isUnavailableTranscription(String transcript) {
   final normalized = transcript.trim().toLowerCase();
   return normalized == 'transcription is unavailable in this build.';
@@ -578,37 +1007,6 @@ String _normalizedLanguage(String language) {
 String? _languageCodeFor(String language) {
   final code = normalizeGenerationLanguageCode(language);
   return code == 'auto' ? null : code;
-}
-
-List<SourceCitation> _buildPdfCitations({
-  required String fileName,
-  required String extractedText,
-  required String pageLabel,
-}) {
-  final words = _words(extractedText);
-  final snippets = <SourceCitation>[
-    SourceCitation(
-      label: fileName,
-      snippet: 'PDF text extracted successfully from $pageLabel.',
-    ),
-  ];
-  if (words.isNotEmpty) {
-    snippets.add(
-      SourceCitation(
-        label: 'Opening excerpt',
-        snippet: _excerpt(extractedText, 18),
-      ),
-    );
-  }
-  if (words.length > 30) {
-    snippets.add(
-      SourceCitation(
-        label: 'Mid-document excerpt',
-        snippet: words.skip(words.length ~/ 3).take(18).join(' '),
-      ),
-    );
-  }
-  return snippets;
 }
 
 String _formatDuration(Duration duration) {

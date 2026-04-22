@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_action.dart';
 import 'package:ogrenme_ui_clone/features/ai/presentation/providers/ai_action_controller.dart';
 import 'package:ogrenme_ui_clone/features/ai/presentation/widgets/ai_action_sheet.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_language.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_language_options.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/library/application/library_ai_service.dart';
+import 'package:ogrenme_ui_clone/features/library/application/long_document_note_context_builder.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/formatters.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
@@ -61,11 +63,13 @@ class NoteDetailScreen extends StatefulWidget {
 
 class _NoteDetailScreenState extends State<NoteDetailScreen> {
   late LibraryWork _note;
+  late final AiActionController _feynmanController;
   List<LibraryFolderOption> _folders = <LibraryFolderOption>[
     LibraryFolderOption.allNotes(),
   ];
   List<LibraryAiChatMessage> _askAiMessages = const <LibraryAiChatMessage>[];
   bool _feynmanMode = true;
+  String? _lastFeynmanFingerprint;
 
   bool get _premiumAiActionsVisible {
     final service = widget.aiService ?? LibraryAiService.instance;
@@ -78,7 +82,14 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   void initState() {
     super.initState();
     _note = widget.note;
+    _feynmanController = AiActionController();
     _loadFolders();
+  }
+
+  @override
+  void dispose() {
+    _feynmanController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadFolders() async {
@@ -138,7 +149,10 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     final next = _note.copyWith(editableBody: updated);
     await LibraryStore.instance.updateWork(next);
     if (!mounted) return;
-    setState(() => _note = next);
+    setState(() {
+      _note = next;
+      _lastFeynmanFingerprint = null;
+    });
   }
 
   Future<void> _deleteNote() async {
@@ -285,19 +299,43 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     );
   }
 
-  Future<void> _openExplainNote() async {
-    final allowed =
-        await (widget.premiumFeatureAccessHandler ?? ensurePremiumFeatureAccess)
-            .call(context, PremiumFeature.askAi);
-    if (!allowed || !mounted) return;
+  String _feynmanFingerprint() {
+    return [
+      _note.title,
+      _note.summary,
+      _note.editableBody,
+      _note.transcript,
+    ].join('||');
+  }
 
-    final controller = AiActionController();
-    unawaited(
-      controller.explainText(
-        text: _noteAiInput(_note),
-        title: _note.title,
-      ),
+  Future<void> _ensureFeynmanExplanation() async {
+    final currentFingerprint = _feynmanFingerprint();
+    final existingResult = _feynmanController.result;
+    final hasFreshResult = _lastFeynmanFingerprint == currentFingerprint &&
+        existingResult?.action == AiAction.generateFeynmanExplanation &&
+        (existingResult?.text.trim().isNotEmpty ?? false);
+    if (hasFreshResult || _feynmanController.isLoading) return;
+    _lastFeynmanFingerprint = currentFingerprint;
+    final context = await LongDocumentNoteContextBuilder.build(
+      note: _note,
+      targetChunks: 8,
+      debugFlow: 'feynman.note_detail',
     );
+    await _feynmanController.generateFeynmanExplanationFromNote(
+      context: context,
+    );
+  }
+
+  Future<void> _activateFeynmanMode() async {
+    if (!_feynmanMode && mounted) {
+      setState(() => _feynmanMode = true);
+    }
+    await _ensureFeynmanExplanation();
+  }
+
+  Future<void> _openExplainNote() async {
+    await _activateFeynmanMode();
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -307,11 +345,11 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
       ),
       builder: (_) {
         return ChangeNotifierProvider<AiActionController>.value(
-          value: controller,
+          value: _feynmanController,
           child: Consumer<AiActionController>(
             builder: (context, controller, _) {
               return AiActionSheet(
-                title: 'Explain this note',
+                title: 'Explain with Feynman',
                 controller: controller,
               );
             },
@@ -319,7 +357,6 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         );
       },
     );
-    controller.dispose();
   }
 
   @override
@@ -340,6 +377,12 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                         AppFormatters.shortDateTime(context, _note.dateTime),
                     folderName: _folderNameById(_note.folderId),
                     feynmanMode: _feynmanMode,
+                    feynmanExplanation: _feynmanController.result?.action ==
+                            AiAction.generateFeynmanExplanation
+                        ? _feynmanController.result?.text
+                        : null,
+                    feynmanLoading: _feynmanController.isLoading,
+                    feynmanError: _feynmanController.failure?.message,
                     onBack: () => Navigator.of(context).pop(),
                     onMore: _openMoreActions,
                     onAddTo: _openAddToFolder,
@@ -379,7 +422,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                   feynmanMode: _feynmanMode,
                   showAskAi: _premiumAiActionsVisible,
                   onAskAi: _openAskAi,
-                  onFeynman: () => setState(() => _feynmanMode = true),
+                  onFeynman: _activateFeynmanMode,
                 ),
               ),
             ],
@@ -391,12 +434,3 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
 }
 
 enum _DetailAction { edit, move, delete }
-
-String _noteAiInput(LibraryWork note) {
-  return [
-    note.summary,
-    ...note.keyPoints,
-    note.editableBody,
-    note.transcript,
-  ].where((item) => item.trim().isNotEmpty).join('\n\n');
-}

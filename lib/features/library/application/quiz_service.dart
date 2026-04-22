@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:ogrenme_ui_clone/app/text/study_content_heuristics.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/repositories/ai_repository.dart';
+import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/features/library/application/long_document_note_context_builder.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 
 class StudyQuizQuestion {
@@ -121,8 +124,13 @@ class QuizService {
   Future<List<StudyQuizQuestion>> _generateQuestionsWithAiFallback(
     LibraryWork note,
   ) async {
+    final context = await LongDocumentNoteContextBuilder.build(
+      note: note,
+      repository: _repository,
+      targetChunks: 8,
+      debugFlow: 'quiz.service',
+    );
     try {
-      final context = NoteContext.fromLibraryWork(note);
       final result = await _orchestrator.generateQuizFromNote(
         context: context,
       );
@@ -138,7 +146,7 @@ class QuizService {
               correctIndex: entry.value.correctIndex,
               explanation: entry.value.explanation,
               sourceLabel: note.source,
-              sourceSnippet: note.summary,
+              sourceSnippet: entry.value.sourceSnippet ?? note.summary,
               sortIndex: entry.key,
             ),
           )
@@ -148,6 +156,7 @@ class QuizService {
           noteId: note.id,
           origin: 'ai_parse',
           questions: questions,
+          context: context,
         );
         return questions;
       }
@@ -161,18 +170,32 @@ class QuizService {
       // Malformed AI output falls back to the local generator.
     } on AiInputTooLargeFailure {
       // Long notes can still use the local generator.
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[quiz.service] ai_unexpected_error=$error');
+      }
     }
-    return _generateQuestions(note);
+    final fallbackQuestions = _generateQuestions(note, context: context);
+    _debugLogQuestions(
+      noteId: note.id,
+      origin: 'fallback',
+      questions: fallbackQuestions,
+      context: context,
+    );
+    return fallbackQuestions;
   }
 
-  List<StudyQuizQuestion> _generateQuestions(LibraryWork note) {
-    final evidence = _collectEvidence(note);
+  List<StudyQuizQuestion> _generateQuestions(
+    LibraryWork note, {
+    NoteContext? context,
+  }) {
+    final evidence = _collectEvidence(note, context: context);
     final drafts = <_QuizDraft>[
       _buildDefinitionDraft(note, evidence),
       _buildCauseEffectDraft(note, evidence),
-      _buildTrueFalseDraft(note, evidence),
-      _buildKnowledgeDraft(note, evidence),
       _buildScenarioDraft(note, evidence),
+      _buildApplicationDraft(note, evidence),
+      _buildComparisonDraft(note, evidence),
     ];
     final questions = <StudyQuizQuestion>[];
     final seenPrompts = <String>{};
@@ -200,17 +223,24 @@ class QuizService {
   }
 
   List<QuizQuestionOutput> _dedupeAiQuestions(List<QuizQuestionOutput> input) {
-    final seen = <String>{};
     final unique = <QuizQuestionOutput>[];
     for (final question in input) {
-      final normalizedPrompt =
-          question.prompt.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-      final normalizedOptions = question.options
-          .map((option) =>
-              option.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim())
-          .join('|');
-      final fingerprint = '$normalizedPrompt::$normalizedOptions';
-      if (normalizedPrompt.isEmpty || !seen.add(fingerprint)) {
+      final normalizedPrompt = question.prompt.trim();
+      final sourceSnippet = question.sourceSnippet?.trim() ?? '';
+      if (normalizedPrompt.isEmpty ||
+          StudyContentHeuristics.isGenericStudyPhrase(normalizedPrompt) ||
+          unique.any(
+            (existing) =>
+                StudyContentHeuristics.areSemanticallySimilar(
+                  existing.prompt,
+                  normalizedPrompt,
+                ) ||
+                (sourceSnippet.isNotEmpty &&
+                    StudyContentHeuristics.areSemanticallySimilar(
+                      existing.sourceSnippet ?? '',
+                      sourceSnippet,
+                    )),
+          )) {
         continue;
       }
       unique.add(question);
@@ -239,8 +269,84 @@ class QuizService {
     return false;
   }
 
-  List<_QuizEvidence> _collectEvidence(LibraryWork note) {
+  List<_QuizEvidence> _collectEvidence(
+    LibraryWork note, {
+    NoteContext? context,
+  }) {
+    final resolvedContext = context ?? NoteContext.fromLibraryWork(note);
+    final profile = resolvedContext.contentProfile;
     final collected = <_QuizEvidence>[];
+    for (final chunk in resolvedContext.sourceChunks.take(8)) {
+      final text = chunk.summary.trim().isNotEmpty
+          ? chunk.summary.trim()
+          : chunk.text.trim();
+      if (text.isEmpty) continue;
+      collected.add(
+        _QuizEvidence(
+          text: text,
+          sourceLabel: chunk.label,
+          explanation:
+              'This answer is grounded in ${chunk.id}${chunk.pageLabel.isEmpty ? '' : ' on ${chunk.pageLabel}'}.',
+        ),
+      );
+    }
+    if (profile.problem.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.problem,
+          sourceLabel: note.source,
+          explanation: 'This answer reflects the problem framed in the note.',
+        ),
+      );
+    }
+    if (profile.goal.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.goal,
+          sourceLabel: note.source,
+          explanation: 'This answer captures the note\'s main objective.',
+        ),
+      );
+    }
+    if (profile.proposedApproach.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.proposedApproach,
+          sourceLabel: note.source,
+          explanation: 'This answer comes from the note\'s described approach.',
+        ),
+      );
+    }
+    if (profile.architectureComponents.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.architectureComponents.join(', '),
+          sourceLabel: note.source,
+          explanation:
+              'This answer names the main components highlighted in the note.',
+        ),
+      );
+    }
+    if (profile.technologiesTools.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.technologiesTools.join(', '),
+          sourceLabel: note.source,
+          explanation:
+              'This answer lists the technologies or tools named in the note.',
+        ),
+      );
+    }
+    if (profile.performanceEvaluation.isNotEmpty) {
+      collected.add(
+        _QuizEvidence(
+          text: profile.performanceEvaluation,
+          sourceLabel: note.source,
+          explanation:
+              'This answer is supported by the evaluation or result section of the note.',
+        ),
+      );
+    }
     if (note.summary.trim().isNotEmpty) {
       collected.add(
         _QuizEvidence(
@@ -312,8 +418,9 @@ class QuizService {
     List<_QuizEvidence> evidence,
   ) {
     final answer = evidence.first;
+    final safeTitle = NoteContext.fromLibraryWork(note).effectiveTitle;
     return _QuizDraft(
-      prompt: 'In this note, what best defines ${note.title}?',
+      prompt: 'What problem or topic is central to $safeTitle?',
       options: _optionsForAnswer(
         answer.text,
         const <String>[
@@ -335,9 +442,10 @@ class QuizService {
     List<_QuizEvidence> evidence,
   ) {
     final answer = evidence.length > 1 ? evidence[1] : evidence.first;
+    final safeTitle = NoteContext.fromLibraryWork(note).effectiveTitle;
     return _QuizDraft(
       prompt:
-          'What outcome follows from the main idea in ${note.title}, based on the note?',
+          'According to the note, what follows from the main approach in $safeTitle?',
       options: _optionsForAnswer(
         answer.text,
         const <String>[
@@ -354,33 +462,39 @@ class QuizService {
     );
   }
 
-  _QuizDraft _buildTrueFalseDraft(
+  _QuizDraft _buildApplicationDraft(
     LibraryWork note,
     List<_QuizEvidence> evidence,
   ) {
     final answer = evidence.length > 2 ? evidence[2] : evidence.first;
+    final safeTitle = NoteContext.fromLibraryWork(note).effectiveTitle;
     return _QuizDraft(
-      prompt: 'True or false: ${answer.text}',
-      options: const <String>[
-        'True',
-        'False',
-        'Cannot be verified from the note',
-        'Only true in the opposite case',
-      ],
+      prompt: 'How would you apply a supported idea from $safeTitle?',
+      options: _optionsForAnswer(
+        answer.text,
+        const <String>[
+          'Ignore the source and rely on the file name.',
+          'Use an unrelated example not covered by the note.',
+          'Treat the concept as decorative instead of functional.',
+        ],
+        correctIndex: 0,
+      ),
       correctIndex: 0,
-      explanation: answer.explanation,
+      explanation: 'This application stays grounded in the note evidence.',
       sourceLabel: answer.sourceLabel,
       sourceSnippet: answer.text,
     );
   }
 
-  _QuizDraft _buildKnowledgeDraft(
+  _QuizDraft _buildComparisonDraft(
     LibraryWork note,
     List<_QuizEvidence> evidence,
   ) {
     final answer = evidence.length > 3 ? evidence[3] : evidence.first;
+    final safeTitle = NoteContext.fromLibraryWork(note).effectiveTitle;
     return _QuizDraft(
-      prompt: 'Which detail is explicitly supported in ${note.title}?',
+      prompt:
+          'Which supported detail best distinguishes an idea in $safeTitle?',
       options: _optionsForAnswer(
         answer.text,
         const <String>[
@@ -402,9 +516,10 @@ class QuizService {
     List<_QuizEvidence> evidence,
   ) {
     final answer = evidence.length > 4 ? evidence[4] : evidence.last;
+    final safeTitle = NoteContext.fromLibraryWork(note).effectiveTitle;
     return _QuizDraft(
       prompt:
-          'A student applies the note about ${note.title}. Which result best fits that scenario?',
+          'A student applies the note about $safeTitle. Which result best fits that scenario?',
       options: _optionsForAnswer(
         answer.text,
         const <String>[
@@ -452,6 +567,7 @@ class QuizService {
     required String noteId,
     required String origin,
     required List<StudyQuizQuestion> questions,
+    NoteContext? context,
   }) {
     if (!kDebugMode) return;
     final uniquePrompts = questions
@@ -467,6 +583,66 @@ class QuizService {
       '[quiz.service] note=$noteId origin=$origin count=${questions.length} '
       'unique=$uniquePrompts prompts=$summary',
     );
+    debugPrint(
+      '[quiz.service] note=$noteId origin=$origin sources=${questions.map((question) => '${question.sourceLabel}: ${StudyContentHeuristics.openingExcerpt(question.sourceSnippet, maxChars: 120)}').join(' || ')}',
+    );
+    if (context == null || context.sourceChunks.isEmpty) return;
+    final mappings = <String>[];
+    final pageDistribution = <String, int>{};
+    for (int index = 0; index < questions.length; index++) {
+      final match = _matchChunk(context, questions[index].sourceSnippet);
+      if (match == null) {
+        mappings.add('[$index] unmapped');
+        continue;
+      }
+      final pageKey = match.pageLabel.isEmpty ? '?' : match.pageLabel;
+      pageDistribution.update(pageKey, (value) => value + 1, ifAbsent: () => 1);
+      mappings.add('[$index] ${match.id}@${pageKey}');
+    }
+    debugPrint(
+      '[quiz.service] note=$noteId origin=$origin page_distribution={${pageDistribution.entries.map((entry) => '${entry.key}:${entry.value}').join(', ')}}',
+    );
+    debugPrint(
+      '[quiz.service] note=$noteId origin=$origin source_mapping=${mappings.join(' || ')}',
+    );
+  }
+
+  SourceChunk? _matchChunk(NoteContext context, String evidence) {
+    final normalized = evidence.trim();
+    if (normalized.isEmpty) return null;
+    final lower = normalized.toLowerCase();
+    SourceChunk? best;
+    var bestScore = 0.0;
+    for (final chunk in context.sourceChunks) {
+      var score = 0.0;
+      if (lower.contains(chunk.id.toLowerCase())) {
+        score += 3.0;
+      }
+      if (chunk.pageLabel.isNotEmpty &&
+          lower.contains(chunk.pageLabel.toLowerCase())) {
+        score += 2.0;
+      }
+      if (chunk.summary.trim().isNotEmpty &&
+          StudyContentHeuristics.areSemanticallySimilar(
+            chunk.summary,
+            normalized,
+            threshold: 0.58,
+          )) {
+        score += 0.9;
+      }
+      if (StudyContentHeuristics.areSemanticallySimilar(
+        chunk.text,
+        normalized,
+        threshold: 0.58,
+      )) {
+        score += 0.6;
+      }
+      if (score > bestScore) {
+        best = chunk;
+        bestScore = score;
+      }
+    }
+    return bestScore >= 0.9 ? best : null;
   }
 }
 

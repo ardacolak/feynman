@@ -75,6 +75,17 @@ class GenerationService {
       request: request,
       source: source,
     );
+    final cached = await _repository.loadLatestGenerationForArtifact(
+      archivedSource.id,
+    );
+    if (cached != null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[generation.cache] hit artifact=${archivedSource.id} generation=${cached.generationRecordId}',
+        );
+      }
+      return cached.copyWith(sourceArtifactId: archivedSource.id);
+    }
     final payload = await _generateAcrossGatewayChain(
       request: request,
       source: source,
@@ -306,17 +317,35 @@ class LocalGenerationGateway implements GenerationGateway {
   ) {
     final language = _normalizedLanguage(request.outputLanguage);
     final title = source.titleHint;
-    final fileName = source.metadata['File'] ?? 'document.pdf';
-    final pageLabel = source.metadata['Pages'];
+    final summary = source.outline.isNotEmpty
+        ? source.outline.first
+        : 'A semantic summary was prepared from the uploaded PDF in $language mode.';
     return GatewayGenerationPayload(
       title: title,
-      summary: '$title was prepared from the uploaded PDF in $language mode.',
-      keyPoints: [
-        'PDF file selected: $fileName',
-        if (pageLabel != null) 'Estimated length: $pageLabel',
-        ...source.outline.take(2),
-      ],
+      summary: summary,
+      keyPoints: source.outline.take(4).toList(growable: false),
       transcript: source.transcript,
+      noteBody: [
+        title,
+        '',
+        'Summary',
+        summary,
+        '',
+        'Key points',
+        if (source.outline.isEmpty)
+          '- No semantic highlights were extracted from the PDF yet.'
+        else
+          ...source.outline.take(4).map((point) => '- $point'),
+        if (source.citations.isNotEmpty) ...[
+          '',
+          'Source excerpts',
+          ...source.citations
+              .map((citation) => '- ${citation.label}: ${citation.snippet}'),
+        ],
+        '',
+        'Transcript',
+        source.transcript,
+      ].join('\n'),
       metadata: {
         ...source.metadata,
         'Pipeline': 'pdf_ingestion_scaffold',

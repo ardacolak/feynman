@@ -22,6 +22,7 @@ abstract class AiRepository {
   Future<AiResult> generateNoteFromSource({
     required String sourceText,
     String? sourceLabel,
+    String? sourceKind,
     String? outputLanguage,
   });
 

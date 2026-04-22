@@ -5,6 +5,9 @@ class _DetailBody extends StatelessWidget {
   final String dateText;
   final String folderName;
   final bool feynmanMode;
+  final String? feynmanExplanation;
+  final bool feynmanLoading;
+  final String? feynmanError;
   final VoidCallback onBack;
   final VoidCallback onMore;
   final VoidCallback onAddTo;
@@ -22,6 +25,9 @@ class _DetailBody extends StatelessWidget {
     required this.dateText,
     required this.folderName,
     required this.feynmanMode,
+    required this.feynmanExplanation,
+    required this.feynmanLoading,
+    required this.feynmanError,
     required this.onBack,
     required this.onMore,
     required this.onAddTo,
@@ -69,6 +75,9 @@ class _DetailBody extends StatelessWidget {
           dateText: dateText,
           folderName: folderName,
           feynmanMode: feynmanMode,
+          feynmanExplanation: feynmanExplanation,
+          feynmanLoading: feynmanLoading,
+          feynmanError: feynmanError,
         ),
         const SizedBox(height: 12),
         _KeyPointsInfoSection(keyPoints: keyPoints),

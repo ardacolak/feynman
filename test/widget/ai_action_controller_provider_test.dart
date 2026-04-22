@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_action.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_outputs.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_result.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/repositories/ai_repository.dart';
@@ -44,6 +46,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
     expect(find.text('success'), findsOneWidget);
     expect(find.text('Short summary'), findsOneWidget);
+  });
+
+  test('AiActionController routes Feynman through orchestration service',
+      () async {
+    final orchestrator = _FakeFeynmanOrchestrator();
+    final controller = AiActionController(
+      repository: _FakeAiRepository(),
+      orchestrator: orchestrator,
+    );
+
+    final result = await controller.generateFeynmanExplanationFromNote(
+      context: const NoteContext(
+        noteId: 'note_pdf',
+        title: 'Complex Event Detection',
+        summary: 'Kafka and Spark process click-stream events.',
+        keyPoints: <String>['Drools evaluates complex rules.'],
+        noteBody:
+            'Kafka, Spark Streaming, and Drools detect complex events in real time.',
+      ),
+    );
+
+    expect(orchestrator.called, isTrue);
+    expect(result?.action, AiAction.generateFeynmanExplanation);
+    expect(result?.text, contains('Kafka'));
+    expect(result?.feynmanOutput?.simpleExplanation, contains('Kafka'));
   });
 }
 
@@ -108,6 +135,7 @@ class _FakeAiRepository implements AiRepository {
   Future<AiResult> generateNoteFromSource({
     required String sourceText,
     String? sourceLabel,
+    String? sourceKind,
     String? outputLanguage,
   }) =>
       throw UnimplementedError();
@@ -136,4 +164,30 @@ class _FakeAiRepository implements AiRepository {
   @override
   Future<AiResult> suggestTitle({required String text}) =>
       throw UnimplementedError();
+}
+
+class _FakeFeynmanOrchestrator extends AiOrchestrationService {
+  _FakeFeynmanOrchestrator() : super(repository: _FakeAiRepository());
+
+  bool called = false;
+
+  @override
+  Future<FeynmanOutput> generateFeynmanExplanationFromNote({
+    required NoteContext context,
+    String? responseLanguage,
+  }) async {
+    called = true;
+    return const FeynmanOutput(
+      simpleExplanation:
+          'Kafka collects events, Spark Streaming processes them, and Drools checks rules in simple terms.',
+      keyConcepts: <String>['Kafka', 'Spark Streaming', 'Drools'],
+      misunderstandings: <String>['Do not treat the filename as the topic.'],
+      knowledgeGaps: <String>['Explain how events move through the pipeline.'],
+      checkQuestions: <String>[
+        'What does Kafka collect?',
+        'Why does Drools matter?',
+      ],
+      nextStep: 'Retell the pipeline in one minute.',
+    );
+  }
 }

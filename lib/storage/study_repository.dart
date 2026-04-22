@@ -179,6 +179,12 @@ class StudyRepository {
           'sort_index': index,
           'label': chunk.label,
           'text': chunk.text,
+          'page_start': chunk.pageStart,
+          'page_end': chunk.pageEnd,
+          'kind': chunk.kind,
+          'summary': chunk.summary,
+          'concepts_json': jsonEncode(chunk.concepts),
+          'relations_json': jsonEncode(chunk.relations),
         });
       }
 
@@ -213,6 +219,66 @@ class StudyRepository {
       id: generationId,
       sourceArtifactId: sourceArtifactId,
     );
+  }
+
+  Future<GenerationResult?> loadLatestGenerationForArtifact(
+    String sourceArtifactId,
+  ) async {
+    final db = await _database.open();
+    final rows = await db.query(
+      'generation_results',
+      where: 'artifact_id = ?',
+      whereArgs: [sourceArtifactId],
+      orderBy: 'created_at DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return GenerationResult(
+      source: row['source']?.toString() ?? 'Generated',
+      title: row['title']?.toString() ?? 'Generated note',
+      summary: row['summary']?.toString() ?? '',
+      keyPoints: _decodeStringList(row['key_points_json']),
+      transcript: row['transcript']?.toString() ?? '',
+      noteBody: row['note_body']?.toString() ?? '',
+      sourceMetadata: _decodeStringMap(row['source_metadata_json']),
+      citations: _decodeMapList(row['citations_json'])
+          .map(
+            (item) => SourceCitation.fromJson(item.cast<String, dynamic>()),
+          )
+          .where((citation) => citation.snippet.trim().isNotEmpty)
+          .toList(growable: false),
+      sourceArtifactId: sourceArtifactId,
+      generationRecordId: row['id']?.toString(),
+    );
+  }
+
+  Future<List<SourceChunk>> loadSourceChunksForArtifact(
+    String sourceArtifactId,
+  ) async {
+    final db = await _database.open();
+    final rows = await db.query(
+      'source_chunks',
+      where: 'artifact_id = ?',
+      whereArgs: [sourceArtifactId],
+      orderBy: 'sort_index ASC',
+    );
+    return rows
+        .map(
+          (row) => SourceChunk(
+            id: row['id']?.toString() ?? 'chunk_missing',
+            label: row['label']?.toString() ?? 'Chunk',
+            text: row['text']?.toString() ?? '',
+            pageStart: _decodeNullableInt(row['page_start']),
+            pageEnd: _decodeNullableInt(row['page_end']),
+            kind: row['kind']?.toString() ?? 'semantic',
+            summary: row['summary']?.toString() ?? '',
+            concepts: _decodeStringList(row['concepts_json']),
+            relations: _decodeStringList(row['relations_json']),
+          ),
+        )
+        .where((chunk) => chunk.text.trim().isNotEmpty)
+        .toList(growable: false);
   }
 
   Future<bool> hasLibraryNotes() async {
@@ -738,6 +804,8 @@ class StudyRepository {
     final payload = jsonEncode(<String, Object?>{
       'inputType': request.inputType.name,
       'sourceLabel': request.sourceLabel,
+      'outputLanguage': request.outputLanguage,
+      'backendPreference': request.backendPreference.name,
       'fileName': request.fileName,
       'fileSizeBytes': request.fileSizeBytes,
       'pageCount': request.pageCount,
@@ -783,5 +851,11 @@ class StudyRepository {
     final first = values.first;
     if (first is int) return first;
     return int.tryParse(first?.toString() ?? '');
+  }
+
+  int? _decodeNullableInt(Object? raw) {
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '');
   }
 }

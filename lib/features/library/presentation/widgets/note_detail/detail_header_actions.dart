@@ -182,7 +182,7 @@ class _DetailActionSections extends StatelessWidget {
             if (showPremiumAiActions)
               _ActionCard(
                 key: const Key('noteActionExplain'),
-                title: 'Explain',
+                title: 'Explain with Feynman',
                 palette: _ActionCardPalette.actions,
                 artwork: const _ExplainActionArtwork(),
                 onTap: onExplain ?? () {},

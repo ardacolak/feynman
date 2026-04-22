@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:ogrenme_ui_clone/features/ai/application/ai_orchestration_service.dart';
 import 'package:ogrenme_ui_clone/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_action.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_failure.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_result.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/repositories/ai_repository.dart';
 
 enum AiActionStatus { idle, loading, success, failure }
@@ -10,9 +12,15 @@ enum AiActionStatus { idle, loading, success, failure }
 class AiActionController extends ChangeNotifier {
   AiActionController({
     AiRepository? repository,
-  }) : _repository = repository ?? AiRepositoryImpl.instance;
+    AiOrchestrationService? orchestrator,
+  })  : _repository = repository ?? AiRepositoryImpl.instance,
+        _orchestrator = orchestrator ??
+            AiOrchestrationService(
+              repository: repository ?? AiRepositoryImpl.instance,
+            );
 
   final AiRepository _repository;
+  final AiOrchestrationService _orchestrator;
 
   AiActionStatus _status = AiActionStatus.idle;
   AiAction? _runningAction;
@@ -73,6 +81,26 @@ class AiActionController extends ChangeNotifier {
     return _execute(
       AiAction.generateFlashcards,
       () => _repository.generateFlashcards(text: text, title: title),
+    );
+  }
+
+  Future<AiResult?> generateFeynmanExplanationFromNote({
+    required NoteContext context,
+    String? responseLanguage,
+  }) {
+    return _execute(
+      AiAction.generateFeynmanExplanation,
+      () async {
+        final output = await _orchestrator.generateFeynmanExplanationFromNote(
+          context: context,
+          responseLanguage: responseLanguage,
+        );
+        return AiResult(
+          action: AiAction.generateFeynmanExplanation,
+          text: output.simpleExplanation,
+          feynmanOutput: output,
+        );
+      },
     );
   }
 

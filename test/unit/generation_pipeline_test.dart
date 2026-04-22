@@ -22,7 +22,14 @@ class _FakeYoutubeTranscriptClient implements YoutubeTranscriptClient {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Generation pipeline', () {
+    GenerationService localService() => GenerationService.test(
+          aiGateway: const LocalGenerationGateway(),
+          localGateway: const LocalGenerationGateway(),
+        );
+
     test('pdf bytes are actually extracted into transcript', () async {
       final document = PdfDocument();
       final page = document.pages.add();
@@ -33,7 +40,7 @@ void main() {
       final bytes = document.saveSync();
       document.dispose();
 
-      final result = await GenerationService.instance.generate(
+      final result = await localService().generate(
         GenerationRequest(
           inputType: GenerationInputType.pdf,
           sourceLabel: 'PDF book or document',
@@ -53,7 +60,7 @@ void main() {
     });
 
     test('pdf request returns metadata and citations', () async {
-      final result = await GenerationService.instance.generate(
+      final result = await localService().generate(
         const GenerationRequest(
           inputType: GenerationInputType.pdf,
           sourceLabel: 'PDF book or document',
@@ -65,12 +72,12 @@ void main() {
         ),
       );
 
-      expect(result.title, 'Biology Notes');
+      expect(result.title, 'Generated Topic from PDF');
       expect(result.sourceMetadata['File'], 'biology_notes.pdf');
       expect(result.sourceMetadata['Pages'], '24 pages');
       expect(result.sourceMetadata['Pipeline'], 'pdf_ingestion_scaffold');
       expect(result.citations, isNotEmpty);
-      expect(result.noteBody, contains('Source references'));
+      expect(result.noteBody, contains('Source excerpts'));
     });
 
     test('empty pdf bytes are rejected instead of summarized as metadata',
@@ -81,7 +88,7 @@ void main() {
       document.dispose();
 
       expect(
-        () => GenerationService.instance.generate(
+        () => localService().generate(
           GenerationRequest(
             inputType: GenerationInputType.pdf,
             sourceLabel: 'PDF book or document',
@@ -103,6 +110,8 @@ void main() {
 
     test('youtube request returns grounded source payload', () async {
       final service = GenerationService.test(
+        aiGateway: const LocalGenerationGateway(),
+        localGateway: const LocalGenerationGateway(),
         ingestionRegistry: SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             YoutubeSourceIngestor(
@@ -148,6 +157,8 @@ void main() {
 
     test('youtube request surfaces transcript unavailable', () async {
       final service = GenerationService.test(
+        aiGateway: const LocalGenerationGateway(),
+        localGateway: const LocalGenerationGateway(),
         ingestionRegistry: SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             YoutubeSourceIngestor(
@@ -159,7 +170,7 @@ void main() {
 
       expect(
         () => service.generate(
-          const GenerationRequest(
+          GenerationRequest(
             inputType: GenerationInputType.youtube,
             sourceLabel: 'YouTube Video',
             url: 'https://www.youtube.com/watch?v=notranscript123',
@@ -171,7 +182,7 @@ void main() {
     });
 
     test('uploaded audio transcript flows into note generation', () async {
-      final result = await GenerationService.instance.generate(
+      final result = await localService().generate(
         const GenerationRequest(
           inputType: GenerationInputType.uploadedAudio,
           sourceLabel: 'Upload Audio',
@@ -193,7 +204,7 @@ void main() {
 
     test('uploaded audio rejects unavailable stub transcription', () async {
       expect(
-        () => GenerationService.instance.generate(
+        () => localService().generate(
           const GenerationRequest(
             inputType: GenerationInputType.uploadedAudio,
             sourceLabel: 'Upload Audio',
@@ -214,7 +225,7 @@ void main() {
 
     test('captured input rejects empty OCR/manual text', () async {
       expect(
-        () => GenerationService.instance.generate(
+        () => localService().generate(
           const GenerationRequest(
             inputType: GenerationInputType.capturedTextImage,
             sourceLabel: 'Capture Text or Image',

@@ -58,6 +58,14 @@ void main() {
             id: 'pdf_chunk_1',
             label: 'PDF chunk 1',
             text: 'Photosynthesis converts sunlight into stored energy.',
+            pageStart: 2,
+            pageEnd: 3,
+            summary:
+                'Main idea: Photosynthesis converts sunlight into stored energy.',
+            concepts: <String>['Photosynthesis', 'Sunlight'],
+            relations: <String>[
+              'Photosynthesis converts sunlight into stored energy.',
+            ],
           ),
         ],
       ),
@@ -119,6 +127,12 @@ void main() {
       where: 'id = ?',
       whereArgs: [generation.id],
     );
+    final loadedChunks = await repository.loadSourceChunksForArtifact(
+      source.id,
+    );
+    final cachedGeneration = await repository.loadLatestGenerationForArtifact(
+      source.id,
+    );
 
     expect(source.contentHash, isNotEmpty);
     expect(loadedNotes, hasLength(1));
@@ -126,7 +140,12 @@ void main() {
     expect(loadedNotes.single['generationRecordId'], generation.id);
     expect(chunkRows, hasLength(1));
     expect(chunkRows.single['text'], contains('sunlight'));
+    expect(chunkRows.single['summary'], contains('Photosynthesis'));
+    expect(loadedChunks.single.pageStart, 2);
+    expect(loadedChunks.single.concepts, contains('Photosynthesis'));
     expect(generationRows, hasLength(1));
+    expect(cachedGeneration?.generationRecordId, generation.id);
+    expect(cachedGeneration?.title, 'Lesson');
   });
 
   test('upsertSourceArtifact reuses content hash and refreshes chunks',

@@ -4,6 +4,8 @@ import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_request.dart';
 class FeynmanPrompts {
   FeynmanPrompts._();
 
+  static const String qualityFeedbackKey = 'quality_feedback';
+
   static const String _coachPersona =
       'You are a Feynman learning coach. You are encouraging, kind, and professional. '
       'You speak like a patient exam coach who genuinely wants the student to succeed. '
@@ -41,6 +43,7 @@ class FeynmanPrompts {
   }) {
     final context = request.noteContext;
     final lang = request.responseLanguage;
+    final qualityFeedback = request.metadata[qualityFeedbackKey]?.trim();
     return AiPromptTemplate(
       systemInstruction: _buildSystemInstruction(lang),
       prompt: [
@@ -48,8 +51,16 @@ class FeynmanPrompts {
         if (context != null) context.toPromptContext() else request.input,
         '',
         'Explain this note with the Feynman technique for a learner.',
-        'Use only the note. Prefer simple words, concrete examples from the note, '
-            'and short checks for understanding.',
+        'Use only the note. Prefer the global summary, concept graph, section map, and retrieved chunks when present.',
+        'Use simple words, but separate the important concepts, give a concrete example from the source, and name likely misunderstandings.',
+        'If the note is academic, explain the problem, approach, components, technologies, and results in plain language when those details are present.',
+        'Avoid generic filler such as "this note discusses" unless followed by concrete content.',
+        if (qualityFeedback != null && qualityFeedback.isNotEmpty) ...[
+          '',
+          'Retry feedback from validator:',
+          qualityFeedback,
+          'Regenerate a stronger explanation grounded more directly in the note.',
+        ],
         'Return JSON only, no markdown, no extra text.',
       ].join('\n'),
       responseJsonSchema: _explanationSchema,

@@ -49,6 +49,11 @@ class FirebaseAiGateway implements AiGateway {
         'Firebase AI is not available in this location.',
       );
     } on ServiceApiNotEnabled catch (error) {
+      if (_isAppCheckFailure(error.message)) {
+        throw const AiProviderFailure(
+          'Firebase AI rejected the App Check token. Refresh or register the App Check debug token for this app, or use Play Integrity for release builds.',
+        );
+      }
       throw AiProviderFailure(error.message);
     } on FirebaseAIException catch (error) {
       final message = error.message.toLowerCase();
@@ -67,7 +72,7 @@ class FirebaseAiGateway implements AiGateway {
   static Future<AiGatewayResponse> _defaultRequestRunner(
     AiGatewayRequest request,
   ) async {
-    final model = AiModelFactory.create(
+    final model = await AiModelFactory.create(
       modelName: request.model,
       backend: request.backend,
       location: request.location,
@@ -89,15 +94,18 @@ class FirebaseAiGateway implements AiGateway {
 class AiModelFactory {
   AiModelFactory._();
 
-  static GenerativeModel create({
+  static Future<GenerativeModel> create({
     required String modelName,
     required String backend,
     required String location,
     required String systemInstruction,
-  }) {
+  }) async {
     final app = Firebase.app();
     final auth = FirebaseAuth.instanceFor(app: app);
     final appCheck = _appCheckIfEnabled(app);
+    if (appCheck != null) {
+      await _refreshAppCheckToken(appCheck);
+    }
     final normalizedBackend = backend.trim().toLowerCase();
     final sdk = normalizedBackend == 'vertex'
         ? FirebaseAI.vertexAI(
@@ -125,6 +133,33 @@ class AiModelFactory {
     if (!enabled) return null;
     return FirebaseAppCheck.instanceFor(app: app);
   }
+
+  static Future<void> _refreshAppCheckToken(FirebaseAppCheck appCheck) async {
+    try {
+      final token = await appCheck.getToken(true).timeout(
+            const Duration(seconds: 15),
+          );
+      if ((token ?? '').trim().isEmpty) {
+        throw const AiProviderFailure(
+          'Firebase App Check returned an empty token before the AI request.',
+        );
+      }
+    } on AiFailure {
+      rethrow;
+    } catch (error) {
+      throw AiProviderFailure(
+        'Firebase App Check token refresh failed before the AI request: $error',
+      );
+    }
+  }
+}
+
+bool _isAppCheckFailure(String message) {
+  final lower = message.toLowerCase();
+  return lower.contains('app check') ||
+      lower.contains('appcheck') ||
+      lower.contains('app attestation') ||
+      lower.contains('attestation token');
 }
 
 class AiGenerationConfigFactory {
