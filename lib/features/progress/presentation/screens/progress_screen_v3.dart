@@ -23,8 +23,7 @@ const Color _kAmber = Color(0xFFF59E0B);
 const Color _kOrange = Color(0xFFFB923C);
 const Color _kTrack = Color(0xFFE8E7DD);
 const Color _kInactiveStroke = Color(0xFFDAD7D2);
-const String _kMascotAsset =
-    'assets/branding/Sevimli ay\u0131 kitap okuyor.png';
+const String _kMascotAsset = 'assets/branding/create_notes_bear.png';
 const double _kCardRadius = 16;
 
 class ProgressScreenV3 extends StatefulWidget {
@@ -98,15 +97,15 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 24),
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(maxWidth: 430),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _ProgressHeader(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   _StreakSummaryCard(snapshot: _snapshot),
                   const SizedBox(height: 12),
                   _WeeklyTrackerCard(snapshot: _snapshot),
@@ -126,16 +125,16 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
                   const SizedBox(height: 10),
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final compact = constraints.maxWidth < 400;
-                      final rightPanelWidth = compact
-                          ? math.max(112.0, constraints.maxWidth * 0.27)
-                          : 146.0;
-                      final columnGap = compact ? 8.0 : 12.0;
+                      final rightPanelWidth = math.max(
+                        106.0,
+                        math.min(124.0, constraints.maxWidth * 0.31),
+                      );
+                      const columnGap = 9.0;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Expanded(child: _LearningJourneyRoadmap()),
-                          SizedBox(width: columnGap),
+                          const SizedBox(width: columnGap),
                           SizedBox(
                             width: rightPanelWidth,
                             child: const _LevelStatsCard(),
@@ -164,84 +163,99 @@ class _ProgressHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 104,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(10, 6, 126, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Progress',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: _kTextPrimary,
-                    letterSpacing: -0.7,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Keep your streak alive and\ncontinue your learning journey.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: _kTextBody,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: -8,
-            right: -2,
-            child: SizedBox(
-              width: 138,
-              height: 108,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Positioned(
-                    left: 8,
-                    top: 18,
-                    child: _Sparkle(size: 12, color: _kYellow),
-                  ),
-                  const Positioned(
-                    left: 16,
-                    top: 52,
-                    child: _Sparkle(size: 10, color: _kLime),
-                  ),
-                  const Positioned(
-                    right: 18,
-                    top: 14,
-                    child: _Sparkle(size: 10, color: _kOrange),
-                  ),
-                  const Positioned(
-                    right: 6,
-                    top: 48,
-                    child: _Sparkle(size: 10, color: _kYellow),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Image.asset(
-                      _kMascotAsset,
-                      width: 126,
-                      height: 104,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const _MascotFallback(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final mascotWidth = math.min(150.0, constraints.maxWidth * 0.38);
+        return SizedBox(
+          height: 96,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(10, 8, mascotWidth - 8, 0),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Progress',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: _kTextPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 6),
+                    Text(
+                      'Keep your streak alive and\ncontinue your learning journey.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: _kTextBody,
+                        height: 1.36,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Positioned(
+                top: -4,
+                right: 4,
+                child: SizedBox(
+                  width: mascotWidth,
+                  height: 104,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Positioned(
+                        left: 7,
+                        top: 26,
+                        child: _Sparkle(size: 9, color: _kYellow),
+                      ),
+                      const Positioned(
+                        left: 18,
+                        top: 56,
+                        child: _Sparkle(size: 9, color: _kLime),
+                      ),
+                      const Positioned(
+                        right: 20,
+                        top: 16,
+                        child: _Sparkle(size: 9, color: _kYellow),
+                      ),
+                      const Positioned(
+                        right: 5,
+                        top: 48,
+                        child: _Sparkle(size: 9, color: _kOrange),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: ClipRect(
+                          child: Align(
+                            alignment: Alignment.bottomRight,
+                            widthFactor: 0.76,
+                            heightFactor: 0.78,
+                            child: Transform.translate(
+                              offset: const Offset(10, 7),
+                              child: Image.asset(
+                                _kMascotAsset,
+                                width: mascotWidth * 1.3,
+                                height: 108,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) =>
+                                    const _MascotFallback(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -287,154 +301,156 @@ class _StreakSummaryCard extends StatelessWidget {
     final activeDays = snapshot?.activeDaysThisWeek ?? 5;
 
     return _SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       backgroundColor: _kGreenTint,
       borderColor: const Color(0xFFD9EFB6),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 92,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
+      child: SizedBox(
+        height: 98,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(
+              width: 100,
+              child: Center(
                 child: _FireBadgeDecoration(),
               ),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 2, right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RichText(
-                    text: TextSpan(
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 2, right: 8, top: 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        TextSpan(
-                          text: '$streak',
+                        Text(
+                          '$streak',
                           style: const TextStyle(
-                            fontSize: 28,
+                            fontSize: 34,
                             fontWeight: FontWeight.w800,
                             color: _kGreenDark,
-                            letterSpacing: -0.8,
                           ),
                         ),
-                        const TextSpan(text: ' '),
-                        const TextSpan(
-                          text: 'day streak',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: _kGreenDark,
-                            letterSpacing: -0.2,
+                        const SizedBox(width: 6),
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 7),
+                          child: Text(
+                            'day streak',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: _kGreenDark,
+                              letterSpacing: -0.2,
+                            ),
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 5),
+                    _MetricLine(
+                      icon: Icons.star_rounded,
+                      iconColor: _kYellow,
+                      spans: [
+                        const TextSpan(
+                          text: 'Best: ',
+                          style: TextStyle(
+                            color: _kTextBody,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        TextSpan(
+                          text: '$bestStreak',
+                          style: const TextStyle(
+                            color: _kGreenDark,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const TextSpan(
+                          text: ' days',
+                          style: TextStyle(
+                            color: _kTextBody,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    _MetricLine(
+                      icon: Icons.calendar_month_rounded,
+                      iconColor: _kGreenDark,
+                      maxLines: 2,
+                      spans: [
+                        TextSpan(
+                          text: '$activeDays',
+                          style: const TextStyle(
+                            color: _kGreenDark,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const TextSpan(
+                          text: ' active days this week',
+                          style: TextStyle(
+                            color: _kTextBody,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              width: 1,
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              color: const Color(0xFFDCEBC8),
+            ),
+            const SizedBox(width: 9),
+            const SizedBox(
+              width: 72,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Keep going!',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: _kGreenDark,
+                    ),
                   ),
-                  const SizedBox(height: 7),
-                  _MetricLine(
-                    icon: Icons.star_rounded,
-                    iconColor: _kYellow,
-                    spans: [
-                      const TextSpan(
-                        text: 'Best: ',
-                        style: TextStyle(
-                          color: _kTextBody,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '$bestStreak',
-                        style: const TextStyle(
-                          color: _kGreenDark,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ' days',
-                        style: TextStyle(
-                          color: _kTextBody,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: 9),
+                  _HexBadge(
+                    size: 46,
+                    outerColor: Color(0xFFFFD04F),
+                    innerColor: Color(0xFFF7B500),
+                    insetColor: Color(0xFFFFE079),
+                    child: Icon(
+                      Icons.bolt_rounded,
+                      color: Colors.white,
+                      size: 21,
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  _MetricLine(
-                    icon: Icons.calendar_month_rounded,
-                    iconColor: _kGreenDark,
-                    maxLines: 2,
-                    spans: [
-                      TextSpan(
-                        text: '$activeDays',
-                        style: const TextStyle(
-                          color: _kGreenDark,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ' active days this week',
-                        style: TextStyle(
-                          color: _kTextBody,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: 7),
+                  Text(
+                    '+10 XP',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: _kGreenDark,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-          Container(
-            width: 1,
-            height: 78,
-            color: const Color(0xFFDCEBC8),
-          ),
-          const SizedBox(width: 10),
-          const SizedBox(
-            width: 72,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Keep going!',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: _kGreenDark,
-                  ),
-                ),
-                SizedBox(height: 9),
-                _HexBadge(
-                  size: 46,
-                  outerColor: Color(0xFFFFD04F),
-                  innerColor: Color(0xFFF7B500),
-                  insetColor: Color(0xFFFFE079),
-                  child: Icon(
-                    Icons.bolt_rounded,
-                    color: Colors.white,
-                    size: 21,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '+10 XP',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: _kGreenDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -477,35 +493,35 @@ class _FireBadgeDecoration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 108,
-      height: 86,
+      width: 100,
+      height: 90,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           const Positioned(
-            left: 12,
-            top: 3,
+            left: 5,
+            top: 5,
             child: _Sparkle(size: 10, color: _kYellow),
           ),
           const Positioned(
-            right: 11,
+            right: 8,
             top: 6,
-            child: _Sparkle(size: 9, color: _kYellow),
+            child: _Sparkle(size: 8.5, color: _kYellow),
           ),
           Positioned(
-            top: 10,
+            top: 9,
             child: Container(
-              width: 74,
-              height: 74,
+              width: 76,
+              height: 76,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: _kCardShadow,
-                    blurRadius: 18,
-                    offset: Offset(0, 6),
+                    blurRadius: 20,
+                    offset: Offset(0, 7),
                   ),
                 ],
               ),
@@ -524,7 +540,7 @@ class _FireBadgeDecoration extends StatelessWidget {
                   },
                   child: const Icon(
                     Icons.local_fire_department_rounded,
-                    size: 47,
+                    size: 50,
                     color: Colors.white,
                   ),
                 ),
@@ -532,12 +548,12 @@ class _FireBadgeDecoration extends StatelessWidget {
             ),
           ),
           const Positioned(
-            left: 7,
+            left: 2,
             bottom: 8,
             child: _LeafDecoration(flip: false),
           ),
           const Positioned(
-            right: 8,
+            right: 2,
             bottom: 8,
             child: _LeafDecoration(flip: true),
           ),
@@ -627,10 +643,11 @@ class _WeeklyTrackerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final weekStates = _buildWeekStates();
     return _SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
       child: Column(
         children: [
           const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'This week',
@@ -644,7 +661,7 @@ class _WeeklyTrackerCard extends StatelessWidget {
               Text(
                 'Great effort! Keep it up!',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: _kGreenDark,
                 ),
@@ -657,11 +674,96 @@ class _WeeklyTrackerCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final state in weekStates)
-                Expanded(
-                  child: _WeekStatusDot(state: state),
-                ),
+              for (final state in weekStates) _WeekStatusDot(state: state),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeekStatusDot extends StatelessWidget {
+  final _WeekVisualState state;
+
+  const _WeekStatusDot({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget circle;
+    if (state.today) {
+      circle = Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: _kAmber, width: 2),
+        ),
+        child: Center(
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: const BoxDecoration(
+              color: _kYellow,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      );
+    } else if (state.complete) {
+      circle = Container(
+        width: 31,
+        height: 31,
+        decoration: const BoxDecoration(
+          color: _kLime,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.check_rounded,
+          size: 20,
+          color: Colors.white,
+        ),
+      );
+    } else {
+      circle = Container(
+        width: 31,
+        height: 31,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: _kInactiveStroke, width: 1.8),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: 42,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          circle,
+          const SizedBox(height: 7),
+          Text(
+            state.label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: state.today ? _kAmber : _kTextBody,
+            ),
+          ),
+          SizedBox(
+            height: 14,
+            child: state.today
+                ? const Text(
+                    'Today',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: _kAmber,
+                    ),
+                  )
+                : null,
           ),
         ],
       ),
@@ -691,142 +793,78 @@ class _WeekVisualState {
   });
 }
 
-class _WeekStatusDot extends StatelessWidget {
-  final _WeekVisualState state;
-
-  const _WeekStatusDot({required this.state});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget circle;
-    if (state.today) {
-      circle = Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: _kAmber, width: 2),
-        ),
-        child: Center(
-          child: Container(
-            width: 22,
-            height: 22,
-            decoration: const BoxDecoration(
-              color: _kYellow,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      );
-    } else if (state.complete) {
-      circle = Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(
-          color: _kLime,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.check_rounded,
-          size: 20,
-          color: Colors.white,
-        ),
-      );
-    } else {
-      circle = Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: _kInactiveStroke, width: 2),
-        ),
-      );
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        circle,
-        const SizedBox(height: 7),
-        Text(
-          state.label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: state.today ? _kAmber : _kTextBody,
-          ),
-        ),
-        SizedBox(
-          height: 14,
-          child: state.today
-              ? const Text(
-                  'Today',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: _kAmber,
-                  ),
-                )
-              : null,
-        ),
-      ],
-    );
-  }
-}
-
 class _LearningJourneyRoadmap extends StatelessWidget {
   const _LearningJourneyRoadmap();
 
-  static const double _height = 525;
+  static const Size _designSize = Size(230, 338);
   static const List<_JourneyNodeData> _nodes = [
     _JourneyNodeData(
-      anchor: Offset(0.35, 0.16),
-      side: _JourneyLabelSide.left,
+      center: Offset(82, 58),
+      labelOrigin: Offset(2, 49),
+      labelWidth: 60,
+      labelAlign: TextAlign.right,
       state: _JourneyNodeState.complete,
+      size: 40,
       day: 7,
       title: 'Review & Grow',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.56, 0.29),
-      side: _JourneyLabelSide.right,
+      center: Offset(158, 103),
+      labelOrigin: Offset(178, 92),
+      labelWidth: 50,
+      labelAlign: TextAlign.left,
       state: _JourneyNodeState.complete,
+      size: 40,
       day: 6,
       title: 'Real World\nPractice',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.35, 0.43),
-      side: _JourneyLabelSide.left,
+      center: Offset(72, 151),
+      labelOrigin: Offset(0, 140),
+      labelWidth: 60,
+      labelAlign: TextAlign.right,
       state: _JourneyNodeState.complete,
+      size: 40,
       day: 5,
       title: 'Express Ideas',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.43, 0.56),
-      side: _JourneyLabelSide.right,
+      center: Offset(158, 196),
+      labelOrigin: Offset(181, 176),
+      labelWidth: 49,
+      labelAlign: TextAlign.left,
       state: _JourneyNodeState.today,
+      size: 58,
       day: 4,
       title: 'Build Sentences',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.35, 0.71),
-      side: _JourneyLabelSide.left,
+      center: Offset(69, 239),
+      labelOrigin: Offset(0, 228),
+      labelWidth: 62,
+      labelAlign: TextAlign.right,
       state: _JourneyNodeState.complete,
+      size: 40,
       day: 3,
       title: 'Key Vocabulary',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.53, 0.84),
-      side: _JourneyLabelSide.right,
+      center: Offset(157, 283),
+      labelOrigin: Offset(181, 271),
+      labelWidth: 47,
+      labelAlign: TextAlign.left,
       state: _JourneyNodeState.locked,
+      size: 38,
       day: 2,
       title: 'Simple Phrases',
     ),
     _JourneyNodeData(
-      anchor: Offset(0.35, 0.96),
-      side: _JourneyLabelSide.left,
+      center: Offset(76, 323),
+      labelOrigin: Offset(6, 311),
+      labelWidth: 56,
+      labelAlign: TextAlign.right,
       state: _JourneyNodeState.complete,
+      size: 40,
       day: 1,
       title: 'Get Started',
     ),
@@ -834,84 +872,74 @@ class _LearningJourneyRoadmap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: _height,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final chestAnchor = Offset(width * 0.50, 34);
-          final centers = _nodes
-              .map((node) => Offset(
-                    width * node.anchor.dx,
-                    _height * node.anchor.dy,
-                  ))
-              .toList(growable: false);
-          final pathPoints = <Offset>[chestAnchor, ...centers];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = constraints.maxWidth / _designSize.width;
+        final height = _designSize.height * scale;
+        final pathPoints = <Offset>[
+          const Offset(148, 33),
+          ..._nodes.map((node) => node.center),
+          const Offset(108, 333),
+        ];
 
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _JourneyPathPainter(points: pathPoints),
+        return SizedBox(
+          height: height,
+          child: ClipRect(
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: _designSize.width,
+                height: _designSize.height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _JourneyPathPainter(points: pathPoints),
+                      ),
+                    ),
+                    const Positioned(
+                      left: 118,
+                      top: 2,
+                      child: _TreasureChestDecoration(),
+                    ),
+                    const Positioned(
+                      left: 158,
+                      top: 18,
+                      child: _MilestoneCaption(),
+                    ),
+                    for (final node in _nodes) _buildNode(node),
+                    const Positioned(
+                      left: 91,
+                      bottom: 1,
+                      child: _GrassDecoration(),
+                    ),
+                    const Positioned(
+                      left: 164,
+                      bottom: 0,
+                      child: _FlowerDecoration(),
+                    ),
+                  ],
                 ),
               ),
-              Positioned(
-                left: chestAnchor.dx - 28,
-                top: chestAnchor.dy - 10,
-                child: const _TreasureChestDecoration(),
-              ),
-              Positioned(
-                left: chestAnchor.dx + 28,
-                top: chestAnchor.dy - 2,
-                child: const _MilestoneCaption(),
-              ),
-              for (var index = 0; index < _nodes.length; index++)
-                _buildNode(
-                  constraints: constraints,
-                  node: _nodes[index],
-                  center: centers[index],
-                ),
-              Positioned(
-                left: width * 0.41,
-                bottom: 6,
-                child: const _GrassDecoration(),
-              ),
-              Positioned(
-                left: width * 0.70,
-                bottom: 4,
-                child: const _FlowerDecoration(),
-              ),
-            ],
-          );
-        },
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildNode({
-    required BoxConstraints constraints,
-    required _JourneyNodeData node,
-    required Offset center,
-  }) {
-    const double regularSize = 44;
-    const double todaySize = 58;
-    final nodeSize =
-        node.state == _JourneyNodeState.today ? todaySize : regularSize;
-
+  Widget _buildNode(_JourneyNodeData node) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
-          left: center.dx - nodeSize / 2,
-          top: center.dy - nodeSize / 2,
-          child: _JourneyNode(state: node.state, size: nodeSize),
+          left: node.center.dx - node.size / 2,
+          top: node.center.dy - node.size / 2,
+          child: _JourneyNode(state: node.state, size: node.size),
         ),
-        _JourneyLabel(
-          node: node,
-          center: center,
-          availableWidth: constraints.maxWidth,
-        ),
+        _JourneyLabel(node: node),
       ],
     );
   }
@@ -919,19 +947,23 @@ class _LearningJourneyRoadmap extends StatelessWidget {
 
 enum _JourneyNodeState { complete, today, locked }
 
-enum _JourneyLabelSide { left, right }
-
 class _JourneyNodeData {
-  final Offset anchor;
-  final _JourneyLabelSide side;
+  final Offset center;
+  final Offset labelOrigin;
+  final double labelWidth;
+  final TextAlign labelAlign;
   final _JourneyNodeState state;
+  final double size;
   final int day;
   final String title;
 
   const _JourneyNodeData({
-    required this.anchor,
-    required this.side,
+    required this.center,
+    required this.labelOrigin,
+    required this.labelWidth,
+    required this.labelAlign,
     required this.state,
+    required this.size,
     required this.day,
     required this.title,
   });
@@ -1031,24 +1063,18 @@ class _JourneyNode extends StatelessWidget {
 
 class _JourneyLabel extends StatelessWidget {
   final _JourneyNodeData node;
-  final Offset center;
-  final double availableWidth;
 
   const _JourneyLabel({
     required this.node,
-    required this.center,
-    required this.availableWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isRight = node.side == _JourneyLabelSide.right;
     final isToday = node.state == _JourneyNodeState.today;
-    const labelWidth = 56.0;
-    final sideGap = isToday ? 34.0 : 30.0;
     final label = Column(
-      crossAxisAlignment:
-          isRight ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      crossAxisAlignment: node.labelAlign == TextAlign.right
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isToday)
@@ -1070,8 +1096,8 @@ class _JourneyLabel extends StatelessWidget {
           ),
         Text(
           'Day ${node.day}',
-          style: TextStyle(
-            fontSize: 11,
+          style: const TextStyle(
+            fontSize: 10.5,
             fontWeight: FontWeight.w800,
             color: _kGreenDark,
           ),
@@ -1079,30 +1105,21 @@ class _JourneyLabel extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           node.title,
-          textAlign: isRight ? TextAlign.left : TextAlign.right,
+          textAlign: node.labelAlign,
           style: const TextStyle(
             fontSize: 9.5,
             fontWeight: FontWeight.w600,
             color: _kTextBody,
-            height: 1.2,
+            height: 1.15,
           ),
         ),
       ],
     );
 
-    if (isRight) {
-      return Positioned(
-        left: math.min(center.dx + sideGap, availableWidth - labelWidth - 2),
-        top: center.dy - (isToday ? 28 : 18),
-        width: labelWidth,
-        child: label,
-      );
-    }
-
     return Positioned(
-      left: math.max(0, center.dx - sideGap - labelWidth),
-      top: center.dy - 18,
-      width: labelWidth,
+      left: node.labelOrigin.dx,
+      top: node.labelOrigin.dy,
+      width: node.labelWidth,
       child: label,
     );
   }
@@ -1118,33 +1135,35 @@ class _JourneyPathPainter extends CustomPainter {
     if (points.length < 2) return;
     final basePaint = Paint()
       ..color = const Color(0xFFCFE7A4)
-      ..strokeWidth = 12
+      ..strokeWidth = 10
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final innerPaint = Paint()
       ..color = const Color(0xFFF1FAD6)
-      ..strokeWidth = 7
+      ..strokeWidth = 5.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final shadowPaint = Paint()
       ..color = const Color(0x12000000)
-      ..strokeWidth = 15
+      ..strokeWidth = 13
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
 
     final path = Path()..moveTo(points.first.dx, points.first.dy);
     for (var index = 0; index < points.length - 1; index++) {
       final start = points[index];
       final end = points[index + 1];
       final controlY = (start.dy + end.dy) / 2;
+      final startPull = start.dx + (end.dx - start.dx) * 0.18;
+      final endPull = end.dx - (end.dx - start.dx) * 0.18;
       path.cubicTo(
-        start.dx,
+        startPull,
         controlY,
-        end.dx,
+        endPull,
         controlY,
         end.dx,
         end.dy,
@@ -1432,105 +1451,107 @@ class _LevelStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const double progress = 420 / 750;
     return _SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      child: Column(
-        children: [
-          const SizedBox(height: 4),
-          const SizedBox(
-            width: 86,
-            height: 78,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Positioned(
-                  left: 6,
-                  top: 18,
-                  child: _Sparkle(size: 10, color: _kGreen),
-                ),
-                Positioned(
-                  right: 4,
-                  top: 10,
-                  child: _Sparkle(size: 10, color: _kGreenSoft),
-                ),
-                _HexBadge(
-                  size: 74,
-                  outerColor: Color(0xFF96DC78),
-                  innerColor: Color(0xFF56B34B),
-                  insetColor: Color(0xFF78CB67),
-                  child: Text(
-                    '3',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Level 3',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: _kGreenDark,
-              letterSpacing: -0.2,
-            ),
-          ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: SizedBox(
-              height: 11,
+      padding: const EdgeInsets.fromLTRB(13, 18, 13, 18),
+      child: SizedBox(
+        height: 234,
+        child: Column(
+          children: [
+            const SizedBox(
+              width: 78,
+              height: 74,
               child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
                 children: [
-                  Container(color: _kTrack),
-                  FractionallySizedBox(
-                    widthFactor: progress,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF49C324), _kGreenDark],
-                        ),
-                        borderRadius: BorderRadius.circular(999),
+                  Positioned(
+                    left: 0,
+                    top: 24,
+                    child: _Sparkle(size: 9, color: _kGreen),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: 12,
+                    child: _Sparkle(size: 9, color: _kGreenSoft),
+                  ),
+                  _HexBadge(
+                    size: 68,
+                    outerColor: Color(0xFF96DC78),
+                    innerColor: Color(0xFF56B34B),
+                    insetColor: Color(0xFF78CB67),
+                    child: Text(
+                      '3',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            '420 / 750 XP',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: _kTextBody,
+            const SizedBox(height: 7),
+            const Text(
+              'Level 3',
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: _kGreenDark,
+                letterSpacing: -0.2,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          const _LevelStatDivider(),
-          const SizedBox(height: 16),
-          const _LevelStatRow(
-            icon: Icons.bolt_rounded,
-            iconColor: _kYellow,
-            value: '42 XP',
-            subtitle: 'this week',
-          ),
-          const SizedBox(height: 16),
-          const _LevelStatDivider(),
-          const SizedBox(height: 16),
-          const _LevelStatRow(
-            icon: Icons.track_changes_rounded,
-            iconColor: _kGreenDark,
-            value: '2 lessons',
-            subtitle: 'to next badge',
-          ),
-        ],
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: SizedBox(
+                height: 9,
+                child: Stack(
+                  children: [
+                    Container(color: _kTrack),
+                    FractionallySizedBox(
+                      widthFactor: progress,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF49C324), _kGreenDark],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+            const Text(
+              '420 / 750 XP',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: _kTextBody,
+              ),
+            ),
+            const Spacer(),
+            const _LevelStatDivider(),
+            const SizedBox(height: 13),
+            const _LevelStatRow(
+              icon: Icons.bolt_rounded,
+              iconColor: _kYellow,
+              value: '42 XP',
+              subtitle: 'this week',
+            ),
+            const SizedBox(height: 13),
+            const _LevelStatDivider(),
+            const SizedBox(height: 13),
+            const _LevelStatRow(
+              icon: Icons.track_changes_rounded,
+              iconColor: _kGreenDark,
+              value: '2 lessons',
+              subtitle: 'to next badge',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1566,8 +1587,8 @@ class _LevelStatRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 24, color: iconColor),
-        const SizedBox(width: 10),
+        Icon(icon, size: 22, color: iconColor),
+        const SizedBox(width: 9),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1575,7 +1596,7 @@ class _LevelStatRow extends StatelessWidget {
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: _kGreenDark,
                 ),
@@ -1584,7 +1605,7 @@ class _LevelStatRow extends StatelessWidget {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: _kTextBody,
                 ),
@@ -1702,20 +1723,20 @@ class _ProgressBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = math.max(safeBottom, 10.0);
     return SizedBox(
-      height: bottomInset + 98,
+      height: bottomInset + 88,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            left: 10,
-            right: 10,
+            left: 8,
+            right: 8,
             bottom: bottomInset,
             child: Container(
-              height: 76,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              height: 68,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: _kCardBorder),
                 boxShadow: const [
                   BoxShadow(
@@ -1743,7 +1764,7 @@ class _ProgressBottomNavBar extends StatelessWidget {
                       onTap: () => onTabSelected(1),
                     ),
                   ),
-                  const SizedBox(width: 74),
+                  const SizedBox(width: 64),
                   const Expanded(
                     child: _BottomNavItem(
                       icon: Icons.bar_chart_rounded,
@@ -1766,20 +1787,20 @@ class _ProgressBottomNavBar extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
-            bottom: bottomInset + 22,
+            bottom: bottomInset + 17,
             child: Center(
               child: GestureDetector(
                 onTap: onPlusTap,
                 child: Container(
-                  width: 58,
-                  height: 58,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [Color(0xFF4A505C), Color(0xFF2E3440)],
                     ),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(16),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x26000000),
@@ -1790,7 +1811,7 @@ class _ProgressBottomNavBar extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.add_rounded,
-                    size: 36,
+                    size: 33,
                     color: Colors.white,
                   ),
                 ),
@@ -1826,24 +1847,26 @@ class _BottomNavItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            width: active ? 54 : 38,
+            height: active ? 34 : 30,
             decoration: BoxDecoration(
               color: active ? const Color(0xFFF4FBEC) : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, size: 26, color: iconColor),
+            alignment: Alignment.center,
+            child: Icon(icon, size: active ? 24 : 22, color: iconColor),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 11.5,
               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
               color: iconColor,
             ),
           ),
           SizedBox(
-            height: 8,
+            height: 6,
             child: active
                 ? Container(
                     width: 6,
