@@ -3,15 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_controller.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_repository.dart';
-import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
-import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:ogrenme_ui_clone/features/progress/application/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/review_queue_service.dart';
-import 'package:ogrenme_ui_clone/features/progress/presentation/screens/living_study_room_progress_screen.dart';
-import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
-import 'package:ogrenme_ui_clone/features/progress/data/study_room_progress_store.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen.dart';
-import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/study_room_scene.dart';
-import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/study_room_unlock_panel.dart';
+import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen_v3.dart';
 
 import '../support/test_utils.dart';
 
@@ -97,134 +92,60 @@ void main() {
   group('Progress screen', () {
     setUp(() async {
       await prepareTestPrefs();
-      await LocaleController.instance.setLanguage('en');
     });
 
-    testWidgets('renders the living study room scene and unlock grid', (
+    testWidgets('uses the V3 progress screen', (tester) async {
+      final controller = _buildController();
+      addTearDown(controller.dispose);
+
+      await pumpRoute(tester, ProgressScreen(controller: controller));
+      await advance(tester, 800);
+
+      expect(find.byType(ProgressScreenV3), findsOneWidget);
+      expect(find.text('Learning Journey'), findsOneWidget);
+      expect(find.text('This week'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Library'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('loads ProgressTracker streak data in the V3 summary', (
       tester,
     ) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
+      await ProgressTracker.addStudyMinutes(25, source: 'test');
+      final controller = _buildController();
       addTearDown(controller.dispose);
 
       await pumpRoute(tester, ProgressScreen(controller: controller));
       await advance(tester, 800);
 
-      expect(find.byType(StudyRoomScene), findsOneWidget);
-      expect(find.byType(StudyRoomUnlockPanel), findsOneWidget);
-      expect(find.byType(StudyRoomUnlockCard), findsNWidgets(6));
-      expect(find.byType(ThemedBottomDockNav), findsOneWidget);
-      expect(find.byKey(const Key('studyRoomUnlockTitle')), findsOneWidget);
-      expect(find.byKey(const Key('unlockCardDay1')), findsOneWidget);
-      expect(find.byKey(const Key('unlockCardDay14')), findsOneWidget);
+      expect(find.text('1'), findsAtLeastNWidgets(1));
+      expect(find.text('day streak'), findsOneWidget);
+      expect(drainWidgetExceptions(tester), isEmpty);
     });
 
-    testWidgets('shows the loaded streak in the top-left pill', (tester) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
-      addTearDown(controller.dispose);
-
-      final today = DateTime.now();
-      for (var offset = 0; offset < 4; offset++) {
-        await StudyRoomProgressStore.recordMeaningfulAction(
-          MeaningfulLearningAction.learningSessionCompleted,
-          occurredAt: today.subtract(Duration(days: offset)),
-        );
-      }
-
-      await pumpRoute(tester, ProgressScreen(controller: controller));
-      await advance(tester, 800);
-
-      expect(find.byKey(const Key('progressStreakPill')), findsOneWidget);
-      expect(find.text('Streak: Day 4'), findsOneWidget);
-    });
-
-    testWidgets('does not show preview room state controls by default',
-        (tester) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
+    testWidgets('does not render removed living room controls by default', (
+      tester,
+    ) async {
+      final controller = _buildController();
       addTearDown(controller.dispose);
 
       await pumpRoute(tester, ProgressScreen(controller: controller));
       await advance(tester, 800);
 
       expect(find.text('Preview room states'), findsNothing);
-      expect(find.text('Info'), findsNothing);
-      expect(find.text('Live'), findsNothing);
-      expect(find.text('Day 0'), findsNothing);
-      expect(find.text('Day 3'), findsNothing);
-      expect(find.text('Day 5'), findsNothing);
-      expect(find.byKey(const Key('unlockCardDay14')), findsOneWidget);
-    });
-
-    testWidgets('day 0 room hides right-side future furniture', (tester) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
-      addTearDown(controller.dispose);
-
-      await pumpRoute(
-        tester,
-        LivingStudyRoomProgressScreen(
-          controller: controller,
-          debugExample: StudyRoomDemoExamples.day0(),
-        ),
-      );
-      await advance(tester, 800);
-
-      expect(find.byKey(const Key('roomBookshelfObject')), findsNothing);
-      expect(find.byKey(const Key('roomLampObject')), findsNothing);
-      expect(find.text('Streak: Day 0'), findsOneWidget);
-    });
-
-    testWidgets('locked unlock cards explain the required day', (tester) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
-      addTearDown(controller.dispose);
-
-      await pumpRoute(tester, ProgressScreen(controller: controller));
-      await advance(tester, 800);
-
-      await tester.tap(find.byKey(const Key('unlockCardDay1')));
-      await advance(tester, 300);
-
-      expect(find.text('Unlocks at Day 1'), findsOneWidget);
-      expect(find.textContaining('Only meaningful actions advance this system'),
-          findsOneWidget);
-    });
-
-    testWidgets(
-        'fits the scene and unlock panel above the bottom nav on mobile', (
-      tester,
-    ) async {
-      final controller = AnalyticsController(
-        repository: _FakeAnalyticsRepository(),
-        reviewQueueService: _FakeReviewQueueService(),
-      );
-      addTearDown(controller.dispose);
-
-      await pumpRoute(
-        tester,
-        ProgressScreen(controller: controller),
-        size: const Size(390, 844),
-      );
-      await advance(tester, 800);
-
-      final sceneRect = tester.getRect(find.byType(StudyRoomScene));
-      final panelRect = tester.getRect(find.byType(StudyRoomUnlockPanel));
-      final navRect = tester.getRect(find.byType(ThemedBottomDockNav));
-
-      expect(sceneRect.top, lessThan(panelRect.top));
-      expect(panelRect.bottom, lessThanOrEqualTo(navRect.top));
+      expect(find.byKey(const Key('studyRoomUnlockTitle')), findsNothing);
+      expect(find.byKey(const Key('unlockCardDay1')), findsNothing);
+      expect(find.byKey(const Key('unlockCardDay14')), findsNothing);
+      expect(drainWidgetExceptions(tester), isEmpty);
     });
   });
+}
+
+AnalyticsController _buildController() {
+  return AnalyticsController(
+    repository: _FakeAnalyticsRepository(),
+    reviewQueueService: _FakeReviewQueueService(),
+  );
 }

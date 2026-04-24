@@ -77,7 +77,7 @@ class AiDefaults {
   }
 
   static bool _resolveEnabled() {
-    if (bool.hasEnvironment('FIREBASE_AI_ENABLED')) {
+    if (const bool.hasEnvironment('FIREBASE_AI_ENABLED')) {
       return const bool.fromEnvironment(
         'FIREBASE_AI_ENABLED',
         defaultValue: false,
