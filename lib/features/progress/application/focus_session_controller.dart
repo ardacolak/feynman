@@ -6,6 +6,8 @@ import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_mo
 import 'package:ogrenme_ui_clone/features/progress/data/study_room_progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
+
 enum FocusSessionStatus { idle, running, paused }
 
 String formatFocusSessionDuration(int totalSeconds) {
@@ -26,6 +28,7 @@ class FocusSessionController extends ChangeNotifier
   static const String _remainingSecondsKey = 'focusSession.remainingSeconds';
 
   SharedPreferences? _prefs;
+  UserScopedPreferences? _scopedPrefs;
   Timer? _ticker;
   bool _initialized = false;
   bool _observerRegistered = false;
@@ -151,9 +154,9 @@ class FocusSessionController extends ChangeNotifier
   }
 
   void _restoreFromPrefs(SharedPreferences prefs) {
-    _totalSeconds = prefs.getInt(_totalSecondsKey) ?? 0;
-    _remainingSeconds = prefs.getInt(_remainingSecondsKey) ?? 0;
-    _status = _parseStatus(prefs.getString(_statusKey));
+    _totalSeconds = _readScopedInt(prefs, _totalSecondsKey) ?? 0;
+    _remainingSeconds = _readScopedInt(prefs, _remainingSecondsKey) ?? 0;
+    _status = _parseStatus(_readScopedString(prefs, _statusKey));
 
     if (_totalSeconds <= 0 || _remainingSeconds <= 0) {
       _resetState();
@@ -188,21 +191,21 @@ class FocusSessionController extends ChangeNotifier
   }
 
   Future<void> _persistState() async {
-    final prefs = await _storage();
+    await _storage();
 
     if (!hasSession) {
       await Future.wait([
-        prefs.remove(_statusKey),
-        prefs.remove(_totalSecondsKey),
-        prefs.remove(_remainingSecondsKey),
+        _scopedPrefs!.remove(_statusKey),
+        _scopedPrefs!.remove(_totalSecondsKey),
+        _scopedPrefs!.remove(_remainingSecondsKey),
       ]);
       return;
     }
 
     await Future.wait([
-      prefs.setString(_statusKey, _statusToStorage(_status)),
-      prefs.setInt(_totalSecondsKey, _totalSeconds),
-      prefs.setInt(_remainingSecondsKey, _remainingSeconds),
+      _scopedPrefs!.setString(_statusKey, _statusToStorage(_status)),
+      _scopedPrefs!.setInt(_totalSecondsKey, _totalSeconds),
+      _scopedPrefs!.setInt(_remainingSecondsKey, _remainingSeconds),
     ]);
   }
 
@@ -220,6 +223,9 @@ class FocusSessionController extends ChangeNotifier
 
   Future<SharedPreferences> _storage() async {
     _prefs ??= await SharedPreferences.getInstance();
+    _scopedPrefs = await UserScopedPreferences.forCurrentUser(
+      preferences: _prefs,
+    );
     return _prefs!;
   }
 
@@ -258,12 +264,42 @@ class FocusSessionController extends ChangeNotifier
     _resetState();
 
     final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _scopedPrefs ??= await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
     await Future.wait([
-      prefs.remove(_statusKey),
-      prefs.remove(_totalSecondsKey),
-      prefs.remove(_remainingSecondsKey),
+      _scopedPrefs!.remove(_statusKey),
+      _scopedPrefs!.remove(_totalSecondsKey),
+      _scopedPrefs!.remove(_remainingSecondsKey),
     ]);
     _prefs = null;
+    _scopedPrefs = null;
     notifyListeners();
+  }
+
+  String? _readScopedString(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getString(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getString(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getString(key);
+    if (legacyValue != null) {
+      prefs.setString(scopedKey, legacyValue);
+    }
+    return legacyValue;
+  }
+
+  int? _readScopedInt(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getInt(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getInt(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getInt(key);
+    if (legacyValue != null) {
+      prefs.setInt(scopedKey, legacyValue);
+    }
+    return legacyValue;
   }
 }

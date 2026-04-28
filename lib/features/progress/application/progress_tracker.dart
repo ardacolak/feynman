@@ -6,6 +6,8 @@ import 'package:ogrenme_ui_clone/features/progress/domain/badges.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
+
 class WeekDayProgress {
   final DateTime date;
   final int minutes;
@@ -123,6 +125,7 @@ class ProgressTracker {
   static const TimeOfDay _defaultReminderTime = TimeOfDay(hour: 20, minute: 0);
 
   SharedPreferences? _prefs;
+  UserScopedPreferences? _scopedPrefs;
 
   static Future<ProgressSnapshot> load() => instance._load();
 
@@ -152,6 +155,9 @@ class ProgressTracker {
 
   Future<SharedPreferences> _storage() async {
     _prefs ??= await SharedPreferences.getInstance();
+    _scopedPrefs = await UserScopedPreferences.forCurrentUser(
+      preferences: _prefs,
+    );
     return _prefs!;
   }
 
@@ -161,12 +167,13 @@ class ProgressTracker {
       prefs,
       dailyGoalMinutes: _readDailyGoal(prefs),
       weeklyGoalDays: _readWeeklyGoal(prefs),
-      reminderEnabled: prefs.getBool(_reminderEnabledKey) ?? false,
+      reminderEnabled: _readScopedBool(prefs, _reminderEnabledKey) ?? false,
       reminderTime: _readReminderTime(prefs),
       studyLog: _readStudyLog(prefs),
       unlockedBadgeIds:
-          prefs.getStringList(_badgeUnlockedKey)?.toSet() ?? <String>{},
-      storedBestStreak: prefs.getInt(_bestStreakKey) ?? 0,
+          _readScopedStringList(prefs, _badgeUnlockedKey)?.toSet() ??
+              <String>{},
+      storedBestStreak: _readScopedInt(prefs, _bestStreakKey) ?? 0,
     );
   }
 
@@ -189,12 +196,13 @@ class ProgressTracker {
       prefs,
       dailyGoalMinutes: _readDailyGoal(prefs),
       weeklyGoalDays: _readWeeklyGoal(prefs),
-      reminderEnabled: prefs.getBool(_reminderEnabledKey) ?? false,
+      reminderEnabled: _readScopedBool(prefs, _reminderEnabledKey) ?? false,
       reminderTime: _readReminderTime(prefs),
       studyLog: studyLog,
       unlockedBadgeIds:
-          prefs.getStringList(_badgeUnlockedKey)?.toSet() ?? <String>{},
-      storedBestStreak: prefs.getInt(_bestStreakKey) ?? 0,
+          _readScopedStringList(prefs, _badgeUnlockedKey)?.toSet() ??
+              <String>{},
+      storedBestStreak: _readScopedInt(prefs, _bestStreakKey) ?? 0,
     );
   }
 
@@ -211,12 +219,13 @@ class ProgressTracker {
       prefs,
       dailyGoalMinutes: normalizedDaily,
       weeklyGoalDays: normalizedWeekly,
-      reminderEnabled: prefs.getBool(_reminderEnabledKey) ?? false,
+      reminderEnabled: _readScopedBool(prefs, _reminderEnabledKey) ?? false,
       reminderTime: _readReminderTime(prefs),
       studyLog: _readStudyLog(prefs),
       unlockedBadgeIds:
-          prefs.getStringList(_badgeUnlockedKey)?.toSet() ?? <String>{},
-      storedBestStreak: prefs.getInt(_bestStreakKey) ?? 0,
+          _readScopedStringList(prefs, _badgeUnlockedKey)?.toSet() ??
+              <String>{},
+      storedBestStreak: _readScopedInt(prefs, _bestStreakKey) ?? 0,
     );
   }
 
@@ -248,8 +257,9 @@ class ProgressTracker {
       reminderTime: time,
       studyLog: _readStudyLog(prefs),
       unlockedBadgeIds:
-          prefs.getStringList(_badgeUnlockedKey)?.toSet() ?? <String>{},
-      storedBestStreak: prefs.getInt(_bestStreakKey) ?? 0,
+          _readScopedStringList(prefs, _badgeUnlockedKey)?.toSet() ??
+              <String>{},
+      storedBestStreak: _readScopedInt(prefs, _bestStreakKey) ?? 0,
     );
   }
 
@@ -314,14 +324,17 @@ class ProgressTracker {
     );
 
     await Future.wait([
-      prefs.setInt(_dailyGoalKey, dailyGoalMinutes),
-      prefs.setInt(_weeklyGoalKey, weeklyGoalDays),
-      prefs.setInt(_bestStreakKey, bestStreak),
-      prefs.setInt(_currentStreakKey, currentStreak),
-      prefs.setBool(_reminderEnabledKey, reminderEnabled),
-      prefs.setString(_reminderTimeKey, _timeToString(reminderTime)),
-      prefs.setString(_studyLogKey, jsonEncode(normalizedLog)),
-      prefs.setStringList(_badgeUnlockedKey, mergedUnlockedBadgeIds.toList()),
+      _scopedPrefs!.setInt(_dailyGoalKey, dailyGoalMinutes),
+      _scopedPrefs!.setInt(_weeklyGoalKey, weeklyGoalDays),
+      _scopedPrefs!.setInt(_bestStreakKey, bestStreak),
+      _scopedPrefs!.setInt(_currentStreakKey, currentStreak),
+      _scopedPrefs!.setBool(_reminderEnabledKey, reminderEnabled),
+      _scopedPrefs!.setString(_reminderTimeKey, _timeToString(reminderTime)),
+      _scopedPrefs!.setString(_studyLogKey, jsonEncode(normalizedLog)),
+      _scopedPrefs!.setStringList(
+        _badgeUnlockedKey,
+        mergedUnlockedBadgeIds.toList(),
+      ),
     ]);
 
     return ProgressSnapshot(
@@ -343,15 +356,17 @@ class ProgressTracker {
   }
 
   int _readDailyGoal(SharedPreferences prefs) {
-    return (prefs.getInt(_dailyGoalKey) ?? _defaultDailyGoal).clamp(5, 120);
+    return (_readScopedInt(prefs, _dailyGoalKey) ?? _defaultDailyGoal)
+        .clamp(5, 120);
   }
 
   int _readWeeklyGoal(SharedPreferences prefs) {
-    return (prefs.getInt(_weeklyGoalKey) ?? _defaultWeeklyGoal).clamp(1, 7);
+    return (_readScopedInt(prefs, _weeklyGoalKey) ?? _defaultWeeklyGoal)
+        .clamp(1, 7);
   }
 
   TimeOfDay _readReminderTime(SharedPreferences prefs) {
-    final raw = prefs.getString(_reminderTimeKey);
+    final raw = _readScopedString(prefs, _reminderTimeKey);
     if (raw == null || raw.isEmpty) return _defaultReminderTime;
 
     final parts = raw.split(':');
@@ -375,7 +390,7 @@ class ProgressTracker {
   }
 
   Map<String, int> _readStudyLog(SharedPreferences prefs) {
-    final raw = prefs.getString(_studyLogKey);
+    final raw = _readScopedString(prefs, _studyLogKey);
     if (raw == null || raw.isEmpty) return <String, int>{};
 
     try {
@@ -559,5 +574,57 @@ class ProgressTracker {
     }
 
     return hitCount;
+  }
+
+  String? _readScopedString(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getString(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getString(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getString(key);
+    if (legacyValue != null) {
+      prefs.setString(scopedKey, legacyValue);
+    }
+    return legacyValue;
+  }
+
+  int? _readScopedInt(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getInt(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getInt(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getInt(key);
+    if (legacyValue != null) {
+      prefs.setInt(scopedKey, legacyValue);
+    }
+    return legacyValue;
+  }
+
+  bool? _readScopedBool(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getBool(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getBool(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getBool(key);
+    if (legacyValue != null) {
+      prefs.setBool(scopedKey, legacyValue);
+    }
+    return legacyValue;
+  }
+
+  List<String>? _readScopedStringList(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getStringList(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getStringList(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getStringList(key);
+    if (legacyValue != null) {
+      prefs.setStringList(scopedKey, legacyValue);
+    }
+    return legacyValue;
   }
 }

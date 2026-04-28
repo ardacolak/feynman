@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/streak_visuals.dart';
@@ -90,10 +91,13 @@ class StreakSummaryCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.local_fire_department_rounded,
-                          size: 16 * scale,
-                          color: StreakPalette.orange,
+                        AnimatedFireIcon(
+                          size: 18 * scale,
+                          fallback: Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 16 * scale,
+                            color: StreakPalette.orange,
+                          ),
                         ),
                         SizedBox(width: chipGap),
                         Text(

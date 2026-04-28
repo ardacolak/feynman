@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 
 class FeynmanPromptHeroBadge extends StatefulWidget {
   const FeynmanPromptHeroBadge({
@@ -42,7 +43,7 @@ class _FeynmanPromptHeroBadgeState extends State<FeynmanPromptHeroBadge>
 
   Widget _buildBadge(double progress) {
     final image = Image.asset(
-      'assets/branding/feynman_start_hero.png',
+      FeynmanIllustrations.hero,
       width: widget.width,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,

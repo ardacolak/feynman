@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
+
 class PersistedLibraryFolder {
   final String id;
   final String name;
@@ -51,10 +53,13 @@ class LibraryFolderService {
 
   static Future<List<PersistedLibraryFolder>> loadCustomFolders() async {
     final prefs = await SharedPreferences.getInstance();
-    final structured = _readStructuredFolders(prefs);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    final structured = await _readStructuredFolders(scoped);
     if (structured != null) return structured;
 
-    final legacyNames = _readLegacyFolderNames(prefs);
+    final legacyNames = await _readLegacyFolderNames(scoped);
     final migrated = legacyNames
         .map(
           (name) => PersistedLibraryFolder(
@@ -70,10 +75,16 @@ class LibraryFolderService {
     return migrated;
   }
 
-  static List<PersistedLibraryFolder>? _readStructuredFolders(
-    SharedPreferences prefs,
+  static Future<List<PersistedLibraryFolder>?> _readStructuredFolders(
+    UserScopedPreferences prefs,
   ) {
-    final raw = prefs.getString(_prefsCustomFoldersKey);
+    return _readStructuredFoldersInternal(prefs);
+  }
+
+  static Future<List<PersistedLibraryFolder>?> _readStructuredFoldersInternal(
+    UserScopedPreferences prefs,
+  ) async {
+    final raw = await prefs.getString(_prefsCustomFoldersKey);
     if (raw == null || raw.trim().isEmpty) return null;
     try {
       final decoded = jsonDecode(raw);
@@ -93,13 +104,15 @@ class LibraryFolderService {
     }
   }
 
-  static List<String> _readLegacyFolderNames(SharedPreferences prefs) {
-    final list = prefs.getStringList(_legacyPrefsCustomFoldersKey);
+  static Future<List<String>> _readLegacyFolderNames(
+    UserScopedPreferences prefs,
+  ) async {
+    final list = await prefs.getStringList(_legacyPrefsCustomFoldersKey);
     if (list != null) {
       return _normalizeLegacyNames(list);
     }
 
-    final rawString = prefs.getString(_legacyPrefsCustomFoldersKey);
+    final rawString = await prefs.getString(_legacyPrefsCustomFoldersKey);
     if (rawString == null || rawString.trim().isEmpty) return <String>[];
 
     const legacyPrefixText = 'This is the prefix for a list.';
@@ -141,11 +154,14 @@ class LibraryFolderService {
     List<PersistedLibraryFolder> folders,
   ) async {
     final prefs = await SharedPreferences.getInstance();
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
     final normalized = _normalizeFolders(folders);
     final payload = jsonEncode(
       normalized.map((folder) => folder.toJson()).toList(growable: false),
     );
-    await prefs.setString(_prefsCustomFoldersKey, payload);
+    await scoped.setString(_prefsCustomFoldersKey, payload);
   }
 
   static List<PersistedLibraryFolder> _normalizeFolders(
@@ -236,12 +252,18 @@ class LibraryFolderService {
 
   static Future<String> loadSelectedFolderId() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_prefsSelectedFolderKey) ?? 'all_notes';
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    return await scoped.getString(_prefsSelectedFolderKey) ?? 'all_notes';
   }
 
   static Future<void> saveSelectedFolderId(String folderId) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefsSelectedFolderKey, folderId);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    await scoped.setString(_prefsSelectedFolderKey, folderId);
   }
 
   static String sanitizeFolderKey(String name) {

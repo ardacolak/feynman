@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
 import '../support/test_utils.dart';
 
@@ -24,10 +25,16 @@ void main() {
     expect(libraryWorksNotifier.value, isEmpty);
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('library_seed_bootstrap_completed_v1'), isTrue);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    expect(
+      await scoped.getBool('library_seed_bootstrap_completed_v1'),
+      isTrue,
+    );
 
     await LibraryStore.instance.resetForTesting();
-    await prefs.setBool('library_seed_bootstrap_completed_v1', true);
+    await scoped.setBool('library_seed_bootstrap_completed_v1', true);
 
     await LibraryStore.instance.ensureInitialized();
     expect(libraryWorksNotifier.value, isEmpty);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ogrenme_ui_clone/app/app_version_info.dart';
 import 'package:ogrenme_ui_clone/app/premium_access_policy.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 import 'package:ogrenme_ui_clone/features/ai/presentation/providers/ai_provider.dart';
 import 'package:ogrenme_ui_clone/features/auth/application/auth_service.dart';
 import 'package:ogrenme_ui_clone/features/auth/data/firebase_bootstrap.dart';

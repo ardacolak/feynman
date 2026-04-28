@@ -9,6 +9,8 @@ import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
+
 class GenerationAccessSnapshot {
   final bool hasPremium;
   final bool premiumLocksEnabled;
@@ -72,6 +74,7 @@ class GenerationAccessService extends ChangeNotifier {
   static const String _freeUsedKey = 'generation_access.free_used';
 
   SharedPreferences? _prefs;
+  UserScopedPreferences? _scopedPrefs;
   Future<void>? _loading;
   bool _initialized = false;
   DateTime _cycleDate = _today();
@@ -79,7 +82,8 @@ class GenerationAccessService extends ChangeNotifier {
 
   GenerationAccessSnapshot get snapshot => GenerationAccessSnapshot(
         hasPremium: SubscriptionService.instance.snapshot.hasPremium,
-        premiumLocksEnabled: PremiumAccessPolicy.locksEnabled,
+        premiumLocksEnabled: PremiumAccessPolicy.locksEnabled &&
+            !PremiumAccessPolicy.unlocksAllFeatures,
         freeDailyGenerationLimit: _freeDailyGenerationLimit,
         freeGenerationsUsedToday: _freeGenerationsUsedToday,
         cycleDate: _cycleDate,
@@ -87,7 +91,7 @@ class GenerationAccessService extends ChangeNotifier {
 
   Future<void> ensureInitialized() async {
     if (_initialized) {
-      _resetCycleIfNeeded();
+      await _resetCycleIfNeeded();
       return;
     }
     _loading ??= _load();
@@ -198,8 +202,11 @@ class GenerationAccessService extends ChangeNotifier {
 
   Future<void> clearLocalData() async {
     _prefs = await SharedPreferences.getInstance();
-    await _prefs!.remove(_cycleDateKey);
-    await _prefs!.remove(_freeUsedKey);
+    _scopedPrefs = await UserScopedPreferences.forCurrentUser(
+      preferences: _prefs,
+    );
+    await _scopedPrefs!.remove(_cycleDateKey);
+    await _scopedPrefs!.remove(_freeUsedKey);
     _cycleDate = _today();
     _freeGenerationsUsedToday = 0;
     _initialized = false;
@@ -209,12 +216,15 @@ class GenerationAccessService extends ChangeNotifier {
 
   Future<void> _load() async {
     _prefs = await SharedPreferences.getInstance();
-    final rawDate = _prefs?.getString(_cycleDateKey);
+    _scopedPrefs = await UserScopedPreferences.forCurrentUser(
+      preferences: _prefs,
+    );
+    final rawDate = await _scopedPrefs?.getString(_cycleDateKey);
     _cycleDate = _normalizeDay(DateTime.tryParse(rawDate ?? '') ?? _today());
-    _freeGenerationsUsedToday = _prefs?.getInt(_freeUsedKey) ?? 0;
+    _freeGenerationsUsedToday = await _scopedPrefs?.getInt(_freeUsedKey) ?? 0;
     _initialized = true;
     _loading = null;
-    _resetCycleIfNeeded();
+    await _resetCycleIfNeeded();
     notifyListeners();
   }
 
@@ -222,7 +232,7 @@ class GenerationAccessService extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _resetCycleIfNeeded() {
+  Future<void> _resetCycleIfNeeded() async {
     final today = _today();
     if (_cycleDate.year == today.year &&
         _cycleDate.month == today.month &&
@@ -231,13 +241,13 @@ class GenerationAccessService extends ChangeNotifier {
     }
     _cycleDate = today;
     _freeGenerationsUsedToday = 0;
-    _persistState();
+    await _persistState();
     notifyListeners();
   }
 
   Future<void> _persistState() async {
-    await _prefs?.setString(_cycleDateKey, _cycleDate.toIso8601String());
-    await _prefs?.setInt(_freeUsedKey, _freeGenerationsUsedToday);
+    await _scopedPrefs?.setString(_cycleDateKey, _cycleDate.toIso8601String());
+    await _scopedPrefs?.setInt(_freeUsedKey, _freeGenerationsUsedToday);
   }
 }
 

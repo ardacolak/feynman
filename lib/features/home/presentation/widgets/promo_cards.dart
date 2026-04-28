@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 import 'package:ogrenme_ui_clone/localization/app_strings.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 
@@ -429,7 +430,7 @@ class FeynmanCard extends StatelessWidget {
                         alignment: Alignment.topRight,
                         heightFactor: feynmanArtVisibleRatio,
                         child: Image.asset(
-                          'assets/branding/bottom_left_bear_variant (1).png',
+                          HomeIllustrations.feynmanCard,
                           key: const Key('feynmanPosterArt'),
                           height: feynmanArtHeight,
                           fit: BoxFit.fitHeight,
@@ -824,7 +825,7 @@ class BackToSchoolBearArt extends StatelessWidget {
                   ],
                 ),
                 child: Image.asset(
-                  'assets/branding/back_to_school_bear_school_supplies_optimized.png',
+                  HomeIllustrations.backToSchoolCard,
                   cacheWidth: cacheWidth,
                   cacheHeight: cacheHeight,
                   fit: BoxFit.fitHeight,
@@ -1091,7 +1092,7 @@ class AvocadoArt extends StatelessWidget {
                 stops: [0.0, 0.24, 1.0],
               ).createShader(bounds),
               child: Image.asset(
-                'assets/branding/create_notes_study_scene.png',
+                HomeIllustrations.createNotesCard,
                 fit: BoxFit.fitHeight,
                 alignment: Alignment.centerRight,
                 filterQuality: FilterQuality.high,

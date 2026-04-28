@@ -1,14 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
+import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
 import 'package:ogrenme_ui_clone/features/create/data/ai_repository_generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_language.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/create/data/source_ingestion.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:ogrenme_ui_clone/storage/generation_cache_key_factory.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 
 class GenerationService {
+  static const String createNoteTask = 'generate_note';
+
   GenerationService._({
     SourceIngestionRegistry? ingestionRegistry,
     GenerationGateway? localGateway,
@@ -75,8 +79,16 @@ class GenerationService {
       request: request,
       source: source,
     );
+    final generationKey = GenerationCacheKeyFactory.buildGenerationKey(
+      sourceHash: archivedSource.contentHash,
+      task: createNoteTask,
+      outputLanguage: request.outputLanguage,
+      model: AiDefaults.modelName,
+      promptVersion: AiDefaults.promptVersion,
+    );
     final cached = await _repository.loadLatestGenerationForArtifact(
       archivedSource.id,
+      generationKey: generationKey,
     );
     if (cached != null) {
       if (kDebugMode) {
@@ -104,6 +116,7 @@ class GenerationService {
     final archivedResult = await _repository.insertGenerationResult(
       sourceArtifactId: archivedSource.id,
       result: result,
+      generationKey: generationKey,
     );
     return result.copyWith(
       sourceArtifactId: archivedSource.id,

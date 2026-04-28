@@ -94,7 +94,8 @@ class SubscriptionSnapshot {
   });
 
   bool get hasPremium =>
-      PremiumAccessPolicy.locksEnabled && currentPlan != SubscriptionPlan.free;
+      !PremiumAccessPolicy.unlocksAllFeatures &&
+      currentPlan != SubscriptionPlan.free;
   bool get hasLoadedStoreOffers => offers.isNotEmpty;
 
   String get currentPlanLabel {

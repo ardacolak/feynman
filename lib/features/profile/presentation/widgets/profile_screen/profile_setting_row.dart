@@ -65,7 +65,17 @@ class _ProfileSettingRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(
             children: [
-              Icon(icon, color: iconColor, size: 27),
+              if (icon == Icons.local_fire_department_rounded)
+                AnimatedFireIcon(
+                  size: 27,
+                  fallback: Icon(
+                    icon,
+                    color: iconColor,
+                    size: 27,
+                  ),
+                )
+              else
+                Icon(icon, color: iconColor, size: 27),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/storage/generation_cache_key_factory.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 
 class ArchivedSourceRecord {
@@ -117,7 +117,10 @@ class StudyRepository {
     required IngestedSource source,
   }) async {
     final db = await _database.open();
-    final contentHash = _buildContentHash(request: request, source: source);
+    final contentHash = GenerationCacheKeyFactory.buildSourceHash(
+      request: request,
+      source: source,
+    );
     final now = DateTime.now().toIso8601String();
 
     return db.transaction((txn) async {
@@ -198,12 +201,14 @@ class StudyRepository {
   Future<ArchivedGenerationRecord> insertGenerationResult({
     required String sourceArtifactId,
     required GenerationResult result,
+    String? generationKey,
   }) async {
     final db = await _database.open();
     final generationId = _id(prefix: 'generation');
     await db.insert('generation_results', <String, Object?>{
       'id': generationId,
       'artifact_id': sourceArtifactId,
+      'generation_key': generationKey,
       'source': result.source,
       'title': result.title,
       'summary': result.summary,
@@ -222,13 +227,18 @@ class StudyRepository {
   }
 
   Future<GenerationResult?> loadLatestGenerationForArtifact(
-    String sourceArtifactId,
-  ) async {
+    String sourceArtifactId, {
+    String? generationKey,
+  }) async {
     final db = await _database.open();
     final rows = await db.query(
       'generation_results',
-      where: 'artifact_id = ?',
-      whereArgs: [sourceArtifactId],
+      where: generationKey == null
+          ? 'artifact_id = ?'
+          : 'artifact_id = ? AND generation_key = ?',
+      whereArgs: generationKey == null
+          ? <Object?>[sourceArtifactId]
+          : <Object?>[sourceArtifactId, generationKey],
       orderBy: 'created_at DESC',
       limit: 1,
     );
@@ -795,30 +805,6 @@ class StudyRepository {
               (key, value) => MapEntry(key.toString(), value),
             ))
         .toList();
-  }
-
-  String _buildContentHash({
-    required GenerationRequest request,
-    required IngestedSource source,
-  }) {
-    final payload = jsonEncode(<String, Object?>{
-      'inputType': request.inputType.name,
-      'sourceLabel': request.sourceLabel,
-      'outputLanguage': request.outputLanguage,
-      'backendPreference': request.backendPreference.name,
-      'fileName': request.fileName,
-      'fileSizeBytes': request.fileSizeBytes,
-      'pageCount': request.pageCount,
-      'url': request.url,
-      'videoId': request.videoId,
-      'audioDurationMs': request.audioDuration?.inMilliseconds,
-      'hasCapturedImage': request.hasCapturedImage,
-      'source': source.source,
-      'titleHint': source.titleHint,
-      'transcript': source.transcript,
-      'metadata': source.metadata,
-    });
-    return sha256.convert(utf8.encode(payload)).toString();
   }
 
   Map<String, Object?> _requestSnapshot(GenerationRequest request) {

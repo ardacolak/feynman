@@ -5,12 +5,15 @@ import 'package:ogrenme_ui_clone/l10n/app_localizations.dart';
 import 'package:ogrenme_ui_clone/app/app.dart';
 import 'package:ogrenme_ui_clone/features/ai/data/datasources/ai_cache_datasource.dart';
 import 'package:ogrenme_ui_clone/features/ai/data/datasources/ai_quota_local_datasource.dart';
+import 'package:ogrenme_ui_clone/features/auth/application/storage_user_session.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/focus_session_controller.dart';
 import 'package:ogrenme_ui_clone/features/progress/data/study_room_progress_store.dart';
 import 'package:ogrenme_ui_clone/features/subscription/application/generation_access_service.dart';
 import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
+import 'package:ogrenme_ui_clone/storage/local_persistence_migrator.dart';
+import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 bool _overflowFilterInstalled = false;
@@ -52,6 +55,9 @@ List<Object> drainWidgetExceptions(WidgetTester tester) {
 
 Future<void> prepareTestPrefs({Map<String, Object> values = const {}}) async {
   SharedPreferences.setMockInitialValues(values);
+  await StudyDatabase.instance.close();
+  await StorageUserSession.instance.resetForTesting();
+  await LocalPersistenceMigrator.instance.resetForTesting();
   LocaleController.instance.resetForTesting();
   await FocusSessionController.instance.clearLocalData();
   await StudyRoomProgressStore.instance.clearLocalData();

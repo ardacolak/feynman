@@ -102,7 +102,8 @@ void main() {
       await advance(tester, 800);
 
       expect(find.byType(ProgressScreenV3), findsOneWidget);
-      expect(find.text('Learning Journey'), findsOneWidget);
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(find.text('Istatistikler'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Library'), findsOneWidget);
@@ -122,6 +123,7 @@ void main() {
 
       expect(find.text('1'), findsAtLeastNWidgets(1));
       expect(find.text('day streak'), findsOneWidget);
+      expect(find.text('Bu hafta 25 dakika tamamladin'), findsOneWidget);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
@@ -138,6 +140,21 @@ void main() {
       expect(find.byKey(const Key('studyRoomUnlockTitle')), findsNothing);
       expect(find.byKey(const Key('unlockCardDay1')), findsNothing);
       expect(find.byKey(const Key('unlockCardDay14')), findsNothing);
+      expect(drainWidgetExceptions(tester), isEmpty);
+    });
+
+    testWidgets('fits on phone height without page scrolling', (tester) async {
+      final controller = _buildController();
+      addTearDown(controller.dispose);
+
+      await pumpRoute(
+        tester,
+        ProgressScreen(controller: controller),
+        size: const Size(390, 844),
+      );
+      await advance(tester, 800);
+
+      expect(find.byType(SingleChildScrollView), findsNothing);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
   });

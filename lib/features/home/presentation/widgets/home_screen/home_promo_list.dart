@@ -53,7 +53,8 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
           decoration: BoxDecoration(
             color: const Color(0xFFEAF9DA),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF58CC02).withValues(alpha: 0.35)),
+            border: Border.all(
+                color: const Color(0xFF58CC02).withValues(alpha: 0.35)),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0F000000),
@@ -207,12 +208,13 @@ class _HomePromoList extends StatelessWidget {
                   dx: -14,
                   ss: .976,
                   tilt: -.012,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: StreakSummaryCard(
-                      snapshot: progressSnapshot!,
-                      onTap: onGoalsStreakTap,
-                      density: fitScale,
+                  child: GestureDetector(
+                    key: const Key('homeProgressOverviewSection'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onGoalsStreakTap,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: StreakCard(snapshot: progressSnapshot!),
                     ),
                   ),
                 ),
@@ -398,7 +400,8 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
                   color: Color(0xFF7C3AED),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.quiz_rounded, color: Colors.white, size: 18),
+                child: const Icon(Icons.quiz_rounded,
+                    color: Colors.white, size: 18),
               ),
               const SizedBox(width: 12),
               const Expanded(

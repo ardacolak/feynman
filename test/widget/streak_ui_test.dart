@@ -18,15 +18,17 @@ void main() {
       await LocaleController.instance.setLanguage('en');
     });
 
-    testWidgets('home summary card renders Duolingo-like streak content',
+    testWidgets('home summary area reuses progress streak cards',
         (tester) async {
       await pumpRoute(tester, const HomeScreen());
       await advance(tester, 700);
 
-      expect(find.byKey(const Key('streakSummaryCard')), findsOneWidget);
+      expect(
+          find.byKey(const Key('homeProgressOverviewSection')), findsOneWidget);
       expect(find.textContaining('day streak'), findsWidgets);
       expect(find.textContaining('20'), findsWidgets);
-      expect(find.text('Open streak details'), findsOneWidget);
+      expect(find.text('This week'), findsOneWidget);
+      expect(find.text('Keep going!'), findsOneWidget);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
@@ -42,7 +44,8 @@ void main() {
 
       final scrollable = find.byKey(const Key('homeScrollView'));
       expect(scrollable, findsOneWidget);
-      expect(find.byKey(const Key('streakSummaryCard')), findsOneWidget);
+      expect(
+          find.byKey(const Key('homeProgressOverviewSection')), findsOneWidget);
       expect(find.byKey(const Key('backToSchoolCard')), findsOneWidget);
       expect(find.byKey(const Key('createNotesCard')), findsOneWidget);
       final scrollableState = tester.state<ScrollableState>(

@@ -6,6 +6,7 @@ import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/repositories/ai_repository.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/locale_controller.dart';
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
 class ReviewPlanService {
   ReviewPlanService({AiRepository? repository})
@@ -46,17 +47,26 @@ class ReviewPlanService {
 
   Future<String?> loadForNote(String noteId) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('$_prefsPrefix$noteId');
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    return scoped.getString('$_prefsPrefix$noteId');
   }
 
   Future<void> clearForNote(String noteId) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('$_prefsPrefix$noteId');
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    await scoped.remove('$_prefsPrefix$noteId');
   }
 
   Future<void> _save(String noteId, String plan) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('$_prefsPrefix$noteId', plan);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    await scoped.setString('$_prefsPrefix$noteId', plan);
   }
 
   String _buildGapSummary(AiEvaluation? evaluation) {

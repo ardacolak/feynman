@@ -35,15 +35,14 @@ Future<void> showCreateSheet(BuildContext context) async {
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.36),
-    builder: (sheetContext) => _CreateSheet(parentContext: context),
+    builder: (sheetContext) => const _CreateSheet(),
   );
 }
 
 // ─────────────────────── sheet ───────────────────────────────────────────────
 
 class _CreateSheet extends StatefulWidget {
-  final BuildContext parentContext;
-  const _CreateSheet({required this.parentContext});
+  const _CreateSheet();
 
   @override
   State<_CreateSheet> createState() => _CreateSheetState();
@@ -275,12 +274,12 @@ class _CreateSheetState extends State<_CreateSheet>
                                             entrance:
                                                 _cardEntrance(index),
                                             showPremiumBadge:
-                                                PremiumAccessPolicy
-                                                        .locksEnabled &&
+                                                !PremiumAccessPolicy
+                                                        .unlocksAllFeatures &&
                                                     option.premiumOnly &&
                                                     !snapshot.hasPremium,
-                                            onTap: () => _openFlow(
-                                                option.destination),
+                                            onTap: () =>
+                                                _selectFlow(option.destination),
                                           );
                                         },
                                       ),
@@ -303,38 +302,34 @@ class _CreateSheetState extends State<_CreateSheet>
     );
   }
 
-  void _openFlow(Widget destination) {
-    Navigator.of(widget.parentContext).pop();
-    Future<void>.delayed(const Duration(milliseconds: 130), () {
-      if (!widget.parentContext.mounted) return;
-      Navigator.of(widget.parentContext).push(_buildRoute(destination));
-    });
+  void _selectFlow(Widget destination) {
+    Navigator.of(context).pushReplacement(_buildCreateRoute(destination));
   }
+}
 
-  Route<dynamic> _buildRoute(Widget page) {
-    return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (_, animation, __, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.035),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
+Route<dynamic> _buildCreateRoute(Widget page) {
+  return PageRouteBuilder(
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (_, animation, __, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.035),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
 }
 
 // ─────────────────────── header ──────────────────────────────────────────────

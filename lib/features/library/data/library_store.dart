@@ -6,6 +6,7 @@ import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
 enum WorkThumbnailType { book, emoji }
 
@@ -255,8 +256,11 @@ class LibraryStore {
     _pendingInitialization = null;
     await StudyDatabase.instance.deleteDatabaseFile();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_legacyPrefsWorksKey);
-    await prefs.remove(_seedBootstrapCompletedKey);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    await scoped.remove(_legacyPrefsWorksKey);
+    await scoped.remove(_seedBootstrapCompletedKey);
     worksNotifier.value = const <LibraryWork>[];
   }
 
@@ -403,23 +407,27 @@ class LibraryStore {
 
   Future<List<LibraryWork>> _loadInitialWorks() async {
     final prefs = await SharedPreferences.getInstance();
-    final legacyWorks = _loadLegacyWorks(prefs);
+    final scoped = await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
+    final legacyWorks = await _loadLegacyWorks(scoped);
     if (legacyWorks.isNotEmpty) {
-      await _markSeedBootstrapCompleted(prefs: prefs);
+      await _markSeedBootstrapCompleted(scopedPrefs: scoped);
       return legacyWorks;
     }
 
     final bootstrapCompleted =
-        prefs.getBool(_seedBootstrapCompletedKey) ?? false;
+        await scoped.getBool(_seedBootstrapCompletedKey) ?? false;
     final initialWorks = bootstrapCompleted
         ? const <LibraryWork>[]
         : List<LibraryWork>.from(_defaultLibraryWorks);
-    await _markSeedBootstrapCompleted(prefs: prefs);
+    await _markSeedBootstrapCompleted(scopedPrefs: scoped);
     return initialWorks;
   }
 
-  List<LibraryWork> _loadLegacyWorks(SharedPreferences prefs) {
-    final raw = prefs.getString(_legacyPrefsWorksKey);
+  Future<List<LibraryWork>> _loadLegacyWorks(
+      UserScopedPreferences prefs) async {
+    final raw = await prefs.getString(_legacyPrefsWorksKey);
     if (raw == null || raw.trim().isEmpty) {
       return const <LibraryWork>[];
     }
@@ -448,9 +456,12 @@ class LibraryStore {
   }
 
   Future<void> _markSeedBootstrapCompleted({
-    SharedPreferences? prefs,
+    UserScopedPreferences? scopedPrefs,
   }) async {
-    final resolvedPrefs = prefs ?? await SharedPreferences.getInstance();
+    final resolvedPrefs = scopedPrefs ??
+        await UserScopedPreferences.forCurrentUser(
+          preferences: await SharedPreferences.getInstance(),
+        );
     await resolvedPrefs.setBool(_seedBootstrapCompletedKey, true);
   }
 

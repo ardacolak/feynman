@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 import 'package:ogrenme_ui_clone/localization/formatters.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/progress_tracker.dart';
@@ -50,27 +51,14 @@ class StreakFlameArt extends StatelessWidget {
               ),
             ),
           ),
-          Icon(
-            Icons.local_fire_department_rounded,
-            size: size,
-            color: StreakPalette.orange,
-          ),
           Transform.translate(
-            offset: Offset(0, size * 0.02),
-            child: Icon(
-              Icons.local_fire_department_rounded,
-              size: size * 0.42,
-              color: StreakPalette.yellow,
-            ),
-          ),
-          Positioned(
-            top: size * 0.01,
-            child: Container(
-              width: size * 0.085,
-              height: size * 0.085,
-              decoration: const BoxDecoration(
-                color: StreakPalette.softShadow,
-                shape: BoxShape.circle,
+            offset: Offset(0, -size * 0.01),
+            child: AnimatedFireIcon(
+              size: size,
+              fallback: Icon(
+                Icons.local_fire_department_rounded,
+                size: size,
+                color: StreakPalette.orange,
               ),
             ),
           ),

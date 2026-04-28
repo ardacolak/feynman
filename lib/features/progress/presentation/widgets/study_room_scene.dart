@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
 
 class StudyRoomScene extends StatelessWidget {
@@ -53,7 +55,7 @@ class StudyRoomScene extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.asset(
-                    'assets/branding/progress_room/scene.png',
+                    ProgressIllustrations.studyRoomScene,
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.high,
                   ),
@@ -353,10 +355,15 @@ class StudyRoomStreakPill extends StatelessWidget {
                 ],
               ),
             ),
-            child: const Icon(
-              Icons.local_fire_department_rounded,
-              size: 17,
-              color: Colors.white,
+            child: Center(
+              child: AnimatedFireIcon(
+                size: 18,
+                fallback: const Icon(
+                  Icons.local_fire_department_rounded,
+                  size: 17,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -753,7 +760,7 @@ class _MascotPresenceOverlay extends StatelessWidget {
                 scale: 1.1,
                 alignment: alignment,
                 child: Image.asset(
-                  'assets/branding/progress_room/scene.png',
+                  ProgressIllustrations.studyRoomScene,
                   fit: BoxFit.fill,
                   filterQuality: FilterQuality.high,
                 ),

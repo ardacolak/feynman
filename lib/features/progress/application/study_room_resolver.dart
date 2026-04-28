@@ -1,3 +1,4 @@
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
 
@@ -22,7 +23,7 @@ class StudyRoomResolver {
       dayRequired: 1,
       title: 'Desk',
       subtitle: 'Your first study surface appears at Day 1.',
-      assetPath: 'assets/branding/progress_room/day_1.png',
+      assetPath: ProgressIllustrations.day1Unlock,
     ),
     StudyRoomUnlockItem(
       primaryType: StudyRoomUnlockType.reviewTray,
@@ -34,7 +35,7 @@ class StudyRoomResolver {
       dayRequired: 3,
       title: 'Review Tray + Plant',
       subtitle: 'Day 3 adds review handling and a small bit of life.',
-      assetPath: 'assets/branding/progress_room/day_3.png',
+      assetPath: ProgressIllustrations.day3Unlock,
     ),
     StudyRoomUnlockItem(
       primaryType: StudyRoomUnlockType.bookshelfContent,
@@ -46,7 +47,7 @@ class StudyRoomResolver {
       dayRequired: 5,
       title: 'Bookshelf Content',
       subtitle: 'Day 5 starts filling the cabinet with proof of progress.',
-      assetPath: 'assets/branding/progress_room/day_5.png',
+      assetPath: ProgressIllustrations.day5Unlock,
     ),
     StudyRoomUnlockItem(
       primaryType: StudyRoomUnlockType.wallShelf,
@@ -55,7 +56,7 @@ class StudyRoomResolver {
       dayRequired: 7,
       title: 'Wall Shelf',
       subtitle: 'Day 7 opens a display shelf on the wall.',
-      assetPath: 'assets/branding/progress_room/day_7.png',
+      assetPath: ProgressIllustrations.day7Unlock,
     ),
     StudyRoomUnlockItem(
       primaryType: StudyRoomUnlockType.lampUpgrade,
@@ -67,7 +68,7 @@ class StudyRoomResolver {
       dayRequired: 10,
       title: 'Lamp Upgrade',
       subtitle: 'Day 10 warms the room and upgrades the lamp.',
-      assetPath: 'assets/branding/progress_room/day_10.png',
+      assetPath: ProgressIllustrations.day10Unlock,
     ),
     StudyRoomUnlockItem(
       primaryType: StudyRoomUnlockType.trophy,
@@ -79,7 +80,7 @@ class StudyRoomResolver {
       dayRequired: 14,
       title: 'Trophy + Mini Mascot',
       subtitle: 'Day 14 turns the wall shelf into a celebration display.',
-      assetPath: 'assets/branding/progress_room/day_14.png',
+      assetPath: ProgressIllustrations.day14Unlock,
     ),
   ];
 

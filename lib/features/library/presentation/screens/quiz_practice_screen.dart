@@ -1,16 +1,17 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 
 // ─── colors (Image 2 section 11) ─────────────────────────────────────────────
 
-const _kGreen     = Color(0xFF22C55E);
+const _kGreen = Color(0xFF22C55E);
 const _kGreenDark = Color(0xFF16A34A);
-const _kPurple    = Color(0xFF7C3AED);
-const _kBlue      = Color(0xFF3B82F6);
-const _kYellow    = Color(0xFFF5CB4C);
-const _kRed       = Color(0xFFEF4444);
-const _kTextDark  = Color(0xFF111827);
-const _kTextGray  = Color(0xFF6B7280);
+const _kPurple = Color(0xFF7C3AED);
+const _kBlue = Color(0xFF3B82F6);
+const _kYellow = Color(0xFFF5CB4C);
+const _kRed = Color(0xFFEF4444);
+const _kTextDark = Color(0xFF111827);
+const _kTextGray = Color(0xFF6B7280);
 
 // A/B/C/D circle colors — always fixed per slot (Image 2 section 7)
 const _kOptionColors = [
@@ -251,7 +252,7 @@ class _QuizTopBar extends StatelessWidget {
                   'Quiz Practice',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 22,      // H1 from Image 2
+                    fontSize: 22, // H1 from Image 2
                     fontWeight: FontWeight.w900,
                     color: _kTextDark,
                     letterSpacing: -0.4,
@@ -295,7 +296,8 @@ class _BackSquare extends StatelessWidget {
             ),
           ],
         ),
-        child: const Icon(Icons.arrow_back_rounded, color: _kTextDark, size: 20),
+        child:
+            const Icon(Icons.arrow_back_rounded, color: _kTextDark, size: 20),
       ),
     );
   }
@@ -392,7 +394,7 @@ class _QuizProgressSection extends StatelessWidget {
                       width: 58,
                       height: 58,
                       child: Image.asset(
-                        'assets/branding/Sevimli ayı kitap okuyor.png',
+                        LibraryIllustrations.readingMascot,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const _BearFallback(),
                       ),
@@ -420,7 +422,8 @@ class _QuizProgressSection extends StatelessWidget {
                   color: const Color(0xFFFFF8DC),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.star_rounded, color: _kYellow, size: 22),
+                child:
+                    const Icon(Icons.star_rounded, color: _kYellow, size: 22),
               ),
             ],
           ),
@@ -560,7 +563,7 @@ class _QuizHeroBanner extends StatelessWidget {
                   'Captured Notes Quiz',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 20,         // H2 bold
+                    fontSize: 20, // H2 bold
                     fontWeight: FontWeight.w900,
                     height: 1.2,
                     letterSpacing: -0.4,
@@ -627,14 +630,14 @@ class _QuizHeroBanner extends StatelessWidget {
                       top: -6,
                       right: 28,
                       child: Icon(Icons.auto_awesome_rounded,
-                          size: 10,
-                          color: _kYellow.withValues(alpha: 0.80)),
+                          size: 10, color: _kYellow.withValues(alpha: 0.80)),
                     ),
                     Positioned(
                       bottom: -6,
                       left: 0,
                       child: Icon(Icons.auto_awesome_rounded,
-                          size: 10, color: Colors.white.withValues(alpha: 0.70)),
+                          size: 10,
+                          color: Colors.white.withValues(alpha: 0.70)),
                     ),
                   ],
                 ),
@@ -685,19 +688,23 @@ class _SpiralNotebook extends StatelessWidget {
                 child: Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (i) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3.5),
-                      child: Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFF9CA3AF), width: 1.2),
-                        ),
-                      ),
-                    )),
+                    children: List.generate(
+                        5,
+                        (i) => Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 3.5),
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: const Color(0xFF9CA3AF),
+                                      width: 1.2),
+                                ),
+                              ),
+                            )),
                   ),
                 ),
               ),
@@ -741,8 +748,8 @@ class _SpiralNotebook extends StatelessWidget {
           child: Container(
             width: 26,
             height: 26,
-            decoration: const BoxDecoration(
-                color: _kYellow, shape: BoxShape.circle),
+            decoration:
+                const BoxDecoration(color: _kYellow, shape: BoxShape.circle),
             child: const Icon(Icons.star_rounded,
                 color: Color(0xFF92400E), size: 16),
           ),
@@ -823,8 +830,7 @@ class _QuizActiveQuestion extends StatelessWidget {
             correct: i == question.correctIndex,
             onTap: () => onSelect(i),
           ),
-          if (i < question.options.length - 1)
-            const SizedBox(height: 10),
+          if (i < question.options.length - 1) const SizedBox(height: 10),
         ],
       ],
     );
@@ -863,7 +869,7 @@ class _TagChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: textColor,
-              fontSize: 12,        // Small 12px from Image 2
+              fontSize: 12, // Small 12px from Image 2
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -931,10 +937,12 @@ class _OptionTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(16),   // Radius 16px — Image 2 section 13
+          borderRadius:
+              BorderRadius.circular(16), // Radius 16px — Image 2 section 13
           border: Border.all(color: borderColor, width: borderWidth),
           boxShadow: const [
-            BoxShadow(                               // Shadow spec from Image 2 section 13
+            BoxShadow(
+              // Shadow spec from Image 2 section 13
               color: Color(0x0F000000),
               blurRadius: 12,
               offset: Offset(0, 4),
@@ -969,7 +977,7 @@ class _OptionTile extends StatelessWidget {
                 text,
                 style: const TextStyle(
                   color: _kTextDark,
-                  fontSize: 14,               // Body 14px — Image 2 section 12
+                  fontSize: 14, // Body 14px — Image 2 section 12
                   fontWeight: FontWeight.w500,
                   height: 1.38,
                 ),
@@ -1043,7 +1051,8 @@ class _QuizBottomCTAState extends State<_QuizBottomCTA> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: canAct
                         ? [
-                            BoxShadow(  // Green shadow spec — Image 2 section 13
+                            BoxShadow(
+                              // Green shadow spec — Image 2 section 13
                               color: _kGreen.withValues(alpha: 0.32),
                               blurRadius: 16,
                               offset: const Offset(0, 6),

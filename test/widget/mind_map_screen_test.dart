@@ -58,6 +58,7 @@ LibraryWork _denseMindMapNote() {
       'Project setup steps for contributors',
       'Architecture and workflow overview',
       'Development conventions and usage flow',
+      'Collaboration patterns for contributors',
     ],
     citations: const <SourceCitation>[
       SourceCitation(
@@ -77,7 +78,7 @@ void main() {
     await prepareTestPrefs();
   });
 
-  testWidgets('mind map screen renders radial layout and switches branches', (
+  testWidgets('mind map screen renders interactive canvas with controls', (
     tester,
   ) async {
     await pumpRoute(
@@ -86,21 +87,20 @@ void main() {
       size: const Size(390, 844),
       languageCode: 'en',
     );
-    await advance(tester, 600);
+    await advance(tester, 700);
 
     expect(find.byKey(const Key('mindMapScreen')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapViewport')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapCanvas')), findsOneWidget);
     expect(find.byKey(const Key('mindMapRootNode')), findsOneWidget);
-    expect(find.byKey(const Key('mindMapBranch_key_points')), findsOneWidget);
-    expect(find.byKey(const Key('mindMapLeaf_key_points_0')), findsOneWidget);
-    expect(find.text('Momentum depends on velocity'), findsWidgets);
-
-    await tester.ensureVisible(find.byKey(const Key('mindMapChip_sources')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('mindMapChip_sources')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('mindMapLeaf_sources_0')), findsOneWidget);
-    expect(find.text('Physics Lesson'), findsWidgets);
+    expect(find.byKey(const Key('mindMapFitToScreenButton')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapZoomInButton')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapZoomOutButton')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapBackButton')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapTopActionButton')), findsOneWidget);
+    expect(find.text('Momentum Basics'), findsOneWidget);
+    expect(find.byKey(const Key('mindMapSelectedNode_documentation')),
+        findsOneWidget);
     expect(drainWidgetExceptions(tester), isEmpty);
   });
 
@@ -119,12 +119,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('mindMapScreen')), findsOneWidget);
+    expect(find.byKey(const Key('mindMapRootNode')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('mindMapBackButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('mindMapScreen')), findsNothing);
+    expect(find.byKey(const Key('noteActionMindMap')), findsOneWidget);
     expect(drainWidgetExceptions(tester), isEmpty);
   });
 
-  testWidgets(
-      'mind map keeps nodes separated and supports drag on dense mobile layout',
-      (
+  testWidgets('mind map supports node drag, canvas pan and fit controls', (
     tester,
   ) async {
     await pumpRoute(
@@ -133,40 +138,57 @@ void main() {
       size: const Size(390, 844),
       languageCode: 'tr',
     );
-    await advance(tester, 600);
+    await advance(tester, 700);
     await tester.pumpAndSettle();
 
-    final rootRect = tester.getRect(find.byKey(const Key('mindMapRootNode')));
-    final branchRect =
-        tester.getRect(find.byKey(const Key('mindMapBranch_key_points')));
-    final firstLeafRect =
-        tester.getRect(find.byKey(const Key('mindMapLeaf_key_points_0')));
-    final secondLeafRect =
-        tester.getRect(find.byKey(const Key('mindMapLeaf_key_points_1')));
-    final thirdLeafRect =
-        tester.getRect(find.byKey(const Key('mindMapLeaf_key_points_2')));
-    final viewportSize =
-        tester.getSize(find.byKey(const Key('mindMapViewport')));
-    final canvasSize = tester.getSize(find.byKey(const Key('mindMapCanvas')));
+    final draggableNode = find.byKey(const Key('mindMapNode_primary_0'));
+    final nodeRectBefore = tester.getRect(draggableNode);
 
-    expect(rootRect.overlaps(branchRect), isFalse);
-    expect(rootRect.overlaps(firstLeafRect), isFalse);
-    expect(firstLeafRect.overlaps(secondLeafRect), isFalse);
-    expect(secondLeafRect.overlaps(thirdLeafRect), isFalse);
-    expect(canvasSize.width, greaterThan(viewportSize.width + 120));
-    expect(canvasSize.height, greaterThan(viewportSize.height + 80));
+    final gesture = await tester.startGesture(tester.getCenter(draggableNode));
+    await tester.pump();
+    await gesture.moveBy(const Offset(34, -26));
+    await tester.pump(const Duration(milliseconds: 50));
 
-    final centerBefore =
-        tester.getCenter(find.byKey(const Key('mindMapRootNode')));
-    await tester.drag(
-      find.byKey(const Key('mindMapViewport')),
-      const Offset(-80, -40),
+    expect(
+        find.byKey(const Key('mindMapDraggingNode_primary_0')), findsOneWidget);
+    final nodeRectDuringDrag = tester.getRect(draggableNode);
+    expect(nodeRectDuringDrag.topLeft, isNot(nodeRectBefore.topLeft));
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final rootRectBeforePan =
+        tester.getRect(find.byKey(const Key('mindMapRootNode')));
+    await tester.dragFrom(
+      tester.getTopLeft(find.byKey(const Key('mindMapViewport'))) +
+          const Offset(26, 26),
+      const Offset(-90, -60),
     );
     await tester.pumpAndSettle();
-    final centerAfter =
-        tester.getCenter(find.byKey(const Key('mindMapRootNode')));
 
-    expect(centerAfter, isNot(centerBefore));
+    final rootRectAfterPan =
+        tester.getRect(find.byKey(const Key('mindMapRootNode')));
+    expect(rootRectAfterPan.center, isNot(rootRectBeforePan.center));
+
+    final rootWidthBeforeZoom = rootRectAfterPan.width;
+    await tester.tap(find.byKey(const Key('mindMapZoomInButton')));
+    await tester.pumpAndSettle();
+    final rootRectAfterZoomIn =
+        tester.getRect(find.byKey(const Key('mindMapRootNode')));
+    expect(rootRectAfterZoomIn.width, greaterThan(rootWidthBeforeZoom));
+
+    await tester.tap(find.byKey(const Key('mindMapFitToScreenButton')));
+    await tester.pumpAndSettle();
+    final rootRectAfterFit =
+        tester.getRect(find.byKey(const Key('mindMapRootNode')));
+    expect(
+      (rootRectAfterFit.center.dx - rootRectBeforePan.center.dx).abs(),
+      lessThan(18),
+    );
+    expect(
+      (rootRectAfterFit.center.dy - rootRectBeforePan.center.dy).abs(),
+      lessThan(18),
+    );
     expect(drainWidgetExceptions(tester), isEmpty);
   });
 }

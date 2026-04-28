@@ -309,6 +309,8 @@ class AiRepositoryImpl implements AiRepository {
       title: sanitized.title,
       question: sanitized.question,
       responseLanguage: sanitized.responseLanguage,
+      noteContext: sanitized.noteContext,
+      history: sanitized.history,
       metadata: sanitized.metadata,
     );
     final cached = _cacheDatasource.read(cacheKey, config);
@@ -1775,10 +1777,6 @@ class AiRepositoryImpl implements AiRepository {
       issues.add('quiz is dominated by one heading');
     }
     return issues.toSet().toList(growable: false);
-  }
-
-  String? _matchedSourceChunkKey(NoteContext context, String evidence) {
-    return _matchSourceChunk(context, evidence)?.chunk.id;
   }
 
   _SourceChunkMatch? _matchSourceChunk(NoteContext context, String evidence) {

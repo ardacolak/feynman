@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/features/library/application/library_folder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
 import '../support/test_utils.dart';
 
@@ -39,7 +40,10 @@ void main() {
           ]));
 
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('library_custom_folders_v2');
+      final scoped = await UserScopedPreferences.forCurrentUser(
+        preferences: prefs,
+      );
+      final raw = await scoped.getString('library_custom_folders_v2');
       expect(raw, isNotNull);
       expect(jsonDecode(raw!), isA<List<dynamic>>());
     });

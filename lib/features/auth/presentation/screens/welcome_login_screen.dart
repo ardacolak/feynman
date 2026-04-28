@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 import 'package:ogrenme_ui_clone/features/auth/application/auth_service.dart'
     as real_auth;
 import 'package:ogrenme_ui_clone/features/auth/application/guest_session.dart';
@@ -51,9 +52,9 @@ class _AppStartGateState extends State<AppStartGate> {
 
   Future<void> _restoreSession() async {
     await _guestSession.ensureInitialized();
-    await _syncSubscriptionSession(user: _authService.currentUser);
     if (!mounted) return;
     _applyEntryState();
+    unawaited(_syncSubscriptionSession(user: _authService.currentUser));
   }
 
   void _handleGuestSessionChanged() {
@@ -495,7 +496,7 @@ class _HeroScene extends StatelessWidget {
                   ],
                 ),
                 child: Image.asset(
-                  'assets/branding/education_learning_time_transparent.png',
+                  WelcomeIllustrations.hero,
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.high,
                 ),

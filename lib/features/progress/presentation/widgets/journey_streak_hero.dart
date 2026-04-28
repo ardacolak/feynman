@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 
 class JourneyStreakHero extends StatefulWidget {
   final int currentStreak;
@@ -66,7 +68,14 @@ class _JourneyStreakHeroState extends State<JourneyStreakHero>
             children: [
               Transform.translate(
                 offset: Offset(0, -float),
-                child: const Text('🔥', style: TextStyle(fontSize: 52)),
+                child: const AnimatedFireIcon(
+                  size: 56,
+                  fallback: Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 52,
+                    color: Color(0xFFFF9F0A),
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 
 // ---------------------------------------------------------------------------
 // Data
@@ -282,8 +283,8 @@ class _HeroSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: _kGreenLight,
                     borderRadius: BorderRadius.circular(20),
@@ -291,8 +292,7 @@ class _HeroSection extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lightbulb_rounded,
-                          color: _kGreen, size: 14),
+                      Icon(Icons.lightbulb_rounded, color: _kGreen, size: 14),
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -326,7 +326,7 @@ class _HeroSection extends StatelessWidget {
                     width: 155,
                     height: 165,
                     child: Image.asset(
-                      'assets/branding/Sevimli ayı kitap okuyor.png',
+                      LibraryIllustrations.readingMascot,
                       fit: BoxFit.contain,
                       alignment: Alignment.bottomRight,
                       errorBuilder: (_, __, ___) => _FallbackBear(),
@@ -361,7 +361,13 @@ class _Sparkle extends StatelessWidget {
   final double? left, right, top, bottom;
   final double size;
   final double t;
-  const _Sparkle({this.left, this.right, this.top, this.bottom, required this.size, required this.t});
+  const _Sparkle(
+      {this.left,
+      this.right,
+      this.top,
+      this.bottom,
+      required this.size,
+      required this.t});
 
   @override
   Widget build(BuildContext context) {
@@ -373,8 +379,7 @@ class _Sparkle extends StatelessWidget {
       bottom: bottom,
       child: Opacity(
         opacity: opacity,
-        child: Icon(Icons.auto_awesome_rounded,
-            color: _kGreen, size: size),
+        child: Icon(Icons.auto_awesome_rounded, color: _kGreen, size: size),
       ),
     );
   }
@@ -619,8 +624,7 @@ class _HintBox extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_rounded,
-                  color: _kYellow, size: 16),
+              const Icon(Icons.lightbulb_rounded, color: _kYellow, size: 16),
               const SizedBox(width: 6),
               Text(
                 showAnswer ? 'Source' : 'Hint',

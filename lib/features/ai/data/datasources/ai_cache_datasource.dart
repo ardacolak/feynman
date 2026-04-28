@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_action.dart';
+import 'package:ogrenme_ui_clone/features/ai/domain/entities/note_context.dart';
 import 'package:ogrenme_ui_clone/features/ai/domain/entities/ai_result.dart';
 
 class AiCacheDatasource {
@@ -23,6 +24,8 @@ class AiCacheDatasource {
     String? title,
     String? question,
     String? responseLanguage,
+    NoteContext? noteContext,
+    List<String> history = const <String>[],
     Map<String, String> metadata = const <String, String>{},
   }) {
     final payload = jsonEncode(<String, Object?>{
@@ -33,6 +36,8 @@ class AiCacheDatasource {
       'title': title,
       'question': question,
       'responseLanguage': responseLanguage,
+      'noteContext': _serializeNoteContext(noteContext),
+      'history': history.map((item) => item.trim()).toList(growable: false),
       'metadata': Map<String, String>.from(metadata),
     });
     return sha256.convert(utf8.encode(payload)).toString();
@@ -53,6 +58,25 @@ class AiCacheDatasource {
   }
 
   void clear() => _entries.clear();
+
+  Map<String, Object?>? _serializeNoteContext(NoteContext? noteContext) {
+    if (noteContext == null) return null;
+    return <String, Object?>{
+      'noteId': noteContext.noteId,
+      'title': noteContext.title,
+      'summary': noteContext.summary,
+      'keyPoints': noteContext.keyPoints,
+      'noteBody': noteContext.noteBody,
+      'transcript': noteContext.transcript,
+      'sourceChunks': noteContext.sourceChunks
+          .map((chunk) => chunk.toJson())
+          .toList(growable: false),
+      'globalSummary': noteContext.globalSummary,
+      'conceptGraph': noteContext.conceptGraph,
+      'sectionMap': noteContext.sectionMap,
+      'learningGoals': noteContext.learningGoals,
+    };
+  }
 }
 
 class _AiCacheEntry {

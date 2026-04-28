@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/app_illustrations.dart';
 import 'package:ogrenme_ui_clone/features/progress/domain/progress_room_model.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/living_study_room_hotspot.dart';
 
@@ -1450,7 +1451,7 @@ class _Mascot extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(4),
               child: Image.asset(
-                'assets/branding/feynman_start_hero.png',
+                ProgressIllustrations.roomCompanionMascot,
                 fit: BoxFit.contain,
               ),
             ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ogrenme_ui_clone/app/widgets/animated_fire_icon.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/focus_session_controller.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 import 'package:ogrenme_ui_clone/features/progress/domain/badges.dart';
@@ -862,7 +863,13 @@ class _BadgeCollectionPill extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(icon, color: Colors.white, size: 18),
+            child: Center(
+              child: _buildFireAwareBadgeIcon(
+                icon: icon,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1014,11 +1021,15 @@ class _BadgeTile extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      progress.definition.icon,
-                      color:
-                          unlocked ? Colors.white : baseColor.withOpacity(0.72),
-                      size: 18,
+                    child: Center(
+                      child: _buildFireAwareBadgeIcon(
+                        icon: progress.definition.icon,
+                        color: unlocked
+                            ? Colors.white
+                            : baseColor.withOpacity(0.72),
+                        size: 18,
+                        opacity: unlocked ? 1 : 0.72,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1157,6 +1168,32 @@ class _BadgeStateChip extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _buildFireAwareBadgeIcon({
+  required IconData icon,
+  required Color color,
+  required double size,
+  double opacity = 1,
+}) {
+  if (icon == Icons.local_fire_department_rounded) {
+    return Opacity(
+      opacity: opacity,
+      child: AnimatedFireIcon(
+        size: size,
+        fallback: Icon(
+          Icons.local_fire_department_rounded,
+          size: size,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  return Opacity(
+    opacity: opacity,
+    child: Icon(icon, color: color, size: size),
+  );
 }
 
 String _badgeTitle(BuildContext context, String id) {

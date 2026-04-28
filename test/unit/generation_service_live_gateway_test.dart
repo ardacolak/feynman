@@ -232,5 +232,52 @@ void main() {
         ),
       );
     });
+
+    test(
+        'cache groundwork reuses generation for normalized content despite file metadata changes',
+        () async {
+      final aiGateway = _FakeGenerationGateway(
+        payload: const GatewayGenerationPayload(
+          title: 'AI Title',
+          summary: 'AI summary',
+          keyPoints: <String>['Point A', 'Point B'],
+          transcript: 'Cells convert glucose into energy.',
+          metadata: <String, String>{
+            'Pipeline': 'ai_repository_generation',
+          },
+          noteBody: 'AI note body',
+        ),
+      );
+      final service = GenerationService.test(
+        ingestionRegistry: const SourceIngestionRegistry(
+          ingestors: <SourceIngestor>[
+            _StubTextIngestor(),
+          ],
+        ),
+        aiGateway: aiGateway,
+        repository: StudyRepository.instance,
+      );
+
+      final first = await service.generate(
+        const GenerationRequest(
+          inputType: GenerationInputType.text,
+          sourceLabel: 'Custom text',
+          fileName: 'draft_a.txt',
+          url: 'https://example.com/a',
+        ),
+      );
+      final second = await service.generate(
+        const GenerationRequest(
+          inputType: GenerationInputType.text,
+          sourceLabel: 'Custom text',
+          fileName: 'draft_b.txt',
+          url: 'https://example.com/b',
+        ),
+      );
+
+      expect(aiGateway.calls, 1);
+      expect(second.generationRecordId, first.generationRecordId);
+      expect(second.title, first.title);
+    });
   });
 }

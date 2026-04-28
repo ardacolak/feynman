@@ -1,29 +1,48 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'package:ogrenme_ui_clone/storage/local_persistence_migrator.dart';
+import 'package:ogrenme_ui_clone/storage/storage_scope.dart';
 
 class StudyDatabase {
   StudyDatabase({
     String? databasePath,
     DatabaseFactory? databaseFactory,
+    LocalPersistenceMigrator? persistenceMigrator,
   })  : _databasePath = databasePath,
-        _databaseFactory = databaseFactory;
+        _databaseFactory = databaseFactory,
+        _persistenceMigrator =
+            persistenceMigrator ?? LocalPersistenceMigrator.instance;
 
   static final StudyDatabase instance = StudyDatabase();
 
   final String? _databasePath;
   final DatabaseFactory? _databaseFactory;
+  final LocalPersistenceMigrator _persistenceMigrator;
 
   Database? _database;
   Future<Database>? _opening;
+  String? _activeDatabasePath;
 
-  Future<Database> open() {
-    if (_database != null) return Future<Database>.value(_database);
-    _opening ??= _openInternal();
+  Future<Database> open() async {
+    final targetPath = _databasePath ?? await _resolveDatabasePath();
+    final existing = _database;
+    if (existing != null && _activeDatabasePath == targetPath) {
+      return existing;
+    }
+
+    final pending = _opening;
+    if (pending != null) {
+      final opened = await pending;
+      if (_activeDatabasePath == targetPath) {
+        return opened;
+      }
+    }
+
+    _opening = _openInternal(targetPath);
     return _opening!;
   }
 
@@ -31,25 +50,31 @@ class StudyDatabase {
     final db = _database;
     _database = null;
     _opening = null;
+    _activeDatabasePath = null;
     if (db != null) {
       await db.close();
     }
   }
 
   Future<void> deleteDatabaseFile() async {
+    final path =
+        _databasePath ?? _activeDatabasePath ?? await _resolveDatabasePath();
     await close();
     final factory = _databaseFactory ?? _resolveFactory();
-    final path = _databasePath ?? await _resolveDatabasePath();
     await factory.deleteDatabase(path);
   }
 
-  Future<Database> _openInternal() async {
+  Future<Database> _openInternal(String path) async {
+    final existing = _database;
+    if (existing != null) {
+      await existing.close();
+      _database = null;
+    }
     final factory = _databaseFactory ?? _resolveFactory();
-    final path = _databasePath ?? await _resolveDatabasePath();
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 7,
+        version: 8,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
         },
@@ -75,10 +100,14 @@ class StudyDatabase {
           if (oldVersion < 7) {
             await _migrateToV7(database);
           }
+          if (oldVersion < 8) {
+            await _migrateToV8(database);
+          }
         },
       ),
     );
     _database = db;
+    _activeDatabasePath = path;
     return db;
   }
 
@@ -125,6 +154,7 @@ class StudyDatabase {
       CREATE TABLE generation_results (
         id TEXT PRIMARY KEY,
         artifact_id TEXT NOT NULL,
+        generation_key TEXT,
         source TEXT NOT NULL,
         title TEXT NOT NULL,
         summary TEXT NOT NULL,
@@ -169,6 +199,9 @@ class StudyDatabase {
     );
     await database.execute(
       'CREATE INDEX idx_generation_results_artifact ON generation_results(artifact_id, created_at DESC)',
+    );
+    await database.execute(
+      'CREATE INDEX idx_generation_results_key ON generation_results(artifact_id, generation_key, created_at DESC)',
     );
     await database.execute(
       'CREATE INDEX idx_library_notes_position ON library_notes(position_index ASC)',
@@ -240,6 +273,15 @@ class StudyDatabase {
     );
     await database.execute(
       "ALTER TABLE source_chunks ADD COLUMN relations_json TEXT NOT NULL DEFAULT '[]'",
+    );
+  }
+
+  Future<void> _migrateToV8(Database database) async {
+    await database.execute(
+      'ALTER TABLE generation_results ADD COLUMN generation_key TEXT',
+    );
+    await database.execute(
+      'CREATE INDEX IF NOT EXISTS idx_generation_results_key ON generation_results(artifact_id, generation_key, created_at DESC)',
     );
   }
 
@@ -349,20 +391,8 @@ class StudyDatabase {
   }
 
   Future<String> _resolveDatabasePath() async {
-    try {
-      final Directory baseDir;
-      if (Platform.isAndroid || Platform.isIOS) {
-        baseDir = await getApplicationDocumentsDirectory();
-      } else {
-        baseDir = await getApplicationSupportDirectory();
-      }
-      await baseDir.create(recursive: true);
-      return p.join(baseDir.path, 'feynman_ai.sqlite');
-    } catch (_) {
-      final fallbackDir =
-          Directory(p.join(Directory.systemTemp.path, 'feynman_ai'));
-      await fallbackDir.create(recursive: true);
-      return p.join(fallbackDir.path, 'feynman_ai_$pid.sqlite');
-    }
+    final scope = await StorageScope.resolve();
+    await _persistenceMigrator.claimLegacyDatabase(scope: scope);
+    return scope.databasePath;
   }
 }

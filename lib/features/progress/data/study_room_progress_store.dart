@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/features/progress/domain/study_room_progress_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
+
 class StudyRoomProgressStore {
   StudyRoomProgressStore._();
 
@@ -14,6 +16,7 @@ class StudyRoomProgressStore {
       'studyRoom.acknowledgedMasteredTopicIds';
 
   SharedPreferences? _prefs;
+  UserScopedPreferences? _scopedPrefs;
 
   static Future<StudyRoomProgressSnapshot> load() => instance._load();
 
@@ -51,7 +54,7 @@ class StudyRoomProgressStore {
     }.toList()
       ..sort((a, b) => a.index.compareTo(b.index));
     actionLog[key] = todayActions;
-    await prefs.setString(_actionLogKey, _encodeActionLog(actionLog));
+    await _scopedPrefs!.setString(_actionLogKey, _encodeActionLog(actionLog));
     return _buildSnapshot(prefs);
   }
 
@@ -60,16 +63,20 @@ class StudyRoomProgressStore {
   ) async {
     final prefs = await _storage();
     final updated = <String>{
-      ...prefs.getStringList(_acknowledgedMasteriesKey) ?? const <String>[],
+      ..._readScopedStringList(prefs, _acknowledgedMasteriesKey) ??
+          const <String>[],
       ...topicIds.where((topicId) => topicId.trim().isNotEmpty),
     }.toList()
       ..sort();
-    await prefs.setStringList(_acknowledgedMasteriesKey, updated);
+    await _scopedPrefs!.setStringList(_acknowledgedMasteriesKey, updated);
     return _buildSnapshot(prefs);
   }
 
   Future<SharedPreferences> _storage() async {
     _prefs ??= await SharedPreferences.getInstance();
+    _scopedPrefs = await UserScopedPreferences.forCurrentUser(
+      preferences: _prefs,
+    );
     return _prefs!;
   }
 
@@ -77,7 +84,7 @@ class StudyRoomProgressStore {
     return StudyRoomProgressSnapshot.fromActionLog(
       actionLog: _readActionLog(prefs),
       acknowledgedMasteredTopicIds:
-          prefs.getStringList(_acknowledgedMasteriesKey)?.toSet() ??
+          _readScopedStringList(prefs, _acknowledgedMasteriesKey)?.toSet() ??
               const <String>{},
     );
   }
@@ -85,7 +92,7 @@ class StudyRoomProgressStore {
   Map<String, List<MeaningfulLearningAction>> _readActionLog(
     SharedPreferences prefs,
   ) {
-    final raw = prefs.getString(_actionLogKey);
+    final raw = _readScopedString(prefs, _actionLogKey);
     if (raw == null || raw.trim().isEmpty) {
       return <String, List<MeaningfulLearningAction>>{};
     }
@@ -135,10 +142,40 @@ class StudyRoomProgressStore {
   @visibleForTesting
   Future<void> clearLocalData() async {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _scopedPrefs ??= await UserScopedPreferences.forCurrentUser(
+      preferences: prefs,
+    );
     await Future.wait(<Future<bool>>[
-      prefs.remove(_actionLogKey),
-      prefs.remove(_acknowledgedMasteriesKey),
+      _scopedPrefs!.remove(_actionLogKey),
+      _scopedPrefs!.remove(_acknowledgedMasteriesKey),
     ]);
     _prefs = null;
+    _scopedPrefs = null;
+  }
+
+  String? _readScopedString(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getString(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getString(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getString(key);
+    if (legacyValue != null) {
+      prefs.setString(scopedKey, legacyValue);
+    }
+    return legacyValue;
+  }
+
+  List<String>? _readScopedStringList(SharedPreferences prefs, String key) {
+    final scopedPrefs = _scopedPrefs;
+    if (scopedPrefs == null) return prefs.getStringList(key);
+    final scopedKey = scopedPrefs.scopedKey(key);
+    final scopedValue = prefs.getStringList(scopedKey);
+    if (scopedValue != null) return scopedValue;
+    final legacyValue = prefs.getStringList(key);
+    if (legacyValue != null) {
+      prefs.setStringList(scopedKey, legacyValue);
+    }
+    return legacyValue;
   }
 }

@@ -27,6 +27,11 @@ class AuthService {
     return _visibleCurrentUser;
   }
 
+  User? get currentFirebaseUser {
+    if (!isReady) return null;
+    return FirebaseAuth.instance.currentUser;
+  }
+
   Stream<User?> authStateChanges() {
     if (!isReady) return const Stream<User?>.empty();
     return FirebaseAuth.instance.authStateChanges().map((user) {
@@ -35,6 +40,11 @@ class AuthService {
       }
       return user;
     });
+  }
+
+  Stream<User?> rawAuthStateChanges() {
+    if (!isReady) return const Stream<User?>.empty();
+    return FirebaseAuth.instance.authStateChanges();
   }
 
   Future<UserCredential?> signInWithGoogle() async {

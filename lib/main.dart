@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -32,11 +34,8 @@ Future<void> main() async {
       ),
     );
   }
-  await AppCheckInitializer.activateIfConfigured();
-  await _ensureFirebaseAiGuestSession();
-  await FirebaseAiDebugProbe.runAfterBootstrap();
-  await SubscriptionService.instance.ensureInitialized();
   runApp(const CloneApp());
+  unawaited(_runPostAppBootstrap());
 }
 
 void _reportReleaseReadinessIssues() {
@@ -62,10 +61,54 @@ Future<void> _ensureFirebaseAiGuestSession() async {
 
   try {
     if (FirebaseAuth.instance.currentUser == null) {
-      await FirebaseAuth.instance.signInAnonymously();
+      await FirebaseAuth.instance
+          .signInAnonymously()
+          .timeout(const Duration(seconds: 12));
     }
   } catch (_) {
     // Firebase AI can still fall back to explicit user sign-in if
     // anonymous auth is not enabled in the Firebase project yet.
+  }
+}
+
+Future<void> _runPostAppBootstrap() async {
+  await _runBootstrapStep(
+    label: 'App Check activation',
+    action: AppCheckInitializer.activateIfConfigured,
+    timeout: const Duration(seconds: 8),
+  );
+  await _runBootstrapStep(
+    label: 'Firebase AI guest session',
+    action: _ensureFirebaseAiGuestSession,
+    timeout: const Duration(seconds: 14),
+  );
+  await _runBootstrapStep(
+    label: 'Firebase AI debug probe',
+    action: FirebaseAiDebugProbe.runAfterBootstrap,
+    timeout: const Duration(seconds: 50),
+  );
+  await _runBootstrapStep(
+    label: 'subscription bootstrap',
+    action: SubscriptionService.instance.ensureInitialized,
+    timeout: const Duration(seconds: 12),
+  );
+}
+
+Future<void> _runBootstrapStep({
+  required String label,
+  required Future<void> Function() action,
+  required Duration timeout,
+}) async {
+  try {
+    await action().timeout(timeout);
+  } catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'post-run bootstrap',
+        context: ErrorDescription('while running $label'),
+      ),
+    );
   }
 }
