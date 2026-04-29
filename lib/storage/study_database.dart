@@ -74,7 +74,7 @@ class StudyDatabase {
     final db = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 8,
+        version: 9,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
         },
@@ -102,6 +102,9 @@ class StudyDatabase {
           }
           if (oldVersion < 8) {
             await _migrateToV8(database);
+          }
+          if (oldVersion < 9) {
+            await _migrateToV9(database);
           }
         },
       ),
@@ -172,6 +175,7 @@ class StudyDatabase {
         id TEXT PRIMARY KEY,
         artifact_id TEXT,
         generation_result_id TEXT,
+        remote_id TEXT,
         title TEXT NOT NULL,
         date_time TEXT NOT NULL,
         thumbnail_type TEXT NOT NULL,
@@ -187,6 +191,10 @@ class StudyDatabase {
         position_index INTEGER NOT NULL,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'pending',
+        remote_updated_at TEXT,
+        last_synced_at TEXT,
+        deleted_at TEXT,
         FOREIGN KEY (artifact_id) REFERENCES source_artifacts(id) ON DELETE SET NULL,
         FOREIGN KEY (generation_result_id) REFERENCES generation_results(id) ON DELETE SET NULL
       )
@@ -206,6 +214,10 @@ class StudyDatabase {
     await database.execute(
       'CREATE INDEX idx_library_notes_position ON library_notes(position_index ASC)',
     );
+    await database.execute(
+      'CREATE INDEX idx_library_notes_active_position ON library_notes(deleted_at, position_index ASC)',
+    );
+    await _createFolderSchema(database);
     await _createFlashcardSchema(database);
     await _createQuizSchema(database);
     await _createFlashcardReviewSchema(database);
@@ -282,6 +294,57 @@ class StudyDatabase {
     );
     await database.execute(
       'CREATE INDEX IF NOT EXISTS idx_generation_results_key ON generation_results(artifact_id, generation_key, created_at DESC)',
+    );
+  }
+
+  Future<void> _migrateToV9(Database database) async {
+    await database.execute(
+      'ALTER TABLE library_notes ADD COLUMN remote_id TEXT',
+    );
+    await database.execute(
+      "ALTER TABLE library_notes ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'pending'",
+    );
+    await database.execute(
+      'ALTER TABLE library_notes ADD COLUMN remote_updated_at TEXT',
+    );
+    await database.execute(
+      'ALTER TABLE library_notes ADD COLUMN last_synced_at TEXT',
+    );
+    await database.execute(
+      'ALTER TABLE library_notes ADD COLUMN deleted_at TEXT',
+    );
+    await database.execute(
+      'CREATE INDEX IF NOT EXISTS idx_library_notes_active_position ON library_notes(deleted_at, position_index ASC)',
+    );
+    await _createFolderSchema(database);
+  }
+
+  Future<void> _createFolderSchema(Database database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS library_folders (
+        id TEXT PRIMARY KEY,
+        remote_id TEXT,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'pending',
+        remote_updated_at TEXT,
+        last_synced_at TEXT,
+        deleted_at TEXT
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS library_state (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await database.execute(
+      'CREATE INDEX IF NOT EXISTS idx_library_folders_active_name ON library_folders(deleted_at, name)',
+    );
+    await database.execute(
+      'CREATE INDEX IF NOT EXISTS idx_library_folders_sync_status ON library_folders(sync_status, deleted_at)',
     );
   }
 

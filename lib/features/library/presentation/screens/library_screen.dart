@@ -8,6 +8,7 @@ import 'package:ogrenme_ui_clone/features/library/presentation/screens/folder_pi
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_detail_screen.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen.dart';
 import 'package:ogrenme_ui_clone/features/create/presentation/sheets/create_sheet.dart';
+import 'package:ogrenme_ui_clone/features/library/application/library_folder_service.dart';
 
 part '../widgets/library_screen/library_header_search.dart';
 part '../widgets/library_screen/library_work_card.dart';
@@ -33,6 +34,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.initState();
     _searchController.addListener(_handleSearchChanged);
     libraryWorksNotifier.addListener(_onWorksChanged);
+    LibraryFolderService.revisionNotifier.addListener(_handleFolderRevision);
     _loadFolderState();
     LibraryStore.instance.ensureInitialized();
   }
@@ -43,6 +45,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ..removeListener(_handleSearchChanged)
       ..dispose();
     libraryWorksNotifier.removeListener(_onWorksChanged);
+    LibraryFolderService.revisionNotifier.removeListener(_handleFolderRevision);
     super.dispose();
   }
 
@@ -54,6 +57,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _handleSearchChanged() {
     if (!mounted) return;
     setState(() {});
+  }
+
+  void _handleFolderRevision() {
+    if (!mounted) return;
+    _loadFolderState();
   }
 
   Future<void> _loadFolderState() async {

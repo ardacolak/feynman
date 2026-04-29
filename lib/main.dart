@@ -8,9 +8,11 @@ import 'package:ogrenme_ui_clone/app/config/ai/ai_defaults.dart';
 import 'package:ogrenme_ui_clone/app/debug/firebase_ai_debug_probe.dart';
 import 'package:ogrenme_ui_clone/app/app_environment.dart';
 import 'package:ogrenme_ui_clone/app/security/app_check/app_check_initializer.dart';
+import 'package:ogrenme_ui_clone/features/auth/application/storage_user_scope_coordinator.dart';
 import 'package:ogrenme_ui_clone/features/auth/data/firebase_bootstrap.dart';
 import 'package:ogrenme_ui_clone/app/firebase_options.dart';
 import 'package:ogrenme_ui_clone/features/subscription/application/subscription_service.dart';
+import 'package:ogrenme_ui_clone/storage/cloud/firestore_library_sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +35,10 @@ Future<void> main() async {
         context: ErrorDescription('while initializing Firebase'),
       ),
     );
+  }
+  StorageUserScopeCoordinator.instance.start();
+  if (FirebaseBootstrap.initialized) {
+    FirestoreLibrarySyncService.instance.start();
   }
   runApp(const CloneApp());
   unawaited(_runPostAppBootstrap());

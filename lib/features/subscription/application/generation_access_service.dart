@@ -200,6 +200,16 @@ class GenerationAccessService extends ChangeNotifier {
   @visibleForTesting
   Future<void> resetForTesting() => clearLocalData();
 
+  Future<void> resetScopedSession() async {
+    _prefs = null;
+    _scopedPrefs = null;
+    _cycleDate = _today();
+    _freeGenerationsUsedToday = 0;
+    _initialized = false;
+    _loading = null;
+    notifyListeners();
+  }
+
   Future<void> clearLocalData() async {
     _prefs = await SharedPreferences.getInstance();
     _scopedPrefs = await UserScopedPreferences.forCurrentUser(

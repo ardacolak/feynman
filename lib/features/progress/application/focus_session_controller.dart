@@ -253,6 +253,26 @@ class FocusSessionController extends ChangeNotifier
   @visibleForTesting
   Future<void> resetForTesting() => clearLocalData();
 
+  Future<void> resetScopedSession() async {
+    _ticker?.cancel();
+    if (_status == FocusSessionStatus.running && hasSession) {
+      _status = FocusSessionStatus.paused;
+    }
+    if (_initialized && _scopedPrefs != null && hasSession) {
+      await _persistState();
+    }
+    if (_observerRegistered) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observerRegistered = false;
+    }
+    _initialized = false;
+    _saving = false;
+    _prefs = null;
+    _scopedPrefs = null;
+    _resetState();
+    notifyListeners();
+  }
+
   Future<void> clearLocalData() async {
     _ticker?.cancel();
     if (_observerRegistered) {

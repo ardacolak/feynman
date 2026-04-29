@@ -127,6 +127,11 @@ class ProgressTracker {
   SharedPreferences? _prefs;
   UserScopedPreferences? _scopedPrefs;
 
+  void resetScopedSession() {
+    _prefs = null;
+    _scopedPrefs = null;
+  }
+
   static Future<ProgressSnapshot> load() => instance._load();
 
   static Future<ProgressSnapshot> addStudyMinutes(

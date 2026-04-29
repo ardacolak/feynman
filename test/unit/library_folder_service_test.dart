@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenme_ui_clone/features/library/application/library_folder_service.dart';
+import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
@@ -11,7 +10,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('LibraryFolderService', () {
-    test('migrates legacy folder names into structured folder records',
+    test('migrates legacy folder prefs into SQLite without deleting prefs',
         () async {
       await prepareTestPrefs(
         values: <String, Object>{
@@ -21,10 +20,15 @@ void main() {
             'All Notes',
             'math',
           ],
+          'library_selected_folder_v1':
+              LibraryFolderService.legacyFolderId('Physics'),
         },
       );
 
       final folders = await LibraryFolderService.loadCustomFolders();
+      final storedFolders = await StudyRepository.instance.loadLibraryFolders();
+      final selectedFolderId =
+          await LibraryFolderService.loadSelectedFolderId();
 
       expect(
           folders.map((folder) => folder.name),
@@ -38,14 +42,23 @@ void main() {
             LibraryFolderService.legacyFolderId('Math'),
             LibraryFolderService.legacyFolderId('Physics'),
           ]));
+      expect(
+        storedFolders.map((folder) => folder['name']),
+        orderedEquals(<String>['Math', 'Physics']),
+      );
+      expect(
+        selectedFolderId,
+        LibraryFolderService.legacyFolderId('Physics'),
+      );
 
       final prefs = await SharedPreferences.getInstance();
       final scoped = await UserScopedPreferences.forCurrentUser(
         preferences: prefs,
       );
-      final raw = await scoped.getString('library_custom_folders_v2');
-      expect(raw, isNotNull);
-      expect(jsonDecode(raw!), isA<List<dynamic>>());
+      expect(
+        await scoped.getStringList('library_custom_folders_v1'),
+        isNotNull,
+      );
     });
 
     test('rename keeps the same stable folder id', () async {

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:ogrenme_ui_clone/features/create/data/generation_gateway.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:sqflite/sqlite_api.dart';
+import 'package:ogrenme_ui_clone/storage/cloud/sync_metadata.dart';
 import 'package:ogrenme_ui_clone/storage/generation_cache_key_factory.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 
@@ -111,6 +113,10 @@ class StudyRepository {
   static final StudyRepository instance = StudyRepository();
 
   final StudyDatabase _database;
+
+  static const String selectedFolderStateKey = 'library.selected_folder_id.v1';
+  static const String folderPrefsMigratedStateKey =
+      'library.folders_prefs_migrated.v1';
 
   Future<ArchivedSourceRecord> upsertSourceArtifact({
     required GenerationRequest request,
@@ -302,6 +308,16 @@ class StudyRepository {
     final db = await _database.open();
     final rows = await db.query(
       'library_notes',
+      where: 'deleted_at IS NULL',
+      orderBy: 'position_index ASC',
+    );
+    return rows.map(_decodeLibraryNoteRow).toList();
+  }
+
+  Future<List<Map<String, Object?>>> loadLibraryNotesForSync() async {
+    final db = await _database.open();
+    final rows = await db.query(
+      'library_notes',
       orderBy: 'position_index ASC',
     );
     return rows.map(_decodeLibraryNoteRow).toList();
@@ -326,17 +342,58 @@ class StudyRepository {
   }) async {
     final db = await _database.open();
     await db.transaction((txn) async {
-      final countRows =
-          await txn.rawQuery('SELECT COUNT(*) AS count FROM library_notes');
+      final countRows = await txn.rawQuery(
+          'SELECT COUNT(*) AS count FROM library_notes WHERE deleted_at IS NULL');
       final noteCount = _firstIntValue(countRows) ?? 0;
       final safeIndex = index.clamp(0, noteCount);
+      final existing = await txn.query(
+        'library_notes',
+        columns: [
+          'created_at',
+          'remote_id',
+          'remote_updated_at',
+          'last_synced_at',
+        ],
+        where: 'id = ?',
+        whereArgs: [note['id']],
+        limit: 1,
+      );
       await txn.rawUpdate(
-        'UPDATE library_notes SET position_index = position_index + 1 WHERE position_index >= ?',
+        'UPDATE library_notes SET position_index = position_index + 1 WHERE deleted_at IS NULL AND position_index >= ?',
         [safeIndex],
       );
-      await txn.insert(
+      if (existing.isEmpty) {
+        await txn.insert(
+          'library_notes',
+          _encodeLibraryNoteRow(
+            note,
+            positionIndex: safeIndex,
+            localUpdatedAtOverride: DateTime.now().toIso8601String(),
+          ),
+        );
+        return;
+      }
+
+      await txn.update(
         'library_notes',
-        _encodeLibraryNoteRow(note, positionIndex: safeIndex),
+        _encodeLibraryNoteRow(
+          <String, Object?>{
+            ...existing.first,
+            ...note,
+            'remoteId': note['remoteId'] ?? existing.first['remote_id'],
+            'remoteUpdatedAt':
+                note['remoteUpdatedAt'] ?? existing.first['remote_updated_at'],
+            'lastSyncedAt':
+                note['lastSyncedAt'] ?? existing.first['last_synced_at'],
+            'syncStatus': SyncStatus.pending.name,
+            'deletedAt': null,
+          },
+          positionIndex: safeIndex,
+          createdAtOverride: existing.first['created_at']?.toString(),
+          localUpdatedAtOverride: DateTime.now().toIso8601String(),
+        ),
+        where: 'id = ?',
+        whereArgs: [note['id']],
       );
     });
   }
@@ -346,7 +403,13 @@ class StudyRepository {
     await db.transaction((txn) async {
       final existing = await txn.query(
         'library_notes',
-        columns: ['position_index', 'created_at'],
+        columns: [
+          'position_index',
+          'created_at',
+          'remote_id',
+          'remote_updated_at',
+          'last_synced_at',
+        ],
         where: 'id = ?',
         whereArgs: [note['id']],
         limit: 1,
@@ -358,9 +421,19 @@ class StudyRepository {
       await txn.update(
         'library_notes',
         _encodeLibraryNoteRow(
-          note,
+          <String, Object?>{
+            ...note,
+            'remoteId': note['remoteId'] ?? existing.first['remote_id'],
+            'remoteUpdatedAt':
+                note['remoteUpdatedAt'] ?? existing.first['remote_updated_at'],
+            'lastSyncedAt':
+                note['lastSyncedAt'] ?? existing.first['last_synced_at'],
+            'syncStatus': SyncStatus.pending.name,
+            'deletedAt': null,
+          },
           positionIndex: positionIndex,
           createdAtOverride: createdAt,
+          localUpdatedAtOverride: DateTime.now().toIso8601String(),
         ),
         where: 'id = ?',
         whereArgs: [note['id']],
@@ -373,21 +446,30 @@ class StudyRepository {
     await db.transaction((txn) async {
       final existing = await txn.query(
         'library_notes',
-        columns: ['position_index'],
+        columns: ['position_index', 'deleted_at'],
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
       );
       if (existing.isEmpty) return;
+      final alreadyDeleted =
+          existing.first['deleted_at']?.toString().trim().isNotEmpty ?? false;
+      if (alreadyDeleted) return;
       final positionIndex =
           (existing.first['position_index'] as int?)?.toInt() ?? 0;
-      await txn.delete(
+      final now = DateTime.now().toIso8601String();
+      await txn.update(
         'library_notes',
-        where: 'id = ?',
+        <String, Object?>{
+          'deleted_at': now,
+          'updated_at': now,
+          'sync_status': SyncStatus.pending.name,
+        },
+        where: 'id = ? AND deleted_at IS NULL',
         whereArgs: [id],
       );
       await txn.rawUpdate(
-        'UPDATE library_notes SET position_index = position_index - 1 WHERE position_index > ?',
+        'UPDATE library_notes SET position_index = position_index - 1 WHERE deleted_at IS NULL AND position_index > ?',
         [positionIndex],
       );
     });
@@ -403,9 +485,314 @@ class StudyRepository {
       <String, Object?>{
         'folder_id': toFolderId,
         'updated_at': DateTime.now().toIso8601String(),
+        'sync_status': SyncStatus.pending.name,
       },
-      where: 'folder_id = ?',
+      where: 'folder_id = ? AND deleted_at IS NULL',
       whereArgs: [fromFolderId],
+    );
+  }
+
+  Future<void> upsertLibraryNoteFromSync(
+    Map<String, Object?> note, {
+    required int fallbackPositionIndex,
+  }) async {
+    final db = await _database.open();
+    await db.transaction((txn) async {
+      final existing = await txn.query(
+        'library_notes',
+        columns: ['created_at', 'position_index', 'deleted_at'],
+        where: 'id = ?',
+        whereArgs: [note['id']],
+        limit: 1,
+      );
+      final countRows = await txn.rawQuery(
+          'SELECT COUNT(*) AS count FROM library_notes WHERE deleted_at IS NULL');
+      final noteCount = _firstIntValue(countRows) ?? 0;
+      final requestedPosition = _decodeNullableInt(note['positionIndex']);
+      final positionIndex = (requestedPosition ?? fallbackPositionIndex)
+          .clamp(0, noteCount)
+          .toInt();
+
+      if (existing.isEmpty) {
+        await txn.rawUpdate(
+          'UPDATE library_notes SET position_index = position_index + 1 WHERE deleted_at IS NULL AND position_index >= ?',
+          [positionIndex],
+        );
+        await txn.insert(
+          'library_notes',
+          _encodeLibraryNoteRow(
+            <String, Object?>{
+              ...note,
+              'syncStatus': SyncStatus.synced.name,
+            },
+            positionIndex: positionIndex,
+            localUpdatedAtOverride: note['localUpdatedAt']?.toString() ??
+                note['updatedAt']?.toString(),
+          ),
+        );
+        return;
+      }
+
+      final previousPosition =
+          (existing.first['position_index'] as int?)?.toInt() ?? 0;
+      final wasDeleted =
+          (existing.first['deleted_at']?.toString().trim().isNotEmpty ?? false);
+      if (wasDeleted) {
+        await txn.rawUpdate(
+          'UPDATE library_notes SET position_index = position_index + 1 WHERE deleted_at IS NULL AND position_index >= ?',
+          [positionIndex],
+        );
+      } else {
+        await _repositionVisibleNote(
+          txn,
+          currentPosition: previousPosition,
+          nextPosition: positionIndex,
+        );
+      }
+      await txn.update(
+        'library_notes',
+        _encodeLibraryNoteRow(
+          <String, Object?>{
+            ...note,
+            'syncStatus': SyncStatus.synced.name,
+          },
+          positionIndex: positionIndex,
+          createdAtOverride: existing.first['created_at']?.toString(),
+          localUpdatedAtOverride: note['localUpdatedAt']?.toString() ??
+              note['updatedAt']?.toString(),
+        ),
+        where: 'id = ?',
+        whereArgs: [note['id']],
+      );
+    });
+  }
+
+  Future<void> markLibraryNoteSynced({
+    required String id,
+    required String remoteId,
+    required DateTime localUpdatedAt,
+    required DateTime remoteUpdatedAt,
+    required DateTime lastSyncedAt,
+    DateTime? deletedAt,
+  }) async {
+    final db = await _database.open();
+    await db.update(
+      'library_notes',
+      <String, Object?>{
+        'remote_id': remoteId,
+        'updated_at': localUpdatedAt.toIso8601String(),
+        'sync_status': SyncStatus.synced.name,
+        'remote_updated_at': remoteUpdatedAt.toIso8601String(),
+        'last_synced_at': lastSyncedAt.toIso8601String(),
+        'deleted_at': deletedAt?.toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> markAllLibraryNotesSyncFailed() async {
+    final db = await _database.open();
+    await db.update(
+      'library_notes',
+      <String, Object?>{
+        'sync_status': SyncStatus.failed.name,
+      },
+      where: 'sync_status != ?',
+      whereArgs: [SyncStatus.synced.name],
+    );
+  }
+
+  Future<List<Map<String, Object?>>> loadLibraryFolders({
+    bool includeDeleted = false,
+  }) async {
+    final db = await _database.open();
+    final rows = await db.query(
+      'library_folders',
+      where: includeDeleted ? null : 'deleted_at IS NULL',
+      orderBy: 'created_at ASC',
+    );
+    return rows.map(_decodeLibraryFolderRow).toList();
+  }
+
+  Future<void> replaceLibraryFolders(
+    List<Map<String, Object?>> folders, {
+    bool markPending = true,
+  }) async {
+    final db = await _database.open();
+    await db.transaction((txn) async {
+      final existing = await txn.query('library_folders');
+      final existingById = <String, Map<String, Object?>>{
+        for (final row in existing)
+          if ((row['id']?.toString() ?? '').isNotEmpty)
+            row['id']!.toString(): row,
+      };
+      final nextIds = <String>{};
+
+      for (final folder in folders) {
+        final id = folder['id']?.toString().trim() ?? '';
+        if (id.isEmpty) continue;
+        nextIds.add(id);
+        final current = existingById[id];
+        if (current == null) {
+          await txn.insert(
+            'library_folders',
+            _encodeLibraryFolderRow(
+              <String, Object?>{
+                ...folder,
+                'syncStatus': markPending
+                    ? SyncStatus.pending.name
+                    : SyncStatus.synced.name,
+                if (!markPending && folder['lastSyncedAt'] == null)
+                  'lastSyncedAt': folder['updatedAt'],
+              },
+              localUpdatedAtOverride: folder['localUpdatedAt']?.toString() ??
+                  DateTime.now().toIso8601String(),
+            ),
+          );
+          continue;
+        }
+        await txn.update(
+          'library_folders',
+          _encodeLibraryFolderRow(
+            <String, Object?>{
+              ...folder,
+              'remoteId': folder['remoteId'] ?? current['remote_id'],
+              'remoteUpdatedAt':
+                  folder['remoteUpdatedAt'] ?? current['remote_updated_at'],
+              'lastSyncedAt':
+                  folder['lastSyncedAt'] ?? current['last_synced_at'],
+              'syncStatus': markPending
+                  ? SyncStatus.pending.name
+                  : SyncStatus.synced.name,
+              'deletedAt': folder['deletedAt'],
+            },
+            createdAtOverride: current['created_at']?.toString(),
+            localUpdatedAtOverride: folder['localUpdatedAt']?.toString() ??
+                (markPending
+                    ? DateTime.now().toIso8601String()
+                    : folder['updatedAt']?.toString()),
+          ),
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+
+      if (markPending) {
+        final now = DateTime.now().toIso8601String();
+        for (final row in existing) {
+          final id = row['id']?.toString() ?? '';
+          if (id.isEmpty || nextIds.contains(id)) continue;
+          if (row['deleted_at'] != null &&
+              row['deleted_at'].toString().isNotEmpty) {
+            continue;
+          }
+          await txn.update(
+            'library_folders',
+            <String, Object?>{
+              'deleted_at': now,
+              'updated_at': now,
+              'sync_status': SyncStatus.pending.name,
+            },
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+        }
+      }
+    });
+  }
+
+  Future<void> softDeleteLibraryFolder(String id) async {
+    final folderId = id.trim();
+    if (folderId.isEmpty) return;
+    final db = await _database.open();
+    final now = DateTime.now().toIso8601String();
+    await db.update(
+      'library_folders',
+      <String, Object?>{
+        'deleted_at': now,
+        'updated_at': now,
+        'sync_status': SyncStatus.pending.name,
+      },
+      where: 'id = ? AND deleted_at IS NULL',
+      whereArgs: [folderId],
+    );
+  }
+
+  Future<void> upsertLibraryFolderFromSync(
+    Map<String, Object?> folder,
+  ) async {
+    await replaceLibraryFolders(
+      <Map<String, Object?>>[
+        <String, Object?>{
+          ...folder,
+          'syncStatus': SyncStatus.synced.name,
+        },
+      ],
+      markPending: false,
+    );
+  }
+
+  Future<void> markLibraryFolderSynced({
+    required String id,
+    required String remoteId,
+    required DateTime localUpdatedAt,
+    required DateTime remoteUpdatedAt,
+    required DateTime lastSyncedAt,
+    DateTime? deletedAt,
+  }) async {
+    final db = await _database.open();
+    await db.update(
+      'library_folders',
+      <String, Object?>{
+        'remote_id': remoteId,
+        'updated_at': localUpdatedAt.toIso8601String(),
+        'sync_status': SyncStatus.synced.name,
+        'remote_updated_at': remoteUpdatedAt.toIso8601String(),
+        'last_synced_at': lastSyncedAt.toIso8601String(),
+        'deleted_at': deletedAt?.toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> markAllLibraryFoldersSyncFailed() async {
+    final db = await _database.open();
+    await db.update(
+      'library_folders',
+      <String, Object?>{
+        'sync_status': SyncStatus.failed.name,
+      },
+      where: 'sync_status != ?',
+      whereArgs: [SyncStatus.synced.name],
+    );
+  }
+
+  Future<String?> loadLibraryStateValue(String key) async {
+    final db = await _database.open();
+    final rows = await db.query(
+      'library_state',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return rows.first['value']?.toString();
+  }
+
+  Future<void> saveLibraryStateValue(String key, String value) async {
+    final db = await _database.open();
+    final now = DateTime.now().toIso8601String();
+    await db.insert(
+      'library_state',
+      <String, Object?>{
+        'key': key,
+        'value': value,
+        'updated_at': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
@@ -599,7 +986,7 @@ class StudyRepository {
         FROM flashcards f
         INNER JOIN flashcard_review_state s ON s.flashcard_id = f.id
         LEFT JOIN library_notes n ON n.id = f.note_id
-        WHERE s.due_at <= ?
+        WHERE s.due_at <= ? AND n.deleted_at IS NULL
         ORDER BY s.due_at ASC
         LIMIT ?
       ''',
@@ -652,7 +1039,7 @@ class StudyRepository {
         FROM flashcards f
         INNER JOIN flashcard_review_state s ON s.flashcard_id = f.id
         LEFT JOIN library_notes n ON n.id = f.note_id
-        WHERE f.id = ?
+        WHERE f.id = ? AND n.deleted_at IS NULL
         LIMIT 1
       ''',
       [flashcardId],
@@ -729,6 +1116,7 @@ class StudyRepository {
       'id': row['id'],
       'sourceArtifactId': row['artifact_id'],
       'generationRecordId': row['generation_result_id'],
+      'remoteId': row['remote_id'],
       'title': row['title'],
       'dateTime': row['date_time'],
       'thumbnailType': row['thumbnail_type'],
@@ -741,6 +1129,14 @@ class StudyRepository {
       'keyPoints': _decodeStringList(row['key_points_json']),
       'sourceMetadata': _decodeStringMap(row['source_metadata_json']),
       'citations': _decodeMapList(row['citations_json']),
+      'positionIndex': row['position_index'],
+      'createdAt': row['created_at'],
+      'updatedAt': row['updated_at'],
+      'localUpdatedAt': row['updated_at'],
+      'syncStatus': row['sync_status'],
+      'remoteUpdatedAt': row['remote_updated_at'],
+      'lastSyncedAt': row['last_synced_at'],
+      'deletedAt': row['deleted_at'],
     };
   }
 
@@ -748,13 +1144,19 @@ class StudyRepository {
     Map<String, Object?> note, {
     required int positionIndex,
     String? createdAtOverride,
+    String? localUpdatedAtOverride,
   }) {
     final now = DateTime.now().toIso8601String();
     final dateTime = note['dateTime']?.toString() ?? now;
+    final localUpdatedAt = localUpdatedAtOverride ??
+        note['localUpdatedAt']?.toString() ??
+        note['updatedAt']?.toString() ??
+        now;
     return <String, Object?>{
       'id': note['id'],
       'artifact_id': note['sourceArtifactId'],
       'generation_result_id': note['generationRecordId'],
+      'remote_id': note['remoteId']?.toString() ?? note['id']?.toString(),
       'title': note['title']?.toString() ?? 'Untitled note',
       'date_time': dateTime,
       'thumbnail_type': note['thumbnailType']?.toString() ?? 'book',
@@ -770,8 +1172,75 @@ class StudyRepository {
       'citations_json': jsonEncode(note['citations'] ?? const <Object>[]),
       'position_index': positionIndex,
       'created_at': createdAtOverride ?? dateTime,
-      'updated_at': now,
+      'updated_at': localUpdatedAt,
+      'sync_status': _normalizeSyncStatus(note['syncStatus']),
+      'remote_updated_at': note['remoteUpdatedAt']?.toString(),
+      'last_synced_at': note['lastSyncedAt']?.toString(),
+      'deleted_at': note['deletedAt']?.toString(),
     };
+  }
+
+  Map<String, Object?> _decodeLibraryFolderRow(Map<String, Object?> row) {
+    return <String, Object?>{
+      'id': row['id'],
+      'remoteId': row['remote_id'],
+      'name': row['name'],
+      'createdAt': row['created_at'],
+      'updatedAt': row['updated_at'],
+      'localUpdatedAt': row['updated_at'],
+      'syncStatus': row['sync_status'],
+      'remoteUpdatedAt': row['remote_updated_at'],
+      'lastSyncedAt': row['last_synced_at'],
+      'deletedAt': row['deleted_at'],
+    };
+  }
+
+  Map<String, Object?> _encodeLibraryFolderRow(
+    Map<String, Object?> folder, {
+    String? createdAtOverride,
+    String? localUpdatedAtOverride,
+  }) {
+    final now = DateTime.now().toIso8601String();
+    final createdAt =
+        createdAtOverride ?? folder['createdAt']?.toString() ?? now;
+    final localUpdatedAt = localUpdatedAtOverride ??
+        folder['localUpdatedAt']?.toString() ??
+        folder['updatedAt']?.toString() ??
+        now;
+    return <String, Object?>{
+      'id': folder['id'],
+      'remote_id': folder['remoteId']?.toString() ?? folder['id']?.toString(),
+      'name': folder['name']?.toString() ?? '',
+      'created_at': createdAt,
+      'updated_at': localUpdatedAt,
+      'sync_status': _normalizeSyncStatus(folder['syncStatus']),
+      'remote_updated_at': folder['remoteUpdatedAt']?.toString(),
+      'last_synced_at': folder['lastSyncedAt']?.toString(),
+      'deleted_at': folder['deletedAt']?.toString(),
+    };
+  }
+
+  Future<void> _repositionVisibleNote(
+    Transaction txn, {
+    required int currentPosition,
+    required int nextPosition,
+  }) async {
+    if (currentPosition == nextPosition) return;
+    if (currentPosition < nextPosition) {
+      await txn.rawUpdate(
+        'UPDATE library_notes SET position_index = position_index - 1 WHERE deleted_at IS NULL AND position_index > ? AND position_index <= ?',
+        [currentPosition, nextPosition],
+      );
+      return;
+    }
+    await txn.rawUpdate(
+      'UPDATE library_notes SET position_index = position_index + 1 WHERE deleted_at IS NULL AND position_index >= ? AND position_index < ?',
+      [nextPosition, currentPosition],
+    );
+  }
+
+  String _normalizeSyncStatus(Object? raw) {
+    return syncStatusFromRaw(raw).name;
   }
 
   List<String> _decodeStringList(Object? raw) {

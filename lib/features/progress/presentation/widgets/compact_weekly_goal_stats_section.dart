@@ -90,10 +90,15 @@ class _CompactWeeklyStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tightness = ((320.0 - constraints.maxHeight) / 110.0).clamp(
+        final heightTightness = ((320.0 - constraints.maxHeight) / 110.0).clamp(
           0.0,
           1.0,
         );
+        final widthTightness = ((360.0 - constraints.maxWidth) / 80.0).clamp(
+          0.0,
+          1.0,
+        );
+        final tightness = math.max(heightTightness, widthTightness);
         final horizontalPadding = _lerp(20, 16, tightness);
         final verticalPadding = _lerp(18, 14, tightness);
         final titleSize = _lerp(18, 16, tightness);
@@ -108,7 +113,7 @@ class _CompactWeeklyStatsCard extends StatelessWidget {
                 .clamp(76.0, 110.0);
         final barWidth = math.max(
           _lerp(28, 24, tightness),
-          math.min(_lerp(48, 42, tightness), (constraints.maxWidth - 18) / 7),
+          math.min(_lerp(48, 42, tightness), (constraints.maxWidth - 24) / 7),
         );
 
         return ProgressSurfaceCard(
@@ -118,66 +123,77 @@ class _CompactWeeklyStatsCard extends StatelessWidget {
             horizontalPadding,
             verticalPadding,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Istatistikler',
-                style: TextStyle(
-                  fontSize: titleSize,
-                  fontWeight: FontWeight.w800,
-                  color: _kCompactStatsTextPrimary,
+          child: LayoutBuilder(
+            builder: (context, cardConstraints) {
+              return FittedBox(
+                alignment: Alignment.topLeft,
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: cardConstraints.maxWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Istatistikler',
+                        style: TextStyle(
+                          fontSize: titleSize,
+                          fontWeight: FontWeight.w800,
+                          color: _kCompactStatsTextPrimary,
+                        ),
+                      ),
+                      SizedBox(height: titleGap),
+                      Text(
+                        'Bu hafta ${progress.totalCompletedMinutes} dakika tamamladin',
+                        style: TextStyle(
+                          fontSize: bodySize,
+                          fontWeight: FontWeight.w500,
+                          color: _kCompactStatsTextSecondary,
+                          height: 1.35,
+                        ),
+                      ),
+                      SizedBox(height: bodyGap),
+                      Text(
+                        'Hafta ${progress.weekNumber} - ${progress.year}',
+                        style: TextStyle(
+                          fontSize: captionSize,
+                          fontWeight: FontWeight.w600,
+                          color: _kCompactStatsTextSecondary,
+                        ),
+                      ),
+                      SizedBox(height: chartGap),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: List<Widget>.generate(progress.days.length, (index) {
+                          final day = progress.days[index];
+                          return SizedBox(
+                            width: barWidth,
+                            child: DayProgressBar(
+                              label: _weekdayLabel(day.date.weekday),
+                              completedMinutes: day.completedMinutes,
+                              goalMinutes: day.goalMinutes,
+                              progress: day.progress,
+                              isCompleted: day.isCompleted,
+                              isToday: DateUtils.isSameDay(day.date, DateTime.now()),
+                              hasData: day.hasRecordedMinutes,
+                              animationDelay: Duration(milliseconds: 55 * index),
+                              maxHeight: chartBarHeight,
+                            ),
+                          );
+                        }),
+                      ),
+                      SizedBox(height: summaryGap),
+                      _CompactWeeklySummaryProgress(
+                        completedMinutes: progress.totalCompletedMinutes,
+                        goalMinutes: progress.totalGoalMinutes,
+                        progress: progress.weeklyProgress,
+                        tightness: tightness,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: titleGap),
-              Text(
-                'Bu hafta ${progress.totalCompletedMinutes} dakika tamamladin',
-                style: TextStyle(
-                  fontSize: bodySize,
-                  fontWeight: FontWeight.w500,
-                  color: _kCompactStatsTextSecondary,
-                  height: 1.35,
-                ),
-              ),
-              SizedBox(height: bodyGap),
-              Text(
-                'Hafta ${progress.weekNumber} - ${progress.year}',
-                style: TextStyle(
-                  fontSize: captionSize,
-                  fontWeight: FontWeight.w600,
-                  color: _kCompactStatsTextSecondary,
-                ),
-              ),
-              SizedBox(height: chartGap),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: List<Widget>.generate(progress.days.length, (index) {
-                  final day = progress.days[index];
-                  return SizedBox(
-                    width: barWidth,
-                    child: DayProgressBar(
-                      label: _weekdayLabel(day.date.weekday),
-                      completedMinutes: day.completedMinutes,
-                      goalMinutes: day.goalMinutes,
-                      progress: day.progress,
-                      isCompleted: day.isCompleted,
-                      isToday: DateUtils.isSameDay(day.date, DateTime.now()),
-                      hasData: day.hasRecordedMinutes,
-                      animationDelay: Duration(milliseconds: 55 * index),
-                      maxHeight: chartBarHeight,
-                    ),
-                  );
-                }),
-              ),
-              SizedBox(height: summaryGap),
-              _CompactWeeklySummaryProgress(
-                completedMinutes: progress.totalCompletedMinutes,
-                goalMinutes: progress.totalGoalMinutes,
-                progress: progress.weeklyProgress,
-                tightness: tightness,
-              ),
-            ],
+              );
+            },
           ),
         );
       },

@@ -95,14 +95,18 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
               0.0,
               math.min(430.0, constraints.maxWidth - 16),
             );
-            final isCompactHeight = constraints.maxHeight < 900;
-            final isCompactWidth = constraints.maxWidth < 400;
-            final topCardScale = isCompactHeight || isCompactWidth ? 0.94 : 1.0;
-            final outerTopPadding = isCompactHeight ? 6.0 : 8.0;
-            final outerBottomPadding = isCompactHeight ? 12.0 : 16.0;
-            final headerGap = isCompactHeight ? 8.0 : 10.0;
-            final streakGap = isCompactHeight ? 10.0 : 14.0;
-            final statsGap = isCompactHeight ? 10.0 : 16.0;
+            final topCardScale = math
+                .min(
+                  constraints.maxWidth / 430,
+                  constraints.maxHeight / 860,
+                )
+                .clamp(0.78, 1.0)
+                .toDouble();
+            final outerTopPadding = (8 * topCardScale).clamp(4.0, 8.0);
+            final outerBottomPadding = (16 * topCardScale).clamp(10.0, 16.0);
+            final headerGap = (10 * topCardScale).clamp(6.0, 10.0);
+            final streakGap = (14 * topCardScale).clamp(8.0, 14.0);
+            final statsGap = (16 * topCardScale).clamp(8.0, 16.0);
 
             return Padding(
               padding: EdgeInsets.fromLTRB(

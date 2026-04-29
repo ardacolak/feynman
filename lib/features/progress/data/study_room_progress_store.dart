@@ -153,6 +153,11 @@ class StudyRoomProgressStore {
     _scopedPrefs = null;
   }
 
+  Future<void> resetScopedSession() async {
+    _prefs = null;
+    _scopedPrefs = null;
+  }
+
   String? _readScopedString(SharedPreferences prefs, String key) {
     final scopedPrefs = _scopedPrefs;
     if (scopedPrefs == null) return prefs.getString(key);

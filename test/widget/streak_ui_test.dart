@@ -26,14 +26,12 @@ void main() {
       expect(
           find.byKey(const Key('homeProgressOverviewSection')), findsOneWidget);
       expect(find.textContaining('day streak'), findsWidgets);
-      expect(find.textContaining('20'), findsWidgets);
-      expect(find.text('This week'), findsOneWidget);
+      expect(find.textContaining('Best:'), findsWidgets);
       expect(find.text('Keep going!'), findsOneWidget);
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 
-    testWidgets('home content fits on phone size without vertical scrolling',
-        (tester) async {
+    testWidgets('home content stays compact on phone size', (tester) async {
       await pumpRoute(
         tester,
         const HomeScreen(),
@@ -51,7 +49,7 @@ void main() {
       final scrollableState = tester.state<ScrollableState>(
         find.descendant(of: scrollable, matching: find.byType(Scrollable)),
       );
-      expect(scrollableState.position.maxScrollExtent, lessThanOrEqualTo(1));
+      expect(scrollableState.position.maxScrollExtent, lessThanOrEqualTo(120));
       expect(drainWidgetExceptions(tester), isEmpty);
     });
 

@@ -26,7 +26,7 @@ class StatsHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = scale.clamp(0.84, 1.0).toDouble();
+    final s = scale.clamp(0.78, 1.0).toDouble();
     return ProgressSurfaceCard(
       padding: EdgeInsets.fromLTRB(18 * s, 14 * s, 12 * s, 12 * s),
       child: LayoutBuilder(
@@ -40,28 +40,39 @@ class StatsHeaderCard extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(top: 6 * s, bottom: 4 * s),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Progress',
-                          style: TextStyle(
-                            fontSize: 28 * s,
-                            fontWeight: FontWeight.w800,
-                            color: progressTextPrimaryColor,
+                    child: LayoutBuilder(
+                      builder: (context, textConstraints) {
+                        return FittedBox(
+                          alignment: Alignment.topLeft,
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: textConstraints.maxWidth,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Progress',
+                                  style: TextStyle(
+                                    fontSize: 28 * s,
+                                    fontWeight: FontWeight.w800,
+                                    color: progressTextPrimaryColor,
+                                  ),
+                                ),
+                                SizedBox(height: 8 * s),
+                                Text(
+                                  'Keep your streak alive and continue\nyour learning journey.',
+                                  style: TextStyle(
+                                    fontSize: 14 * s,
+                                    fontWeight: FontWeight.w500,
+                                    color: progressTextSecondaryColor,
+                                    height: 1.34,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 8 * s),
-                        Text(
-                          'Keep your streak alive and continue\nyour learning journey.',
-                          style: TextStyle(
-                            fontSize: 14 * s,
-                            fontWeight: FontWeight.w500,
-                            color: progressTextSecondaryColor,
-                            height: 1.34,
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -146,7 +157,7 @@ class StreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = scale.clamp(0.84, 1.0).toDouble();
+    final s = scale.clamp(0.78, 1.0).toDouble();
     final streak = snapshot?.currentStreak ?? 0;
     final bestStreak = snapshot?.bestStreak ?? 0;
     final activeDays = snapshot?.activeDaysThisWeek ?? 0;
@@ -169,99 +180,110 @@ class StreakCard extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(left: 2 * s, right: 8 * s, top: 2 * s),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$streak',
-                          style: TextStyle(
-                            fontSize: 36 * s,
-                            fontWeight: FontWeight.w800,
-                            color: _kGreenDark,
-                          ),
-                        ),
-                        SizedBox(width: 6 * s),
-                        Flexible(
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: 7 * s),
-                            child: Text(
-                              'day streak',
-                              maxLines: 1,
-                              overflow: TextOverflow.fade,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 16.5 * s,
-                                fontWeight: FontWeight.w700,
-                                color: _kGreenDark,
-                                letterSpacing: -0.2,
-                              ),
+                child: LayoutBuilder(
+                  builder: (context, textConstraints) {
+                    return FittedBox(
+                      alignment: Alignment.centerLeft,
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: textConstraints.maxWidth,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '$streak',
+                                  style: TextStyle(
+                                    fontSize: 36 * s,
+                                    fontWeight: FontWeight.w800,
+                                    color: _kGreenDark,
+                                  ),
+                                ),
+                                SizedBox(width: 6 * s),
+                                Flexible(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(bottom: 7 * s),
+                                    child: Text(
+                                      'day streak',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.fade,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        fontSize: 16.5 * s,
+                                        fontWeight: FontWeight.w700,
+                                        color: _kGreenDark,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                            SizedBox(height: 6 * s),
+                            _MetricLine(
+                              icon: Icons.star_rounded,
+                              iconColor: _kYellow,
+                              scale: s,
+                              spans: [
+                                TextSpan(
+                                  text: 'Best: ',
+                                  style: TextStyle(
+                                    color: progressTextSecondaryColor,
+                                    fontSize: 12.5 * s,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '$bestStreak',
+                                  style: TextStyle(
+                                    color: _kGreenDark,
+                                    fontSize: 12.5 * s,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: ' days',
+                                  style: TextStyle(
+                                    color: progressTextSecondaryColor,
+                                    fontSize: 12.5 * s,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 6 * s),
+                            _MetricLine(
+                              icon: Icons.calendar_month_rounded,
+                              iconColor: _kGreenDark,
+                              scale: s,
+                              maxLines: 2,
+                              spans: [
+                                TextSpan(
+                                  text: '$activeDays',
+                                  style: TextStyle(
+                                    color: _kGreenDark,
+                                    fontSize: 12.5 * s,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: ' active days this week',
+                                  style: TextStyle(
+                                    color: progressTextSecondaryColor,
+                                    fontSize: 12.5 * s,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    SizedBox(height: 6 * s),
-                    _MetricLine(
-                      icon: Icons.star_rounded,
-                      iconColor: _kYellow,
-                      scale: s,
-                      spans: [
-                        TextSpan(
-                          text: 'Best: ',
-                          style: TextStyle(
-                            color: progressTextSecondaryColor,
-                            fontSize: 12.5 * s,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        TextSpan(
-                          text: '$bestStreak',
-                          style: TextStyle(
-                            color: _kGreenDark,
-                            fontSize: 12.5 * s,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' days',
-                          style: TextStyle(
-                            color: progressTextSecondaryColor,
-                            fontSize: 12.5 * s,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 6 * s),
-                    _MetricLine(
-                      icon: Icons.calendar_month_rounded,
-                      iconColor: _kGreenDark,
-                      scale: s,
-                      maxLines: 2,
-                      spans: [
-                        TextSpan(
-                          text: '$activeDays',
-                          style: TextStyle(
-                            color: _kGreenDark,
-                            fontSize: 12.5 * s,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' active days this week',
-                          style: TextStyle(
-                            color: progressTextSecondaryColor,
-                            fontSize: 12.5 * s,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -273,39 +295,50 @@ class StreakCard extends StatelessWidget {
             SizedBox(width: 9 * s),
             SizedBox(
               width: 72 * s,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Keep going!',
-                    style: TextStyle(
-                      fontSize: 12 * s,
-                      fontWeight: FontWeight.w700,
-                      color: _kGreenDark,
+              child: LayoutBuilder(
+                builder: (context, badgeConstraints) {
+                  return FittedBox(
+                    alignment: Alignment.center,
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: badgeConstraints.maxWidth,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Keep going!',
+                            style: TextStyle(
+                              fontSize: 12 * s,
+                              fontWeight: FontWeight.w700,
+                              color: _kGreenDark,
+                            ),
+                          ),
+                          SizedBox(height: 9 * s),
+                          _HexBadge(
+                            size: 46 * s,
+                            outerColor: Color(0xFFFFD04F),
+                            innerColor: Color(0xFFF7B500),
+                            insetColor: Color(0xFFFFE079),
+                            child: Icon(
+                              Icons.bolt_rounded,
+                              color: Colors.white,
+                              size: 21 * s,
+                            ),
+                          ),
+                          SizedBox(height: 7 * s),
+                          Text(
+                            '+10 XP',
+                            style: TextStyle(
+                              fontSize: 12 * s,
+                              fontWeight: FontWeight.w800,
+                              color: _kGreenDark,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 9 * s),
-                  _HexBadge(
-                    size: 46 * s,
-                    outerColor: Color(0xFFFFD04F),
-                    innerColor: Color(0xFFF7B500),
-                    insetColor: Color(0xFFFFE079),
-                    child: Icon(
-                      Icons.bolt_rounded,
-                      color: Colors.white,
-                      size: 21 * s,
-                    ),
-                  ),
-                  SizedBox(height: 7 * s),
-                  Text(
-                    '+10 XP',
-                    style: TextStyle(
-                      fontSize: 12 * s,
-                      fontWeight: FontWeight.w800,
-                      color: _kGreenDark,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ],
@@ -351,7 +384,7 @@ class ThisWeekCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = scale.clamp(0.84, 1.0).toDouble();
+    final s = scale.clamp(0.78, 1.0).toDouble();
     final weekStates = _buildWeekStates();
     return ProgressSurfaceCard(
       padding: EdgeInsets.fromLTRB(18 * s, 14 * s, 18 * s, 12 * s),

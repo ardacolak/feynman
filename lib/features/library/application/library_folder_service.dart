@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenme_ui_clone/storage/cloud/firestore_sync_bus.dart';
+import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:ogrenme_ui_clone/storage/user_scoped_preferences.dart';
 
 class PersistedLibraryFolder {
@@ -51,37 +54,169 @@ class LibraryFolderService {
       'library_custom_folders_v1';
   static const String _prefsSelectedFolderKey = 'library_selected_folder_v1';
 
+  static final ValueNotifier<int> revisionNotifier = ValueNotifier<int>(0);
+  static final StudyRepository _repository = StudyRepository.instance;
+
   static Future<List<PersistedLibraryFolder>> loadCustomFolders() async {
+    await _migratePrefsToSqliteIfNeeded();
+    final rows = await _repository.loadLibraryFolders();
+    return rows.map(_folderFromRow).toList(growable: false);
+  }
+
+  static Future<void> saveCustomFolders(
+    List<PersistedLibraryFolder> folders,
+  ) async {
+    await _migratePrefsToSqliteIfNeeded();
+    final normalized = _normalizeFolders(folders);
+    final current = await loadCustomFolders();
+    if (_sameFolders(current, normalized)) return;
+
+    await _repository.replaceLibraryFolders(
+      normalized.map(_folderToRow).toList(growable: false),
+    );
+    notifyFoldersChanged();
+    FirestoreSyncBus.instance.notifyLocalMutation();
+  }
+
+  static Future<bool> createFolder(String rawName) async {
+    final name = rawName.trim();
+    if (name.isEmpty || name.length > 25) return false;
+    if (name.toLowerCase() == 'all notes') return false;
+
+    final folders = await loadCustomFolders();
+    final exists =
+        folders.any((entry) => entry.name.toLowerCase() == name.toLowerCase());
+    if (exists) return false;
+
+    await saveCustomFolders(
+      <PersistedLibraryFolder>[
+        ...folders,
+        PersistedLibraryFolder(
+          id: newFolderId(name),
+          name: name,
+          createdAt: DateTime.now(),
+        ),
+      ],
+    );
+    return true;
+  }
+
+  static Future<bool> renameFolder({
+    required String id,
+    required String toName,
+  }) async {
+    final folderId = id.trim();
+    final newName = toName.trim();
+    if (folderId.isEmpty || newName.isEmpty || newName.length > 25) {
+      return false;
+    }
+    if (newName.toLowerCase() == 'all notes') return false;
+
+    final folders = await loadCustomFolders();
+    final index = folders.indexWhere((entry) => entry.id == folderId);
+    if (index < 0) return false;
+    final duplicate = folders.any(
+      (entry) =>
+          entry.id != folderId &&
+          entry.name.toLowerCase() == newName.toLowerCase(),
+    );
+    if (duplicate) return false;
+
+    final updated = List<PersistedLibraryFolder>.from(folders);
+    updated[index] = updated[index].copyWith(name: newName);
+    await saveCustomFolders(updated);
+    return true;
+  }
+
+  static Future<bool> deleteFolder(String id) async {
+    final folderId = id.trim();
+    if (folderId.isEmpty || folderId == 'all_notes') return false;
+    await _migratePrefsToSqliteIfNeeded();
+    final folders = await loadCustomFolders();
+    final exists = folders.any((entry) => entry.id == folderId);
+    if (!exists) return false;
+    await _repository.softDeleteLibraryFolder(folderId);
+    notifyFoldersChanged();
+    FirestoreSyncBus.instance.notifyLocalMutation();
+    return true;
+  }
+
+  static Future<String> loadSelectedFolderId() async {
+    await _migratePrefsToSqliteIfNeeded();
+    return await _repository.loadLibraryStateValue(
+          StudyRepository.selectedFolderStateKey,
+        ) ??
+        'all_notes';
+  }
+
+  static Future<void> saveSelectedFolderId(String folderId) async {
+    await _migratePrefsToSqliteIfNeeded();
+    final current = await _repository.loadLibraryStateValue(
+      StudyRepository.selectedFolderStateKey,
+    );
+    if (current == folderId) return;
+    await _repository.saveLibraryStateValue(
+      StudyRepository.selectedFolderStateKey,
+      folderId,
+    );
+  }
+
+  static void notifyFoldersChanged() {
+    revisionNotifier.value = revisionNotifier.value + 1;
+  }
+
+  static Future<void> _migratePrefsToSqliteIfNeeded() async {
+    final migrationMarker = await _repository.loadLibraryStateValue(
+      StudyRepository.folderPrefsMigratedStateKey,
+    );
+    if (migrationMarker == 'done') return;
+
     final prefs = await SharedPreferences.getInstance();
     final scoped = await UserScopedPreferences.forCurrentUser(
       preferences: prefs,
     );
-    final structured = await _readStructuredFolders(scoped);
-    if (structured != null) return structured;
 
-    final legacyNames = await _readLegacyFolderNames(scoped);
-    final migrated = legacyNames
-        .map(
-          (name) => PersistedLibraryFolder(
-            id: legacyFolderId(name),
-            name: name,
-            createdAt: DateTime.now(),
-          ),
-        )
-        .toList(growable: false);
-    if (legacyNames.isNotEmpty) {
-      await saveCustomFolders(migrated);
+    final existingFolders =
+        await _repository.loadLibraryFolders(includeDeleted: true);
+    if (existingFolders.isEmpty) {
+      final structured = await _readStructuredFolders(scoped);
+      final folders = structured ??
+          _normalizeLegacyNames(await _readLegacyFolderNames(scoped))
+              .map(
+                (name) => PersistedLibraryFolder(
+                  id: legacyFolderId(name),
+                  name: name,
+                  createdAt: DateTime.now(),
+                ),
+              )
+              .toList(growable: false);
+      if (folders.isNotEmpty) {
+        await _repository.replaceLibraryFolders(
+          folders.map(_folderToRow).toList(growable: false),
+        );
+      }
     }
-    return migrated;
+
+    final existingSelected = await _repository.loadLibraryStateValue(
+      StudyRepository.selectedFolderStateKey,
+    );
+    if (existingSelected == null || existingSelected.isEmpty) {
+      final selected = await scoped.getString(_prefsSelectedFolderKey);
+      if (selected != null && selected.trim().isNotEmpty) {
+        await _repository.saveLibraryStateValue(
+          StudyRepository.selectedFolderStateKey,
+          selected.trim(),
+        );
+      }
+    }
+
+    await _repository.saveLibraryStateValue(
+      StudyRepository.folderPrefsMigratedStateKey,
+      'done',
+    );
   }
 
   static Future<List<PersistedLibraryFolder>?> _readStructuredFolders(
-    UserScopedPreferences prefs,
-  ) {
-    return _readStructuredFoldersInternal(prefs);
-  }
-
-  static Future<List<PersistedLibraryFolder>?> _readStructuredFoldersInternal(
     UserScopedPreferences prefs,
   ) async {
     final raw = await prefs.getString(_prefsCustomFoldersKey);
@@ -150,20 +285,6 @@ class LibraryFolderService {
     return result;
   }
 
-  static Future<void> saveCustomFolders(
-    List<PersistedLibraryFolder> folders,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
-    final scoped = await UserScopedPreferences.forCurrentUser(
-      preferences: prefs,
-    );
-    final normalized = _normalizeFolders(folders);
-    final payload = jsonEncode(
-      normalized.map((folder) => folder.toJson()).toList(growable: false),
-    );
-    await scoped.setString(_prefsCustomFoldersKey, payload);
-  }
-
   static List<PersistedLibraryFolder> _normalizeFolders(
     Iterable<PersistedLibraryFolder> folders,
   ) {
@@ -190,80 +311,36 @@ class LibraryFolderService {
     return result;
   }
 
-  static Future<bool> createFolder(String rawName) async {
-    final name = rawName.trim();
-    if (name.isEmpty || name.length > 25) return false;
-    if (name.toLowerCase() == 'all notes') return false;
-
-    final folders = await loadCustomFolders();
-    final exists =
-        folders.any((entry) => entry.name.toLowerCase() == name.toLowerCase());
-    if (exists) return false;
-
-    await saveCustomFolders(
-      <PersistedLibraryFolder>[
-        ...folders,
-        PersistedLibraryFolder(
-          id: newFolderId(name),
-          name: name,
-          createdAt: DateTime.now(),
-        ),
-      ],
-    );
-    return true;
-  }
-
-  static Future<bool> renameFolder({
-    required String id,
-    required String toName,
-  }) async {
-    final folderId = id.trim();
-    final newName = toName.trim();
-    if (folderId.isEmpty || newName.isEmpty || newName.length > 25) {
-      return false;
+  static bool _sameFolders(
+    List<PersistedLibraryFolder> left,
+    List<PersistedLibraryFolder> right,
+  ) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index].id != right[index].id) return false;
+      if (left[index].name != right[index].name) return false;
+      if (left[index].createdAt != right[index].createdAt) return false;
     }
-    if (newName.toLowerCase() == 'all notes') return false;
-
-    final folders = await loadCustomFolders();
-    final index = folders.indexWhere((entry) => entry.id == folderId);
-    if (index < 0) return false;
-    final duplicate = folders.any(
-      (entry) =>
-          entry.id != folderId &&
-          entry.name.toLowerCase() == newName.toLowerCase(),
-    );
-    if (duplicate) return false;
-
-    final updated = List<PersistedLibraryFolder>.from(folders);
-    updated[index] = updated[index].copyWith(name: newName);
-    await saveCustomFolders(updated);
     return true;
   }
 
-  static Future<bool> deleteFolder(String id) async {
-    final folderId = id.trim();
-    if (folderId.isEmpty || folderId == 'all_notes') return false;
-    final folders = await loadCustomFolders();
-    final updated = folders.where((entry) => entry.id != folderId).toList();
-    if (updated.length == folders.length) return false;
-    await saveCustomFolders(updated);
-    return true;
+  static PersistedLibraryFolder _folderFromRow(Map<String, Object?> row) {
+    return PersistedLibraryFolder(
+      id: row['id']?.toString() ?? '',
+      name: row['name']?.toString() ?? '',
+      createdAt: DateTime.tryParse(row['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
+    );
   }
 
-  static Future<String> loadSelectedFolderId() async {
-    final prefs = await SharedPreferences.getInstance();
-    final scoped = await UserScopedPreferences.forCurrentUser(
-      preferences: prefs,
-    );
-    return await scoped.getString(_prefsSelectedFolderKey) ?? 'all_notes';
-  }
-
-  static Future<void> saveSelectedFolderId(String folderId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final scoped = await UserScopedPreferences.forCurrentUser(
-      preferences: prefs,
-    );
-    await scoped.setString(_prefsSelectedFolderKey, folderId);
+  static Map<String, Object?> _folderToRow(PersistedLibraryFolder folder) {
+    return <String, Object?>{
+      'id': folder.id,
+      'remoteId': folder.id,
+      'name': folder.name,
+      'createdAt': folder.createdAt.toIso8601String(),
+      'updatedAt': folder.createdAt.toIso8601String(),
+    };
   }
 
   static String sanitizeFolderKey(String name) {

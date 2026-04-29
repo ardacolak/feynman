@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   static const double _backToSchoolBaseHeight = 156;
   static const double _feynmanBaseHeight = 166;
   static const double _notesBaseHeight = 160;
+  static const double _quickActionChipBaseHeight = 66;
   static const double _homeCardGap = 12;
   static const double _homeBottomPadding = 12;
 

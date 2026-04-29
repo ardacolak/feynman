@@ -68,6 +68,11 @@ class AiQuotaLocalDatasource {
     await _clearScopedQuotaKeys();
   }
 
+  void resetScopedSession() {
+    _prefs = null;
+    _scopedPrefs = null;
+  }
+
   Future<void> _ensurePrefs() async {
     _prefs ??= await SharedPreferences.getInstance();
     _scopedPrefs = await UserScopedPreferences.forCurrentUser(

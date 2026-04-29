@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_models.dart';
 import 'package:ogrenme_ui_clone/features/library/application/flashcard_service.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
@@ -21,6 +22,7 @@ void main() {
   late LibraryWork note;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     sqfliteFfiInit();
     tempDir = Directory.systemTemp.createTempSync('review_queue_service_test');
     database = StudyDatabase(

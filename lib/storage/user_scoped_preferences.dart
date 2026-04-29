@@ -19,10 +19,9 @@ class UserScopedPreferences {
     final prefs = preferences ?? await SharedPreferences.getInstance();
     final storageUserId =
         await StorageUserSession.instance.currentStorageUserId();
-    final scope = await StorageScope.resolve(storageUserId: storageUserId);
     return UserScopedPreferences._(
       preferences: prefs,
-      prefix: scope.prefsPrefix,
+      prefix: StorageScope.prefsPrefixForStorageUserId(storageUserId),
     );
   }
 

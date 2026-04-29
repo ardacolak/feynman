@@ -1,7 +1,11 @@
 part of '../../screens/home_screen.dart';
 
 class _FlashcardDemoChip extends StatefulWidget {
-  const _FlashcardDemoChip();
+  const _FlashcardDemoChip({
+    required this.scale,
+  });
+
+  final double scale;
 
   @override
   State<_FlashcardDemoChip> createState() => _FlashcardDemoChipState();
@@ -39,6 +43,7 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.scale.clamp(0.82, 1.0).toDouble();
     return GestureDetector(
       onTap: _open,
       onTapDown: (_) => setState(() => _pressed = true),
@@ -49,7 +54,10 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
         duration: const Duration(milliseconds: 110),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          padding: EdgeInsets.symmetric(
+            horizontal: 18 * s,
+            vertical: 13 * s,
+          ),
           decoration: BoxDecoration(
             color: const Color(0xFFEAF9DA),
             borderRadius: BorderRadius.circular(20),
@@ -67,20 +75,20 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 36 * s,
+                height: 36 * s,
                 decoration: const BoxDecoration(
                   color: Color(0xFF58CC02),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.style_rounded,
                   color: Colors.white,
-                  size: 18,
+                  size: 18 * s,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              SizedBox(width: 12 * s),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -88,17 +96,17 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
                     Text(
                       'Flashcard Demo',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14 * s,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF1F2532),
                         letterSpacing: -0.2,
                       ),
                     ),
-                    SizedBox(height: 1),
+                    SizedBox(height: 1 * s),
                     Text(
                       'Swipe & study with Duolingo-style cards',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11.5 * s,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF46A302),
                       ),
@@ -106,10 +114,10 @@ class _FlashcardDemoChipState extends State<_FlashcardDemoChip> {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: Color(0xFF58CC02),
-                size: 14,
+                size: 14 * s,
               ),
             ],
           ),
@@ -172,7 +180,8 @@ class _HomePromoList extends StatelessWidget {
             : 0.0;
         final occupiedHeight = promoCardsHeight +
             streakHeight +
-            ((hasStreak ? 3 : 2) * gap) +
+            (_HomeScreenState._quickActionChipBaseHeight * fitScale * 2) +
+            ((hasStreak ? 5 : 4) * gap) +
             bottomPadding;
         final allowPromoGrowth = !hasStreak && baseFitScale >= .99;
         final extraPromoHeight = math.max(
@@ -214,7 +223,10 @@ class _HomePromoList extends StatelessWidget {
                     onTap: onGoalsStreakTap,
                     child: SizedBox(
                       width: double.infinity,
-                      child: StreakCard(snapshot: progressSnapshot!),
+                      child: StreakCard(
+                        snapshot: progressSnapshot!,
+                        scale: fitScale,
+                      ),
                     ),
                   ),
                 ),
@@ -304,7 +316,7 @@ class _HomePromoList extends StatelessWidget {
                 dx: 0,
                 ss: .978,
                 tilt: 0,
-                child: const _FlashcardDemoChip(),
+                child: _FlashcardDemoChip(scale: fitScale),
               ),
               SizedBox(height: gap),
               _homeEntry(
@@ -316,7 +328,7 @@ class _HomePromoList extends StatelessWidget {
                 dx: 0,
                 ss: .978,
                 tilt: 0,
-                child: const _QuizPracticeChip(),
+                child: _QuizPracticeChip(scale: fitScale),
               ),
             ],
           ),
@@ -327,7 +339,11 @@ class _HomePromoList extends StatelessWidget {
 }
 
 class _QuizPracticeChip extends StatefulWidget {
-  const _QuizPracticeChip();
+  const _QuizPracticeChip({
+    required this.scale,
+  });
+
+  final double scale;
 
   @override
   State<_QuizPracticeChip> createState() => _QuizPracticeChipState();
@@ -365,6 +381,7 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.scale.clamp(0.82, 1.0).toDouble();
     return GestureDetector(
       onTap: _open,
       onTapDown: (_) => setState(() => _pressed = true),
@@ -375,7 +392,10 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
         duration: const Duration(milliseconds: 110),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          padding: EdgeInsets.symmetric(
+            horizontal: 18 * s,
+            vertical: 13 * s,
+          ),
           decoration: BoxDecoration(
             color: const Color(0xFFF0EDFF),
             borderRadius: BorderRadius.circular(20),
@@ -394,17 +414,20 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 36 * s,
+                height: 36 * s,
                 decoration: const BoxDecoration(
                   color: Color(0xFF7C3AED),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.quiz_rounded,
-                    color: Colors.white, size: 18),
+                child: Icon(
+                  Icons.quiz_rounded,
+                  color: Colors.white,
+                  size: 18 * s,
+                ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              SizedBox(width: 12 * s),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -412,17 +435,17 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
                     Text(
                       'Quiz Practice',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14 * s,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF1F2532),
                         letterSpacing: -0.2,
                       ),
                     ),
-                    SizedBox(height: 1),
+                    SizedBox(height: 1 * s),
                     Text(
                       'Test your knowledge with 5 quick questions',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11.5 * s,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF6D28D9),
                       ),
@@ -430,10 +453,10 @@ class _QuizPracticeChipState extends State<_QuizPracticeChip> {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: Color(0xFF7C3AED),
-                size: 14,
+                size: 14 * s,
               ),
             ],
           ),

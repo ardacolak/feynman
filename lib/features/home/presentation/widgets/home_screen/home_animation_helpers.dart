@@ -69,9 +69,12 @@ double _homeContentFitScale({
   final streakHeight = hasStreak
       ? _HomeScreenState._streakSummaryConservativeHeight * responsiveScale
       : 0;
-  final gapCount = hasStreak ? 3 : 2;
+  final quickActionChipsHeight =
+      _HomeScreenState._quickActionChipBaseHeight * responsiveScale * 2;
+  final gapCount = hasStreak ? 5 : 4;
   final naturalHeight = baseCardsHeight +
       streakHeight +
+      quickActionChipsHeight +
       (gapCount * _HomeScreenState._homeCardGap * responsiveScale) +
       (_HomeScreenState._homeBottomPadding * responsiveScale);
 

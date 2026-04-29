@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,10 @@ import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/create/application/generation_service.dart';
 import 'package:ogrenme_ui_clone/features/create/data/source_ingestion.dart';
 import 'package:ogrenme_ui_clone/features/create/data/youtube_transcript_client.dart';
+import 'package:ogrenme_ui_clone/storage/study_database.dart';
+import 'package:ogrenme_ui_clone/storage/study_repository.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 class _FakeYoutubeTranscriptClient implements YoutubeTranscriptClient {
@@ -24,10 +29,35 @@ class _FakeYoutubeTranscriptClient implements YoutubeTranscriptClient {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory tempDir;
+  late StudyDatabase database;
+  late StudyRepository repository;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+  });
+
+  setUp(() {
+    tempDir = Directory.systemTemp.createTempSync('generation_pipeline_test_');
+    database = StudyDatabase(
+      databasePath: p.join(tempDir.path, 'study.sqlite'),
+      databaseFactory: databaseFactoryFfi,
+    );
+    repository = StudyRepository(database: database);
+  });
+
+  tearDown(() async {
+    await database.close();
+    if (tempDir.existsSync()) {
+      tempDir.deleteSync(recursive: true);
+    }
+  });
+
   group('Generation pipeline', () {
     GenerationService localService() => GenerationService.test(
           aiGateway: const LocalGenerationGateway(),
           localGateway: const LocalGenerationGateway(),
+          repository: repository,
         );
 
     test('pdf bytes are actually extracted into transcript', () async {
@@ -112,6 +142,7 @@ void main() {
       final service = GenerationService.test(
         aiGateway: const LocalGenerationGateway(),
         localGateway: const LocalGenerationGateway(),
+        repository: repository,
         ingestionRegistry: SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             YoutubeSourceIngestor(
@@ -159,6 +190,7 @@ void main() {
       final service = GenerationService.test(
         aiGateway: const LocalGenerationGateway(),
         localGateway: const LocalGenerationGateway(),
+        repository: repository,
         ingestionRegistry: SourceIngestionRegistry(
           ingestors: <SourceIngestor>[
             YoutubeSourceIngestor(

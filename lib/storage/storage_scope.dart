@@ -20,6 +20,10 @@ class StorageScope {
   final String legacyDatabasePath;
   final String prefsPrefix;
 
+  static String prefsPrefixForStorageUserId(String storageUserId) {
+    return 'user.$storageUserId.';
+  }
+
   static Future<StorageScope> resolve({
     String? storageUserId,
   }) async {
@@ -36,7 +40,7 @@ class StorageScope {
       safeStorageUserId: safeStorageUserId,
       databasePath: p.join(scopedDir.path, 'feynman_ai.sqlite'),
       legacyDatabasePath: p.join(baseDir.path, 'feynman_ai.sqlite'),
-      prefsPrefix: 'user.$resolvedStorageUserId.',
+      prefsPrefix: prefsPrefixForStorageUserId(resolvedStorageUserId),
     );
   }
 

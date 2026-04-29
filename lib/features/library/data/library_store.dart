@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ogrenme_ui_clone/analytics/study_activity_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
+import 'package:ogrenme_ui_clone/storage/cloud/firestore_sync_bus.dart';
 import 'package:ogrenme_ui_clone/storage/study_database.dart';
 import 'package:ogrenme_ui_clone/storage/study_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -243,6 +244,21 @@ class LibraryStore {
   @visibleForTesting
   Future<void> resetForTesting() => clearLocalData();
 
+  Future<void> resetScopedSession() async {
+    final pending = _pendingInitialization;
+    if (pending != null) {
+      try {
+        await pending;
+      } catch (_) {
+        // Ignore pending load failures while switching storage scopes.
+      }
+    }
+    _initialized = false;
+    _pendingInitialization = null;
+    await StudyDatabase.instance.close();
+    worksNotifier.value = const <LibraryWork>[];
+  }
+
   Future<void> clearLocalData() async {
     final pending = _pendingInitialization;
     if (pending != null) {
@@ -262,6 +278,11 @@ class LibraryStore {
     await scoped.remove(_legacyPrefsWorksKey);
     await scoped.remove(_seedBootstrapCompletedKey);
     worksNotifier.value = const <LibraryWork>[];
+  }
+
+  Future<void> refreshFromRepository() async {
+    final loaded = await _repository.loadLibraryNotes();
+    worksNotifier.value = loaded.map(LibraryWork.fromDatabaseMap).toList();
   }
 
   Future<LibraryWork> addGeneratedWork({
@@ -331,6 +352,7 @@ class LibraryStore {
       // Analytics must not block note creation.
     }
     worksNotifier.value = [note, ...worksNotifier.value];
+    FirestoreSyncBus.instance.notifyLocalMutation();
     return note;
   }
 
@@ -342,6 +364,7 @@ class LibraryStore {
     await _repository.updateLibraryNote(updated.toDatabaseMap());
     current[index] = updated;
     worksNotifier.value = current;
+    FirestoreSyncBus.instance.notifyLocalMutation();
   }
 
   Future<void> deleteWork(String id) async {
@@ -352,6 +375,7 @@ class LibraryStore {
     worksNotifier.value = next;
     try {
       await _repository.deleteLibraryNote(id);
+      FirestoreSyncBus.instance.notifyLocalMutation();
     } catch (_) {
       worksNotifier.value = current;
       rethrow;
@@ -365,6 +389,7 @@ class LibraryStore {
     await _repository.insertLibraryNote(work.toDatabaseMap(), index: safeIndex);
     current.insert(safeIndex, work);
     worksNotifier.value = current;
+    FirestoreSyncBus.instance.notifyLocalMutation();
   }
 
   Future<void> moveWorksFromFolder({
@@ -385,6 +410,7 @@ class LibraryStore {
         )
         .toList(growable: false);
     worksNotifier.value = updated;
+    FirestoreSyncBus.instance.notifyLocalMutation();
   }
 
   Future<void> _load() async {

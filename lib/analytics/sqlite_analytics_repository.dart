@@ -176,6 +176,7 @@ class SqliteAnalyticsRepository implements AnalyticsRepository {
     final notes = await db.query(
       'library_notes',
       columns: ['id', 'title'],
+      where: 'deleted_at IS NULL',
       orderBy: 'updated_at DESC',
     );
     if (notes.isEmpty) return const <_TopicAggregate>[];
