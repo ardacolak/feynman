@@ -19,8 +19,6 @@ import 'package:ogrenme_ui_clone/features/progress/presentation/screens/goals_st
 import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen.dart';
 import 'package:ogrenme_ui_clone/features/create/presentation/sheets/create_sheet.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/widgets/progress_overview_sections.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcard_demo_screen.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/quiz_practice_screen.dart';
 
 part '../widgets/home_screen/home_content.dart';
 part '../widgets/home_screen/home_header.dart';
@@ -39,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   static const double _backToSchoolBaseHeight = 156;
   static const double _feynmanBaseHeight = 166;
   static const double _notesBaseHeight = 160;
-  static const double _quickActionChipBaseHeight = 66;
   static const double _homeCardGap = 12;
   static const double _homeBottomPadding = 12;
 

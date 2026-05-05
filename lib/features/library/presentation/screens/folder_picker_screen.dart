@@ -280,8 +280,20 @@ class _FolderPickerScreenState extends State<FolderPickerScreen> {
     );
 
     if (createdName == null) return;
+    final normalizedCreatedName = createdName.trim().toLowerCase();
     _hasStructuralChanges = true;
     await _loadFoldersFromStorage();
+    if (!mounted) return;
+    final createdFolder = _folders.firstWhere(
+      (folder) =>
+          !folder.isDefault &&
+          folder.name.trim().toLowerCase() == normalizedCreatedName,
+      orElse: LibraryFolderOption.allNotes,
+    );
+    if (!createdFolder.isDefault) {
+      setState(() => _selectedFolderId = createdFolder.id);
+      await FolderPickerScreen.saveSelectedFolderId(createdFolder.id);
+    }
   }
 
   String? _validateFolderName(String input, {String? ignoreFolderId}) {

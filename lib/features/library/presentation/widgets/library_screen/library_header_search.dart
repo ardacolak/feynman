@@ -2,11 +2,15 @@ part of '../../screens/library_screen.dart';
 
 class _HeaderBlock extends StatelessWidget {
   final String selectedFolderName;
-  final VoidCallback onFolderTap;
+  final List<LibraryFolderOption> folders;
+  final ValueChanged<String> onFolderSelected;
+  final VoidCallback onCreateFolderTap;
 
   const _HeaderBlock({
     required this.selectedFolderName,
-    required this.onFolderTap,
+    required this.folders,
+    required this.onFolderSelected,
+    required this.onCreateFolderTap,
   });
 
   @override
@@ -14,21 +18,61 @@ class _HeaderBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.myLibrary,
-          style: const TextStyle(
-            fontSize: 42,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF0F1116),
-            height: 1.02,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.myLibrary,
+                style: const TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF0F1116),
+                  height: 1.02,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('libraryCreateFolderTopButton'),
+              onPressed: onCreateFolderTap,
+              icon: const Icon(Icons.create_new_folder_rounded, size: 18),
+              label: Text(context.l10n.createFolderCta),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF4B4F5C),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
-        InkWell(
+        PopupMenuButton<String>(
           key: const Key('libraryFolderFilterButton'),
-          onTap: onFolderTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Ink(
+          onSelected: onFolderSelected,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          itemBuilder: (context) => [
+            for (final folder in folders)
+              PopupMenuItem<String>(
+                value: folder.id,
+                child: Row(
+                  children: [
+                    const Icon(Icons.folder_rounded,
+                        size: 18, color: Color(0xFF6466E9)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        folder.isDefault ? context.l10n.allNotes : folder.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: const Color(0xFFF5F6FD),

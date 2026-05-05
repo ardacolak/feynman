@@ -13,10 +13,10 @@ import 'package:ogrenme_ui_clone/features/library/application/long_document_note
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
 import 'package:ogrenme_ui_clone/localization/formatters.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcards_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcard_demo_screen.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/folder_picker_screen.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/mind_map_screen.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_quiz_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/quiz_practice_screen.dart';
 import 'package:ogrenme_ui_clone/features/subscription/presentation/widgets/premium_feature_gate.dart';
 import 'package:provider/provider.dart';
 
@@ -388,12 +388,12 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                     onAddTo: _openAddToFolder,
                     onFlashcards: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => FlashcardsScreen(note: _note),
+                        builder: (_) => const FlashcardDemoScreen(),
                       ),
                     ),
                     onQuiz: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => NoteQuizScreen(note: _note),
+                        builder: (_) => const QuizPracticeScreen(),
                       ),
                     ),
                     onMindMap: () => Navigator.of(context).push(

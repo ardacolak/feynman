@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "970024396460-8113c86u17kj05bndh0r2ia7gvqfuk16.apps.googleusercontent.com",
+          "client_id": "970024396460-5oc5b9tijbl596k0jh021hu31u97r9pq.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "ai.feynman.mobile",
-            "certificate_hash": "ef5fcd3ae90255f5b799cbf31a890e53e9d96e26"
+            "certificate_hash": "1d50853768ea01fe347eb3b008bfa11fb1632735"
           }
         },
         {

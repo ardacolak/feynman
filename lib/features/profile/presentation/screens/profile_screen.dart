@@ -21,7 +21,6 @@ import 'package:ogrenme_ui_clone/features/profile/presentation/screens/delete_ac
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/help_screen.dart';
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/privacy_policy_screen.dart';
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/rate_app_screen.dart';
-import 'package:ogrenme_ui_clone/features/progress/presentation/screens/goals_streak_screen.dart';
 import 'package:ogrenme_ui_clone/features/progress/presentation/screens/progress_screen.dart';
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/share_app_screen.dart';
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/terms_screen.dart';
@@ -155,6 +154,15 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
     } catch (e) {
       final error = e.toString();
+      if (error.contains('ApiException: 10') ||
+          error.contains('DEVELOPER_ERROR')) {
+        _showToast(
+          'Google girisi Firebase OAuth eslesmesi nedeniyle basarisiz oldu. '
+          'Firebase Console > Project settings > Android app (ai.feynman.mobile) '
+          'icin debug SHA-1 ekleyip google-services.json dosyasini yeniden indirmen gerekiyor.',
+        );
+        return;
+      }
       final short =
           error.length > 120 ? '${error.substring(0, 120)}...' : error;
       _showToast(l10n.googleSignInFailed(short));
@@ -181,14 +189,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   String _formatJoinedDate(User? user) {
     final created = user?.metadata.creationTime;
     return AppFormatters.joinedDate(context, created);
-  }
-
-  Future<void> _openGoalsStreak() async {
-    await _pushScreen(const GoalsStreakScreen());
-  }
-
-  Future<void> _openProgress() async {
-    await _pushScreen(const ProgressScreen());
   }
 
   PageRouteBuilder<void> _buildReplacementRoute(Widget page) {
@@ -270,8 +270,6 @@ class _ProfileScreenState extends State<ProfileScreen>
               onAccountStatusTap: () =>
                   _pushScreen(const AccountStatusScreen()),
               onVersionTap: () => _pushScreen(const VersionScreen()),
-              onGoalsStreakTap: _openGoalsStreak,
-              onProgressTap: _openProgress,
               onRateTap: () => _pushScreen(const RateAppScreen()),
               onShareTap: () => _pushScreen(const ShareAppScreen()),
               onChangeLanguageTap: () =>

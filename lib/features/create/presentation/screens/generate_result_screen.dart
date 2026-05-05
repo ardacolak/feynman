@@ -6,9 +6,10 @@ import 'package:ogrenme_ui_clone/features/create/application/generate_result_act
 import 'package:ogrenme_ui_clone/features/create/domain/generation_models.dart';
 import 'package:ogrenme_ui_clone/features/library/application/long_document_note_context_builder.dart';
 import 'package:ogrenme_ui_clone/features/library/data/library_store.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcards_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/flashcard_demo_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/folder_picker_screen.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
-import 'package:ogrenme_ui_clone/features/library/presentation/screens/note_quiz_screen.dart';
+import 'package:ogrenme_ui_clone/features/library/presentation/screens/quiz_practice_screen.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/progress_tracker.dart';
 import 'package:ogrenme_ui_clone/localization/l10n.dart';
 
@@ -53,6 +54,7 @@ class _GenerateResultScreenState extends State<GenerateResultScreen> {
       source: 'result_create_notes',
     );
     await _ensurePersistedNote();
+    await FolderPickerScreen.saveSelectedFolderId(LibraryFolderOption.allNotesId);
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       _buildRoute(const LibraryScreen()),
@@ -65,10 +67,10 @@ class _GenerateResultScreenState extends State<GenerateResultScreen> {
       1,
       source: 'result_generate_flashcards',
     );
-    final note = await _ensurePersistedNote();
+    await _ensurePersistedNote();
     if (!mounted) return;
     await Navigator.of(context).push(
-      _buildRoute(FlashcardsScreen(note: note)),
+      _buildRoute(const FlashcardDemoScreen()),
     );
   }
 
@@ -77,10 +79,10 @@ class _GenerateResultScreenState extends State<GenerateResultScreen> {
       1,
       source: 'result_create_quiz',
     );
-    final note = await _ensurePersistedNote();
+    await _ensurePersistedNote();
     if (!mounted) return;
     await Navigator.of(context).push(
-      _buildRoute(NoteQuizScreen(note: note)),
+      _buildRoute(const QuizPracticeScreen()),
     );
   }
 

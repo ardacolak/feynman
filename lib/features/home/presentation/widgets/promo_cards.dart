@@ -147,7 +147,7 @@ class BackToSchoolCard extends StatelessWidget {
   final double phase;
   final VoidCallback? onTap;
   const BackToSchoolCard(
-      {super.key, required this.h, required this.phase, this.onTap});
+      {super.key, required this.h, this.phase = 0, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -233,14 +233,14 @@ class BackToSchoolCard extends StatelessWidget {
             ),
             Positioned(
                 right: -8,
-                bottom: -10 + math.sin(phase) * 2.6,
+                bottom: -10,
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTap: onTap,
                   child: Transform.scale(
                     scale: artScale,
                     alignment: Alignment.bottomRight,
-                    child: BackToSchoolBearArt(phase: phase),
+                    child: const BackToSchoolBearArt(phase: 0),
                   ),
                 )),
           ]);
@@ -282,7 +282,7 @@ class FeynmanCard extends StatelessWidget {
         final compact = c.maxWidth < 380 || h < 162;
         final scale = math.min(c.maxWidth / 390, h / 166).clamp(0.84, 1.0);
         final left = c.maxWidth * (compact ? .51 : .49);
-        final bob = math.sin(phase * 1.05) * 4;
+        const bob = 0.0;
         final feynmanArtHeight = compact ? h + 52 : h + 64;
         const feynmanArtVisibleRatio = .68;
         return GestureDetector(
@@ -457,7 +457,7 @@ class NotesCard extends StatelessWidget {
   const NotesCard({
     super.key,
     required this.h,
-    required this.phase,
+    this.phase = 0,
     this.onActionTap,
   });
 
@@ -540,11 +540,11 @@ class NotesCard extends StatelessWidget {
           ),
           Positioned(
               right: -8,
-              bottom: -8 + math.sin(phase * 1.12) * 1.8,
+              bottom: -8,
               child: Transform.scale(
                 scale: artScale,
                 alignment: Alignment.bottomRight,
-                child: AvocadoArt(phase: phase),
+                child: const AvocadoArt(phase: 0),
               )),
         ]);
       }),

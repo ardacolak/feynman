@@ -6,11 +6,13 @@ class HeaderRow extends StatelessWidget {
   final VoidCallback? onLanguageTap;
   final VoidCallback? onProfileTap;
   final String displayName;
+  final String? profileImageUrl;
   const HeaderRow({
     super.key,
     this.onLanguageTap,
     this.onProfileTap,
     this.displayName = 'Baran \u00d6ner',
+    this.profileImageUrl,
   });
 
   @override
@@ -38,10 +40,6 @@ class HeaderRow extends StatelessWidget {
                       height: 37,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF7A4CC8), Color(0xFF252B46)]),
                         boxShadow: [
                           BoxShadow(
                               color: Color(0x22000000),
@@ -49,6 +47,17 @@ class HeaderRow extends StatelessWidget {
                               offset: Offset(0, 3),
                               spreadRadius: -3)
                         ],
+                      ),
+                      child: ClipOval(
+                        child: (profileImageUrl != null &&
+                                profileImageUrl!.trim().isNotEmpty)
+                            ? Image.network(
+                                profileImageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    _fallbackAvatar(),
+                              )
+                            : _fallbackAvatar(),
                       ),
                     ),
                     const SizedBox(width: 11),
@@ -111,4 +120,15 @@ class HeaderRow extends StatelessWidget {
       ],
     );
   }
+}
+
+Widget _fallbackAvatar() {
+  return const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF7A4CC8), Color(0xFF252B46)]),
+    ),
+  );
 }

@@ -4,8 +4,6 @@ class _ProfileSettingsList extends StatelessWidget {
   final bool signedIn;
   final VoidCallback onAccountStatusTap;
   final VoidCallback onVersionTap;
-  final VoidCallback onGoalsStreakTap;
-  final VoidCallback onProgressTap;
   final VoidCallback onRateTap;
   final VoidCallback onShareTap;
   final VoidCallback onChangeLanguageTap;
@@ -19,8 +17,6 @@ class _ProfileSettingsList extends StatelessWidget {
     required this.signedIn,
     required this.onAccountStatusTap,
     required this.onVersionTap,
-    required this.onGoalsStreakTap,
-    required this.onProgressTap,
     required this.onRateTap,
     required this.onShareTap,
     required this.onChangeLanguageTap,
@@ -93,22 +89,6 @@ class _ProfileSettingsList extends StatelessWidget {
                   );
                 },
               ),
-            _ProfileSettingRow(
-              rowKey: const Key('goalsStreakRow'),
-              icon: Icons.local_fire_department_rounded,
-              iconColor: const Color(0xFFFF8D4D),
-              title: context.l10n.goalsAndStreak,
-              showChevron: true,
-              onTap: onGoalsStreakTap,
-            ),
-            _ProfileSettingRow(
-              rowKey: const Key('progressRow'),
-              icon: Icons.bar_chart_rounded,
-              iconColor: const Color(0xFF5E76F2),
-              title: context.l10n.progressTitle,
-              showChevron: true,
-              onTap: onProgressTap,
-            ),
           ],
         ),
         const SizedBox(height: 12),

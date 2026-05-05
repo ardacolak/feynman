@@ -34,6 +34,7 @@ class _HomeHeaderSection extends StatelessWidget {
           onLanguageTap: onLanguageTap,
           onProfileTap: onProfileTap,
           displayName: displayName,
+          profileImageUrl: user?.photoURL,
         );
       },
     );

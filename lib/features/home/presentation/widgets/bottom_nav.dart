@@ -397,17 +397,6 @@ class _DockTabItemState extends State<_DockTabItem> {
                 ),
                 child: Text(widget.label),
               ),
-              AnimatedOpacity(
-                duration: const Duration(milliseconds: 220),
-                opacity: widget.active ? 1 : 0,
-                child: Container(
-                  width: 5,
-                  height: 5,
-                  margin: const EdgeInsets.only(top: 3),
-                  decoration: const BoxDecoration(
-                      color: Color(0xFF2C3347), shape: BoxShape.circle),
-                ),
-              ),
             ],
           ),
         ),

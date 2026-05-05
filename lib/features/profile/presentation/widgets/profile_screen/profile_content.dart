@@ -15,8 +15,6 @@ class _ProfileScreenContent extends StatelessWidget {
   final VoidCallback? onPaywallTap;
   final VoidCallback onAccountStatusTap;
   final VoidCallback onVersionTap;
-  final VoidCallback onGoalsStreakTap;
-  final VoidCallback onProgressTap;
   final VoidCallback onRateTap;
   final VoidCallback onShareTap;
   final VoidCallback onChangeLanguageTap;
@@ -43,8 +41,6 @@ class _ProfileScreenContent extends StatelessWidget {
     required this.onPaywallTap,
     required this.onAccountStatusTap,
     required this.onVersionTap,
-    required this.onGoalsStreakTap,
-    required this.onProgressTap,
     required this.onRateTap,
     required this.onShareTap,
     required this.onChangeLanguageTap,
@@ -96,8 +92,6 @@ class _ProfileScreenContent extends StatelessWidget {
                   signedIn: signedIn,
                   onAccountStatusTap: onAccountStatusTap,
                   onVersionTap: onVersionTap,
-                  onGoalsStreakTap: onGoalsStreakTap,
-                  onProgressTap: onProgressTap,
                   onRateTap: onRateTap,
                   onShareTap: onShareTap,
                   onChangeLanguageTap: onChangeLanguageTap,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:ogrenme_ui_clone/analytics/analytics_controller.dart';
 import 'package:ogrenme_ui_clone/features/create/presentation/sheets/create_sheet.dart';
+import 'package:ogrenme_ui_clone/features/home/presentation/widgets/bottom_nav.dart';
 import 'package:ogrenme_ui_clone/features/library/presentation/screens/library_screen.dart';
 import 'package:ogrenme_ui_clone/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ogrenme_ui_clone/features/progress/application/progress_tracker.dart';
@@ -105,8 +106,9 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
             final outerTopPadding = (8 * topCardScale).clamp(4.0, 8.0);
             final outerBottomPadding = (16 * topCardScale).clamp(10.0, 16.0);
             final headerGap = (10 * topCardScale).clamp(6.0, 10.0);
-            final streakGap = (14 * topCardScale).clamp(8.0, 14.0);
             final statsGap = (16 * topCardScale).clamp(8.0, 16.0);
+            final enlargedStatsScale =
+                (topCardScale * 1.08).clamp(0.82, 1.12).toDouble();
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
@@ -124,14 +126,9 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
                       children: [
                         StatsHeaderCard(scale: topCardScale),
                         SizedBox(height: headerGap),
-                        StreakCard(
-                          snapshot: _snapshot,
-                          scale: topCardScale,
-                        ),
-                        SizedBox(height: streakGap),
                         ThisWeekCard(
                           snapshot: _snapshot,
-                          scale: topCardScale,
+                          scale: enlargedStatsScale,
                         ),
                         SizedBox(height: statsGap),
                         Expanded(
@@ -148,8 +145,10 @@ class _ProgressScreenV3State extends State<ProgressScreenV3> {
           },
         ),
       ),
-      bottomNavigationBar: BottomNavBar(
+      bottomNavigationBar: ThemedBottomDockNav(
         safeBottom: math.max(mediaQuery.padding.bottom, 0),
+        introT: 1,
+        initialIndex: 3,
         onPlusTap: () => showCreateSheet(context),
         onTabSelected: _handleTabSelected,
       ),
